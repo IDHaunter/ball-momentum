@@ -174,15 +174,11 @@ export class LevelValidator {
       if (Math.abs(rocket.button.x - rocket.x) < ROCKET_DEFAULTS.bodyWidthPx / 2 + ROCKET_DEFAULTS.buttonWidthPx / 2 + 2) {
         errors.push(`rockets.${rocket.id}.button: button must be placed beside the rocket with a visible gap`);
       }
-      if (rocket.sign && (rocket.sign.x < 55 || rocket.sign.x > level.world.width - 55
-        || rocket.sign.y < 30 || rocket.sign.y > level.world.height - 30)) {
-        errors.push(`rockets.${rocket.id}.sign: helium sign must stay inside world bounds`);
-      }
     }
     const availableHelium = (level.collectibles ?? []).filter((item) => item.type === 'heliumBalloon').length;
-    const highestHeliumRequirement = rockets.reduce((highest, rocket) => Math.max(highest, rocket.requiredHelium), 0);
-    if (highestHeliumRequirement > availableHelium) {
-      errors.push(`rockets: ${highestHeliumRequirement} helium required, but only ${availableHelium} helium balloon pickup(s) are configured`);
+    const totalHeliumRequirement = rockets.reduce((total, rocket) => total + rocket.requiredHelium, 0);
+    if (totalHeliumRequirement > availableHelium) {
+      errors.push(`rockets: ${totalHeliumRequirement} helium required in total, but only ${availableHelium} helium balloon pickup(s) are configured`);
     }
 
     for (const bomb of level.bombs ?? []) {

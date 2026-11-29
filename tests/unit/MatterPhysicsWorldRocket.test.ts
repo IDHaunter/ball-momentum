@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MatterPhysicsWorld } from '../../src/physics/MatterPhysicsWorld';
 import { PhysicsAdapter } from '../../src/physics/PhysicsAdapter';
+import { COLLISION_CATEGORIES } from '../../src/physics/CollisionCategories';
 import type { MatterBodyLike, MatterGameObjectLike } from '../../src/physics/MatterPhysicsBody';
 import type { CollisionEventLike } from '../../src/physics/MatterCollisionMapper';
 import type { BallPhysicsOptions, Vector2 } from '../../src/physics/PhysicsTypes';
@@ -133,6 +134,18 @@ describe('MatterPhysicsWorld rocket launch button', () => {
     harness.collide(ball, button);
     harness.world.step(16);
     expect(events.some((event) => event.type === 'ROCKET_BUTTON_PRESSED')).toBe(false);
+    harness.world.dispose();
+  });
+
+  it('includes rolling-object category in the launch button collision filter', () => {
+    const harness = createHarness();
+    harness.world.createRocket({ id: 'rocket-a', x: 320, y: 400, buttonX: 200, buttonY: 400 });
+    const button = bodyFor(harness, 'ROCKET_BUTTON:rocket-a');
+    const filter = button.options?.collisionFilter as { category: number; mask: number } | undefined;
+
+    expect(filter?.category).toBe(COLLISION_CATEGORIES.TERRAIN);
+    expect((filter?.mask ?? 0) & COLLISION_CATEGORIES.BALL).toBe(COLLISION_CATEGORIES.BALL);
+    expect((filter?.mask ?? 0) & COLLISION_CATEGORIES.MOVABLE).toBe(COLLISION_CATEGORIES.MOVABLE);
     harness.world.dispose();
   });
 

@@ -77,12 +77,12 @@ export interface RocketDefinition {
   /** Horizontal centre of the rocket; y is its ground/base position. */
   x: number;
   y: number;
-  /** Required collected helium balloons. The amount is checked, not consumed. */
+  /** Number of collected helium balloons consumed by a successful launch. */
   requiredHelium: number;
   /** Top-left-independent button anchor: x is its centre and y is its top surface. */
   button: { x: number; y: number };
-  /** Optional sign centre. When omitted, the renderer positions it near the button. */
-  sign?: { x: number; y: number };
+  /** Optional short caption shown briefly when the player cannot afford the launch. */
+  insufficientHeliumMessage?: string;
 }
 
 export interface BombDefinition {

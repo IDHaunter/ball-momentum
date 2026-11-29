@@ -1509,10 +1509,7 @@
         "x": 9975,
         "y": 884
       },
-      "sign": {
-        "x": 10035,
-        "y": 718
-      }
+      "insufficientHeliumMessage": "NEED MORE BALLOONS!"
     }
   ]
 }

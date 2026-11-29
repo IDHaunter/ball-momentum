@@ -92,6 +92,8 @@ export class BallRenderer {
   }
 
   setVisible(value: boolean): void { this.container.setVisible(value); }
+  /** Reparents this ball so the same skin can be rendered inside another game object. */
+  attachTo(parent: Phaser.GameObjects.Container, index: number): void { parent.addAt(this.container, index); }
   get radiusPx(): number { return this.radius; }
   get currentSkin(): BallSkin { return this.skin; }
   destroy(): void { this.container.destroy(true); }

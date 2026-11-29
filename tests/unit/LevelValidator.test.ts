@@ -33,7 +33,7 @@ describe('LevelValidator', () => {
       .toThrow(/duplicate ID/);
   });
 
-  it('accepts helium-powered rocket objectives and validates button/sign placement', () => {
+  it('accepts helium-powered rocket objectives and validates button placement and short denial messages', () => {
     const level = {
       ...validLevel,
       collectibles: [
@@ -43,20 +43,28 @@ describe('LevelValidator', () => {
       ],
       rockets: [{
         id: 'rocket-a', x: 420, y: 200, requiredHelium: 3,
-        button: { x: 300, y: 164 }, sign: { x: 360, y: 80 },
+        button: { x: 300, y: 164 }, insufficientHeliumMessage: 'NEED MORE BALLOONS!',
       }],
     };
     expect(validator.validate(level).rockets).toHaveLength(1);
+    expect(validator.validate(level).rockets?.[0].insufficientHeliumMessage).toBe('NEED MORE BALLOONS!');
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], id: 'floor' }] }))
       .toThrow(/duplicate ID/);
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], requiredHelium: 1.5 }] }))
       .toThrow(/requiredHelium/);
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], requiredHelium: 4 }] }))
       .toThrow(/only 3 helium balloon pickup/);
+    expect(() => validator.validate({
+      ...level,
+      rockets: [
+        { ...level.rockets[0], id: 'rocket-a', requiredHelium: 2, button: { x: 300, y: 164 } },
+        { ...level.rockets[0], id: 'rocket-b', x: 800, requiredHelium: 2, button: { x: 680, y: 164 } },
+      ],
+    })).toThrow(/4 helium required in total/);
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], button: { x: 15, y: 164 } }] }))
       .toThrow(/button platform must stay inside world bounds/);
-    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], sign: { x: 500, y: 10 } }] }))
-      .toThrow(/helium sign must stay inside world bounds/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], insufficientHeliumMessage: '   ' }] }))
+      .toThrow(/insufficientHeliumMessage/);
   });
 
   it('formats schema issue paths without assuming path segments are only strings or numbers', () => {

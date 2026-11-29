@@ -1086,16 +1086,16 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     const collisionParts: Vector2[][] = [
       // Main tapered shell and rounded nose profile.
       [
-        { x: 0, y: -170 }, { x: 16, y: -151 }, { x: 22, y: -132 },
-        { x: 22, y: -48 }, { x: 16, y: -28 }, { x: -16, y: -28 },
-        { x: -22, y: -48 }, { x: -22, y: -132 }, { x: -16, y: -151 },
+        { x: 0, y: -170 }, { x: 17, y: -151 }, { x: 25, y: -132 },
+        { x: 25, y: -48 }, { x: 18, y: -28 }, { x: -18, y: -28 },
+        { x: -25, y: -48 }, { x: -25, y: -132 }, { x: -17, y: -151 },
       ],
-      // Small side fins make the full silhouette physical without a large box.
+      // Slightly wider side fins match the updated rocket silhouette.
       [
-        { x: -19, y: -67 }, { x: -39, y: -28 }, { x: -16, y: -28 }, { x: -9, y: -54 },
+        { x: -20, y: -70 }, { x: -42, y: -29 }, { x: -16, y: -34 }, { x: -9, y: -59 },
       ],
       [
-        { x: 19, y: -67 }, { x: 39, y: -28 }, { x: 16, y: -28 }, { x: 9, y: -54 },
+        { x: 20, y: -70 }, { x: 42, y: -29 }, { x: 16, y: -34 }, { x: 9, y: -59 },
       ],
     ];
     const rocketBody = this.factory.fromVertices(definition.x, definition.y + 28, collisionParts, {
@@ -1121,7 +1121,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     rocketObject.body.label = `ROCKET:${definition.id}`;
     this.registerLevelObject(rocketObject, {
       kind: 'terrain', id: `rocket:${definition.id}`,
-      patrolGeometry: { type: 'box', x: definition.x - 39, y: definition.y - 142, width: 78, height: 142 },
+      patrolGeometry: { type: 'box', x: definition.x - 42, y: definition.y - 142, width: 84, height: 142 },
     });
 
     const buttonBody = this.factory.rectangle(
@@ -1137,7 +1137,8 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         restitution: 0.04,
         collisionFilter: {
           category: COLLISION_CATEGORIES.TERRAIN,
-          mask: COLLISION_CATEGORIES.BALL,
+          // Rolling stones use MOVABLE and must collide with the launch pad too.
+          mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE,
         },
       },
     );

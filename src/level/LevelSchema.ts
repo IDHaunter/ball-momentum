@@ -242,7 +242,7 @@ const rocketSchema = z.object({
   y: z.number().finite(),
   requiredHelium: z.number().int().min(1).max(96),
   button: z.object({ x: z.number().finite(), y: z.number().finite() }),
-  sign: z.object({ x: z.number().finite(), y: z.number().finite() }).optional(),
+  insufficientHeliumMessage: z.string().trim().min(1).max(80).optional(),
 });
 
 const bombSchema = z.object({

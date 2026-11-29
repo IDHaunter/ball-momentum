@@ -26,6 +26,7 @@ import { RespawnManager } from '../gameflow/RespawnManager';
 import { CompletionManager } from '../gameflow/CompletionManager';
 import { StatueProgress } from '../gameflow/StatueProgress';
 import { RocketProgress } from '../gameflow/RocketProgress';
+import { getRemainingHeliumAfterRocketLaunch } from '../gameflow/RocketHelium';
 import { LevelProgression } from '../gameflow/LevelProgression';
 import { LocalStorageProgressRepository } from '../platform/Storage/LocalStorageProgressRepository';
 import type { GameRegistry } from '../app/GameRegistry';
@@ -134,6 +135,7 @@ export class GameplayScene extends Phaser.Scene {
       this.physicsWorld.setTimeScale(this.physicsConfig.world.timeScale);
       const preferences = this.progress.getPreferences();
       this.levelBuilder.setReducedMotion(preferences.reducedMotion);
+      this.levelBuilder.setPassengerBallAppearance(preferences.ballSkin, this.physicsConfig.ball.radiusPx);
       this.levelBuilder.build(level);
       this.checkpoint = new CheckpointManager(level.spawn);
       this.effects.setReducedMotion(preferences.reducedMotion);
@@ -262,10 +264,14 @@ export class GameplayScene extends Phaser.Scene {
       const preferences = this.progress.getPreferences();
       this.ballRenderer = new BallRenderer(this, this.physicsConfig.ball.radiusPx, preferences.ballSkin);
       this.ballVisual = new BallVisualController(this.ballRenderer, preferences.reducedMotion);
+      this.levelBuilder?.setPassengerBallAppearance(preferences.ballSkin, this.physicsConfig.ball.radiusPx);
     }
   }
 
-  setBallSkin(skin: BallSkin): void { this.ballRenderer?.setSkin(skin); }
+  setBallSkin(skin: BallSkin): void {
+    this.ballRenderer?.setSkin(skin);
+    this.levelBuilder?.setPassengerBallAppearance(skin, this.physicsConfig.ball.radiusPx);
+  }
 
   get currentState(): GameState { return this.gameRegistry.flow.state; }
   get currentTitle(): string { return this.level?.title ?? ''; }
@@ -326,17 +332,28 @@ export class GameplayScene extends Phaser.Scene {
         if (this.gameRegistry.flow.state !== 'PLAYING' || !this.level || !this.levelBuilder) continue;
         const rocket = (this.level.rockets ?? []).find((item) => item.id === event.rocketId);
         if (!rocket || this.rocketProgress.isLaunched(rocket.id)) continue;
-        if (this.collectedHelium < rocket.requiredHelium) {
+        const remainingHelium = getRemainingHeliumAfterRocketLaunch(
+          this.collectedHelium,
+          rocket.requiredHelium,
+        );
+        if (remainingHelium === null) {
           this.levelBuilder.denyRocketButton(rocket.id);
           this.effects.rocketNeedsHelium(
             event.position.x,
             event.position.y,
             this.collectedHelium,
             rocket.requiredHelium,
+            rocket.insufficientHeliumMessage,
           );
           continue;
         }
         if (!this.rocketProgress.launch(rocket.id)) continue;
+        this.collectedHelium = remainingHelium;
+        this.effects.rocketHeliumConsumed(event.position.x, event.position.y, rocket.requiredHelium);
+        this.gameRegistry.events.emit('resourcesChanged', {
+          likes: this.collectedLikes,
+          helium: this.collectedHelium,
+        });
         this.levelBuilder.launchRocket(rocket.id);
         this.gameRegistry.events.emit('rocketsChanged', this.rocketProgress.snapshot);
         this.refreshBlockedGoalRequirements();

@@ -183,7 +183,7 @@ Levels can define stationary Liberty-inspired octopus mascots in a top-level `st
 
 ## Helium-powered rockets
 
-A level can add one or more launchable rockets through the optional top-level `rockets` array. Each rocket is a static physical obstacle with a separate solid red launch button on a small podium and a sign showing the helium cost. The rocket is drawn as a bright, vector-style messenger emoji. The player must land on the button from above with a deliberate downward impact; touching the rocket or the side of the button does not activate it.
+A level can add one or more launchable rockets through the optional top-level `rockets` array. Each rocket is a static physical obstacle with a separate rounded red mushroom button on a brushed-metal podium. Its helium cost is shown on an integrated badge on the rocket body, and a small balloon passenger is visible through the large translucent cockpit window. The player must land on the button from above with a deliberate downward impact; touching the rocket or the side of the button does not activate it.
 
 ```json
 {
@@ -194,13 +194,13 @@ A level can add one or more launchable rockets through the optional top-level `r
       "y": 880,
       "requiredHelium": 3,
       "button": { "x": 4080, "y": 844 },
-      "sign": { "x": 4140, "y": 678 }
+      "insufficientHeliumMessage": "NEED MORE BALLOONS!"
     }
   ]
 }
 ```
 
-`x` is the rocket centre and `y` is its ground/base position. `requiredHelium` is the minimum number of helium balloons already credited to the player's resource counter; pressing the button with too little helium displays a brief warning and leaves the rocket available to try again. A successful launch does **not** consume the helium. `button.x` is the button centre and `button.y` is its top surface; the podium bottom should meet the level floor. `sign` is optional and specifies the sign centre; when omitted, the renderer places it automatically near the rocket and button. Every configured rocket must be launched and every configured statue activated before a goal portal can complete the level. Levels without rockets keep their previous objective behavior. The Physics Sandbox includes a rocket with a cost of three helium balloons and five helium balloon pickups to collect along the course.
+`x` is the rocket centre and `y` is its ground/base position. `requiredHelium` is the number of helium balloons consumed by a successful launch. If the player has too few balloons, the rocket button briefly flashes and displays `insufficientHeliumMessage`; this optional JSON string is limited to 80 characters and defaults to `NEED MORE BALLOONS!`. The warning fades automatically, and the rocket remains available to try again. On a successful launch, the required balloons are deducted from the resource counter and a short balloon-spend animation plays. `button.x` is the button centre and `button.y` is its top surface; the podium bottom should meet the level floor. Every configured rocket must be launched and every configured statue activated before a goal portal can complete the level. Levels without rockets keep their previous objective behavior. The Physics Sandbox includes a rocket with a cost of three helium balloons and five helium balloon pickups to collect along the course.
 
 ## Checkpoints
 

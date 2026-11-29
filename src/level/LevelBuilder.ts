@@ -19,6 +19,7 @@ import { ResourceCollectibleFactory } from './ResourceCollectibleFactory';
 import { RocketRenderer } from '../rendering/RocketRenderer';
 import type { ResourceCollectibleDefinition } from './LevelTypes';
 import type { Vector2 } from '../physics/PhysicsTypes';
+import type { BallSkin } from '../player/BallSkin';
 
 export class LevelBuilder {
   private readonly terrainRenderer: TerrainRenderer;
@@ -223,6 +224,10 @@ export class LevelBuilder {
 
   startCollectibleFlight(id: string, position: Vector2, angle: number, target: Vector2, onArrive: () => void): void {
     this.resourceCollectibleFactory.startFlight(id, position, angle, target, onArrive);
+  }
+
+  setPassengerBallAppearance(skin: BallSkin, radiusPx: number): void {
+    this.rocketRenderer.setPassengerBallAppearance(skin, radiusPx);
   }
 
   setReducedMotion(enabled: boolean): void {

@@ -511,8 +511,9 @@ export class EffectsRenderer {
     }
   }
 
-  rocketNeedsHelium(x: number, y: number, available: number, required: number): void {
-    const message = `NOT ENOUGH HELIUM · ${Math.max(0, available)}/${Math.max(1, required)}`;
+  rocketNeedsHelium(x: number, y: number, available: number, required: number, customMessage?: string): void {
+    const heading = customMessage?.trim() || 'NEED MORE BALLOONS!';
+    const message = `${heading} · ${Math.max(0, available)}/${Math.max(1, required)}`;
     const caption = this.trackEffect(this.scene.add.text(x, y - 4, message, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '15px',
@@ -541,6 +542,74 @@ export class EffectsRenderer {
       duration: 900,
       ease: 'Cubic.easeOut',
       onComplete: () => this.finishEffect(caption),
+    });
+  }
+
+  /** Shows the exact helium cost being spent with a short balloon-pop animation. */
+  rocketHeliumConsumed(x: number, y: number, amount: number): void {
+    const cost = Math.max(1, Math.floor(amount));
+    const caption = this.trackEffect(this.scene.add.text(x, y - 20, `−${cost} BALLOON${cost === 1 ? '' : 'S'}`, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color: '#bdf4ff',
+      stroke: '#173247',
+      strokeThickness: 4,
+      align: 'center',
+    }).setOrigin(0.5).setDepth(22));
+
+    const balloons = this.trackEffect(this.scene.add.graphics().setDepth(21));
+    const colors = [0x69cce9, 0xf58fb1, 0x9bdc9a, 0xb69af0, 0xffc66d, 0x77d6cc];
+    const particleCount = Math.min(cost, colors.length);
+    for (let index = 0; index < particleCount; index += 1) {
+      const offsetX = (index - (particleCount - 1) / 2) * 13;
+      const offsetY = Math.abs(index - (particleCount - 1) / 2) * 2;
+      const color = colors[index % colors.length];
+      balloons.fillStyle(color, 0.96).fillEllipse(x + offsetX, y - 12 + offsetY, 8, 10);
+      balloons.fillStyle(0xffffff, 0.55).fillEllipse(x + offsetX - 1.8, y - 15 + offsetY, 2, 3.2);
+      balloons.fillStyle(color, 1).fillPoints([
+        { x: x + offsetX - 1.8, y: y - 7 + offsetY },
+        { x: x + offsetX + 1.8, y: y - 7 + offsetY },
+        { x: x + offsetX, y: y - 4 + offsetY },
+      ], true, true);
+      balloons.lineStyle(0.8, 0xe7fbff, 0.86).lineBetween(
+        x + offsetX, y - 4 + offsetY, x + offsetX + 1, y + offsetY,
+      );
+    }
+
+    if (this.reducedMotion) {
+      this.scene.tweens.add({
+        targets: [caption, balloons],
+        alpha: 0,
+        duration: 420,
+        delay: 120,
+        onComplete: () => {
+          this.finishEffect(caption);
+          this.finishEffect(balloons);
+        },
+      });
+      return;
+    }
+
+    this.scene.tweens.add({
+      targets: caption,
+      y: y - 66,
+      alpha: 0,
+      scaleX: 1.08,
+      scaleY: 1.08,
+      duration: 720,
+      ease: 'Cubic.easeOut',
+      onComplete: () => this.finishEffect(caption),
+    });
+    this.scene.tweens.add({
+      targets: balloons,
+      y: y - 48,
+      alpha: 0,
+      scaleX: 0.55,
+      scaleY: 0.55,
+      duration: 590,
+      ease: 'Back.easeOut',
+      onComplete: () => this.finishEffect(balloons),
     });
   }
 
