@@ -6,7 +6,7 @@ import type { LevelDefinition } from '../../src/level/LevelTypes';
 import { ROCKET_DEFAULTS } from '../../src/config/rocket.defaults';
 
 describe('Physics Sandbox rocket objective', () => {
-  it('places a helium-powered rocket with an inline cost and configurable denial message beside the final statue and portal', () => {
+  it('places a helium-powered rocket with a separate configurable cost sign beside the final statue and portal', () => {
     const path = resolve(process.cwd(), 'public/levels/physics-sandbox.json');
     const raw = JSON.parse(readFileSync(path, 'utf8')) as LevelDefinition;
     const level = new LevelValidator().validate(raw);

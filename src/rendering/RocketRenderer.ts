@@ -12,7 +12,6 @@ interface RocketVisualRecord {
   passengerBall: BallRenderer;
   windowGlassGraphics: Phaser.GameObjects.Graphics;
   flameGraphics: Phaser.GameObjects.Graphics;
-  heliumCostText: Phaser.GameObjects.Text;
   buttonContainer: Phaser.GameObjects.Container;
   buttonGraphics: Phaser.GameObjects.Graphics;
   heliumSignContainer: Phaser.GameObjects.Container;
@@ -130,19 +129,10 @@ export class RocketRenderer {
     this.drawRocketBody(rocketGraphics);
     this.drawWindowGlass(windowGlassGraphics);
 
-    const heliumCostText = this.scene.add.text(5, -52, `×${definition.requiredHelium}`, {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '10px',
-      fontStyle: 'bold',
-      color: '#ffffff',
-      stroke: '#183044',
-      strokeThickness: 2,
-      align: 'center',
-    }).setOrigin(0.5);
     const rocketContainer = this.scene.add.container(
       definition.x,
       definition.y + 29,
-      [flameGraphics, rocketGraphics, windowGlassGraphics, heliumCostText],
+      [flameGraphics, rocketGraphics, windowGlassGraphics],
     ).setDepth(7.5);
     const passengerBall = this.createPassengerBall(rocketContainer);
 
@@ -172,7 +162,6 @@ export class RocketRenderer {
       passengerBall,
       windowGlassGraphics,
       flameGraphics,
-      heliumCostText,
       buttonContainer,
       buttonGraphics,
       heliumSignContainer,
@@ -243,16 +232,7 @@ export class RocketRenderer {
     g.fillStyle(0xff6a78, 1).fillRect(-21, -65, 42, 5);
     g.fillStyle(0xffc2bd, 0.8).fillRect(-17, -64, 34, 1.2);
 
-    // The helium requirement is an integrated instrument badge on the rocket itself.
-    g.fillStyle(0x1d3043, 1).fillEllipse(0, -48, 47, 19);
-    g.fillStyle(0x426f83, 1).fillEllipse(0, -49, 42, 15);
-    g.lineStyle(1, 0xa8d8e4, 0.82).strokeEllipse(0, -49, 42, 15);
-    g.fillStyle(0x7bd8eb, 1).fillEllipse(-13, -50, 6, 8);
-    g.fillStyle(0xe8fcff, 0.95).fillEllipse(-14.2, -52, 2, 3);
-    g.fillStyle(0x7bd8eb, 1).fillPoints(toPhaserPoints([
-      { x: -16, y: -46 }, { x: -10, y: -46 }, { x: -13, y: -42 },
-    ]), true, true);
-    g.lineStyle(1, 0xd8f7fb, 0.8).lineBetween(-13, -42, -12, -40);
+    // The launch cost is shown on the separate planted sign beside the button.
 
     // Engine collar, vent slots and small fasteners add readable mechanical detail.
     g.fillStyle(0x23364b, 1).fillEllipse(0, -27, 35, 10);
