@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { toPhaserPoints } from './PhaserPoints';
 import type { ResourceCollectibleDefinition } from '../level/LevelTypes';
 import { COLLECTIBLE_DEFAULTS } from '../config/collectible.defaults';
 import type { Vector2 } from '../physics/PhysicsTypes';
@@ -230,9 +231,9 @@ export class ResourceCollectibleRenderer {
       art.lineStyle(1.5, outlineColor, 1).strokeEllipse(-0.2, -2, 25.5, 33.5);
 
       // Neck/knot under the envelope.
-      art.fillStyle(blendColor(mainColor, 0x000000, 0.12), 1).fillPoints([
+      art.fillStyle(blendColor(mainColor, 0x000000, 0.12), 1).fillPoints(toPhaserPoints([
         { x: -3.4, y: 13.8 }, { x: 3.4, y: 13.8 }, { x: 0, y: 20.1 },
-      ], true, true);
+      ]), true, true);
       art.lineStyle(0.8, outlineColor, 0.95)
         .beginPath().moveTo(-3.4, 13.8).lineTo(0, 20.1).lineTo(3.4, 13.8).strokePath();
 

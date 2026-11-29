@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { toPhaserPoints } from './PhaserPoints';
 import { BallRenderer } from './BallRenderer';
 import { DEFAULT_BALL_SKIN, type BallSkin } from '../player/BallSkin';
 import type { RocketDefinition } from '../level/LevelTypes';
@@ -201,14 +202,14 @@ export class RocketRenderer {
 
     // Soft shadow and two-tone fins make the rocket feel rounded rather than stamped from flat metal.
     g.fillStyle(0x142536, 0.22).fillEllipse(1, -28, 73, 13);
-    g.fillStyle(0x172b3d, 1).fillPoints(leftFin, true, true).fillPoints(rightFin, true, true);
-    g.fillStyle(0xe84f62, 1).fillPoints([
+    g.fillStyle(0x172b3d, 1).fillPoints(toPhaserPoints(leftFin), true, true).fillPoints(toPhaserPoints(rightFin), true, true);
+    g.fillStyle(0xe84f62, 1).fillPoints(toPhaserPoints([
       { x: -30, y: -49 }, { x: -42, y: -29 }, { x: -16, y: -34 }, { x: -20, y: -59 },
-    ], true, true);
-    g.fillStyle(0xe84f62, 1).fillPoints([
+    ]), true, true);
+    g.fillStyle(0xe84f62, 1).fillPoints(toPhaserPoints([
       { x: 30, y: -49 }, { x: 42, y: -29 }, { x: 16, y: -34 }, { x: 20, y: -59 },
-    ], true, true);
-    g.fillStyle(0xfaf5eb, 1).fillPoints(hull, true, true);
+    ]), true, true);
+    g.fillStyle(0xfaf5eb, 1).fillPoints(toPhaserPoints(hull), true, true);
     this.strokePolygon(g, hull, 0x23364b, 3);
     this.strokePolygon(g, leftFin, 0x23364b, 2.5);
     this.strokePolygon(g, rightFin, 0x23364b, 2.5);
@@ -218,7 +219,7 @@ export class RocketRenderer {
       { x: 0, y: -176 }, { x: 17, y: -154 }, { x: 25, y: -132 },
       { x: -25, y: -132 }, { x: -17, y: -154 },
     ];
-    g.fillStyle(0xff536c, 1).fillPoints(nose, true, true);
+    g.fillStyle(0xff536c, 1).fillPoints(toPhaserPoints(nose), true, true);
     this.strokePolygon(g, nose, 0x23364b, 2.4);
     g.fillStyle(0xffd5d7, 0.88).fillEllipse(-5, -157, 8, 17);
     g.fillStyle(0xfff1bc, 1).fillCircle(0, -170, 3.2);
@@ -248,9 +249,9 @@ export class RocketRenderer {
     g.lineStyle(1, 0xa8d8e4, 0.82).strokeEllipse(0, -49, 42, 15);
     g.fillStyle(0x7bd8eb, 1).fillEllipse(-13, -50, 6, 8);
     g.fillStyle(0xe8fcff, 0.95).fillEllipse(-14.2, -52, 2, 3);
-    g.fillStyle(0x7bd8eb, 1).fillPoints([
+    g.fillStyle(0x7bd8eb, 1).fillPoints(toPhaserPoints([
       { x: -16, y: -46 }, { x: -10, y: -46 }, { x: -13, y: -42 },
-    ], true, true);
+    ]), true, true);
     g.lineStyle(1, 0xd8f7fb, 0.8).lineBetween(-13, -42, -12, -40);
 
     // Engine collar, vent slots and small fasteners add readable mechanical detail.
@@ -262,10 +263,10 @@ export class RocketRenderer {
       g.fillStyle(0x344c61, 1).fillCircle(x, -60, 1.7);
       g.fillStyle(0xf3f6e9, 0.88).fillCircle(x - 0.4, -60.5, 0.65);
     }
-    g.fillStyle(0xffffff, 0.7).fillPoints([
+    g.fillStyle(0xffffff, 0.7).fillPoints(toPhaserPoints([
       { x: -19, y: -141 }, { x: -12, y: -157 }, { x: -7, y: -163 },
       { x: -10, y: -145 },
-    ], true, true);
+    ]), true, true);
 
   }
 
@@ -298,15 +299,15 @@ export class RocketRenderer {
     g.clear();
     const pulse = 0.78 + (Math.sin(rocket.elapsedMs * 0.035) + 1) * 0.11;
     const length = 25 + pulse * 17;
-    g.fillStyle(0xff7048, 0.96).fillPoints([
+    g.fillStyle(0xff7048, 0.96).fillPoints(toPhaserPoints([
       { x: -15, y: -25 }, { x: 15, y: -25 }, { x: 12, y: -9 },
       { x: 5, y: length - 26 }, { x: 0, y: length - 20 },
       { x: -7, y: length - 27 }, { x: -12, y: -9 },
-    ], true, true);
-    g.fillStyle(0xffd15e, 0.98).fillPoints([
+    ]), true, true);
+    g.fillStyle(0xffd15e, 0.98).fillPoints(toPhaserPoints([
       { x: -8, y: -24 }, { x: 8, y: -24 }, { x: 6, y: -8 },
       { x: 1, y: length - 30 }, { x: -4, y: length - 23 }, { x: -7, y: -8 },
-    ], true, true);
+    ]), true, true);
   }
 
   /** Draws a lightly tilted planted sign showing the helium balloon launch cost. */
@@ -316,12 +317,12 @@ export class RocketRenderer {
 
     // Soft ground shadow and a tapered wooden stake that visibly enters the sign board.
     g.fillStyle(0x101a24, 0.18).fillEllipse(0, -1.5, 38, 5);
-    g.fillStyle(0x49301f, 1).fillPoints([
+    g.fillStyle(0x49301f, 1).fillPoints(toPhaserPoints([
       { x: -3, y: -56 }, { x: 3, y: -56 }, { x: 4, y: -5 }, { x: 0, y: 0 }, { x: -4, y: -5 },
-    ], true, true);
-    g.fillStyle(0xb17a4c, 0.86).fillPoints([
+    ]), true, true);
+    g.fillStyle(0xb17a4c, 0.86).fillPoints(toPhaserPoints([
       { x: -1.2, y: -52 }, { x: 0.4, y: -52 }, { x: 1.1, y: -7 }, { x: -0.8, y: -5 },
-    ], true, true);
+    ]), true, true);
 
     // One slim timber rim and a single inset face replace the heavy stacked borders.
     g.fillStyle(0x8d6241, 1).fillRoundedRect(-34, -77, 68, 43, 4);
@@ -340,9 +341,9 @@ export class RocketRenderer {
     g.fillStyle(0x72d5f0, 1).fillEllipse(-14.5, -56, 13.5, 16.5);
     g.fillStyle(0x9be8f8, 0.42).fillEllipse(-17.1, -56.2, 4.2, 8.5);
     g.fillStyle(0xeaffff, 0.72).fillEllipse(-17.5, -59.3, 2.8, 4.6);
-    g.fillStyle(0x59bddb, 1).fillPoints([
+    g.fillStyle(0x59bddb, 1).fillPoints(toPhaserPoints([
       { x: -17.5, y: -47.8 }, { x: -11.5, y: -47.8 }, { x: -14.5, y: -43.8 },
-    ], true, true);
+    ]), true, true);
     g.lineStyle(0.8, 0x9bcbd3, 0.78).lineBetween(-14.5, -43.8, -13.1, -39.5);
 
     const cost = this.scene.add.text(7, -55, `×${requiredHelium}`, {

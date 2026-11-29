@@ -41,7 +41,7 @@ function createHarness() {
         on(event: string, listener: (event: CollisionEventLike) => void) { handlers.set(event, listener); },
         off(event: string) { handlers.delete(event); },
         step() {
-          const collectible = bodies.find((body) => body.label.startsWith('COLLECTIBLE:'));
+          const collectible = bodies.find((body) => typeof body.label === 'string' && body.label.startsWith('COLLECTIBLE:'));
           if (collectible) {
             observedCollectibleForces.push({ ...collectible.force });
             // Matter clears the body's force accumulator after every engine step.

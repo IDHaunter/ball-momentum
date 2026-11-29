@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePickupCaption } from '../../src/rendering/EffectsRenderer';
+import { resolvePickupCaption } from '../../src/rendering/PickupCaption';
 
 describe('pickup captions', () => {
   it('does not create text when the JSON message is absent or blank', () => {

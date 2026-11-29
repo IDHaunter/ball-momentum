@@ -1,11 +1,7 @@
 import type Phaser from 'phaser';
+import { toPhaserPoints } from './PhaserPoints';
+import { resolvePickupCaption } from './PickupCaption';
 import type { SolidDefinition } from '../level/LevelTypes';
-
-/** Returns a usable optional pickup caption, suppressing missing and whitespace-only values. */
-export function resolvePickupCaption(message?: string): string | null {
-  const normalized = message?.trim();
-  return normalized ? normalized : null;
-}
 
 export class EffectsRenderer {
   private lastWallImpactAt = -Infinity;
@@ -567,11 +563,11 @@ export class EffectsRenderer {
       const color = colors[index % colors.length];
       balloons.fillStyle(color, 0.96).fillEllipse(x + offsetX, y - 12 + offsetY, 8, 10);
       balloons.fillStyle(0xffffff, 0.55).fillEllipse(x + offsetX - 1.8, y - 15 + offsetY, 2, 3.2);
-      balloons.fillStyle(color, 1).fillPoints([
+      balloons.fillStyle(color, 1).fillPoints(toPhaserPoints([
         { x: x + offsetX - 1.8, y: y - 7 + offsetY },
         { x: x + offsetX + 1.8, y: y - 7 + offsetY },
         { x: x + offsetX, y: y - 4 + offsetY },
-      ], true, true);
+      ]), true, true);
       balloons.lineStyle(0.8, 0xe7fbff, 0.86).lineBetween(
         x + offsetX, y - 4 + offsetY, x + offsetX + 1, y + offsetY,
       );
