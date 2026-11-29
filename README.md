@@ -484,3 +484,34 @@ Levels may define optional `demonEnemies`. A demon selects the nearest safe cand
 ```
 
 Before each appearance, jagged teleport lightning marks the selected location for `telegraphSeconds`. The location is checked against the player's current position: the demon will not materialize within the combined body radii plus a small safety margin. If every configured point is occupied, it waits and retries until the player moves away; if the player rolls into the marked point during the warning, the marker relocates and the full warning period starts again. The demon then materializes as a dynamic Matter circle, waits `attackDelaySeconds`, and keeps the zap armed until the clear gap between the ball and demon circles is within `attackRadius` (the check includes both collision radii); it then zaps the ball exactly once. `lightningImpulse` controls the added player momentum; `collisionImpulse` (default 520, in mass × px/s) controls the equal-and-opposite knockback applied to the ball and demon on physical contact, with a bright branching electrical burst at the contact point; set it to 0 to disable the extra collision knockback while keeping the visual burst. The value can be tuned per demon in the level JSON; each body receives a velocity change based on its own mass. The ranged `lightningImpulse` is converted using the player's mass. The strike still produces a deterministic knockback when the ball and demon centers coincide, rather than silently dropping the impulse. Unless physically disrupted, the demon remains visible and physical for `activeSeconds` (4 seconds by default), then vanishes and waits `respawnIntervalSeconds` before choosing another surface point. A meaningful physical impact by a character disrupts the teleport cycle and leaves the demon as a normal pushable body, so it can be knocked into pits or onto spikes; the pending zap remains armed during the active window and is not cancelled by the ram. The enemy is also removed when it crosses `world.killPlaneY`. Its horns, bat wings, trident and expression are procedural Phaser graphics in a standalone world-space display object, separate from the invisible Matter Zone that owns the circular collision body. The body graphics are positioned directly from the current Matter body position each step, without depending on a nested Container. This keeps rendering visible when Matter switches the body between dormant/static and active/dynamic states. Teleport arcs and the zap are separate world-space graphics.
+
+## Napoleonic artillery cannons
+
+Levels may define optional `artilleryCannons`. Each cannon is a dynamic, pushable single-wheel artillery ball with a short rotating barrel and one large blinking periscope eye that follows the player. Its barrel traverses at a configurable angular speed; it waits until the barrel is nearly aligned, then solves the required launch impulse for that actual direction and fires a physical cannonball with a fixed launch velocity. The visible metal shell has a bright brass rim and a short animated, swirling smoke wake. The shell follows gravity and never changes its aim after launch. A shot disappears after contacting the player or level geometry, or when its lifetime/kill-plane limit is reached.
+
+The wheel body can be pushed and rotated by the player, rolling stones and other movable objects. A sufficiently strong incoming impact (measured along the collision normal) breaks it into flying wooden and metal pieces. Spike sensors and the world kill plane also destroy it.
+
+```json
+{
+  "artilleryCannons": [
+    {
+      "id": "napoleonic-cannon",
+      "x": 5455,
+      "y": 718,
+      "mass": 12,
+      "fireIntervalSeconds": 2.7,
+      "aimSpeedRadiansPerSecond": 0.82,
+      "projectileSpeed": 1050,
+      "projectileRadius": 8,
+      "projectileMass": 1.15,
+      "maximumRange": 980,
+      "maximumFlightTimeSeconds": 2.8,
+      "destructionImpactEnergy": 270000,
+      "restitution": 0.18,
+      "friction": 0.64
+    }
+  ]
+}
+```
+
+Coordinates are the wheel-body centre in world pixels. `fireIntervalSeconds` controls the firing cadence; `aimSpeedRadiansPerSecond` limits the barrel traverse speed (defaults to 0.82 rad/s), so fast-moving targets can outrun the cannon's aim; `projectileSpeed` is the maximum launch speed in pixels per second; the aiming solver calculates the required launch velocity (and therefore the needed impulse for the configured projectile mass) for each shot. `maximumRange` and `maximumFlightTimeSeconds` limit the aiming solver. `destructionImpactEnergy` is the critical normal impact energy; higher values make the cannon harder to break. `mass`, `restitution` and `friction` tune how it rolls and responds to impacts. The Physics Sandbox includes a cannon on the central surface-texture gallery.

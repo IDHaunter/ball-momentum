@@ -1,4 +1,4 @@
-import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, RocketPhysicsOptions, Vector2, PartyPopperLaunchResult } from './PhysicsTypes';
+import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, ArtilleryCannonPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, RocketPhysicsOptions, Vector2, PartyPopperLaunchResult } from './PhysicsTypes';
 import type { IPhysicsBody } from './IPhysicsBody';
 
 export interface IPhysicsWorld {
@@ -21,6 +21,7 @@ export interface IPhysicsWorld {
   applyBotPartyPopperImpulse(id: string, upwardLaunchSpeed: number, forwardBoost: number): PartyPopperLaunchResult | null;
   createVomitEnemy(definition: VomitEnemyPhysicsOptions): void;
   createRadioactiveEnemy(definition: RadiationEnemyPhysicsOptions): void;
+  createArtilleryCannon(definition: ArtilleryCannonPhysicsOptions): void;
   createDemonEnemy(definition: DemonPhysicsOptions): void;
   createPlatformSwitch(definition: PlatformSwitchPhysicsOptions): void;
   removeTerrainBody(id: string): void;

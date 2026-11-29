@@ -46,6 +46,7 @@ class FakeWorld implements IPhysicsWorld {
   applyBotPartyPopperImpulse(): import('../../src/physics/PhysicsTypes').PartyPopperLaunchResult | null { return null; }
   createVomitEnemy(_definition: VomitEnemyPhysicsOptions): void {}
   createRadioactiveEnemy(_definition: import('../../src/physics/PhysicsTypes').RadiationEnemyPhysicsOptions): void {}
+  createArtilleryCannon(_definition: import('../../src/physics/PhysicsTypes').ArtilleryCannonPhysicsOptions): void {}
   createDemonEnemy(_definition: DemonPhysicsOptions): void {}
   createPlatformSwitch(_definition: PlatformSwitchPhysicsOptions): void {}
   removeTerrainBody(_id: string): void {}

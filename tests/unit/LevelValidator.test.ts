@@ -13,6 +13,39 @@ const validLevel = {
 describe('LevelValidator', () => {
   const validator = new LevelValidator();
   it('accepts a valid level', () => expect(validator.validate(validLevel).id).toBe('test'));
+
+  it('accepts pushable artillery cannons with configurable firing and destruction values', () => {
+    const level = {
+      ...validLevel,
+      artilleryCannons: [{
+        id: 'napoleonic-cannon', x: 440, y: 158, mass: 12,
+        fireIntervalSeconds: 2.7, aimSpeedRadiansPerSecond: 0.82, projectileSpeed: 1050,
+        projectileRadius: 8, projectileMass: 1.15,
+        maximumRange: 980, maximumFlightTimeSeconds: 2.8,
+        destructionImpactEnergy: 270000, restitution: 0.18, friction: 0.64,
+      }],
+    };
+    expect(validator.validate(level).artilleryCannons?.[0]).toMatchObject({
+      id: 'napoleonic-cannon', mass: 12, fireIntervalSeconds: 2.7, aimSpeedRadiansPerSecond: 0.82,
+      projectileSpeed: 1050, maximumRange: 980, destructionImpactEnergy: 270000,
+    });
+    expect(() => validator.validate({
+      ...level,
+      artilleryCannons: [{ ...level.artilleryCannons[0], fireIntervalSeconds: 0.2 }],
+    })).toThrow(/fireIntervalSeconds/);
+    expect(() => validator.validate({
+      ...level,
+      artilleryCannons: [{ ...level.artilleryCannons[0], aimSpeedRadiansPerSecond: 8 }],
+    })).toThrow(/aimSpeedRadiansPerSecond/);
+    expect(() => validator.validate({
+      ...level,
+      artilleryCannons: [{ ...level.artilleryCannons[0], id: 'floor' }],
+    })).toThrow(/duplicate ID/);
+    expect(() => validator.validate({
+      ...level,
+      artilleryCannons: [{ ...level.artilleryCannons[0], x: 10 }],
+    })).toThrow(/cannon must stay inside world bounds/);
+  });
   it('rejects duplicate IDs', () => {
     const invalid = { ...validLevel, triggers: [{ ...validLevel.triggers[0], id: 'floor' }] };
     expect(() => validator.validate(invalid)).toThrow(/duplicate ID/);

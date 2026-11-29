@@ -33,3 +33,19 @@ describe('Physics Sandbox rocket objective', () => {
     expect(rocket.button.x).toBeLessThan(rocket.x);
   });
 });
+
+
+describe('Physics Sandbox Napoleonic cannon', () => {
+  it('places a pushable cannon among the middle surface texture gallery examples', () => {
+    const path = resolve(process.cwd(), 'public/levels/physics-sandbox.json');
+    const raw = JSON.parse(readFileSync(path, 'utf8')) as LevelDefinition;
+    const level = new LevelValidator().validate(raw);
+    const cannon = level.artilleryCannons?.find((item) => item.id === 'sandbox-napoleonic-cannon');
+
+    expect(cannon).toMatchObject({
+      x: 5455, y: 718, mass: 12, fireIntervalSeconds: 2.7, aimSpeedRadiansPerSecond: 0.82,
+      projectileSpeed: 1050, maximumRange: 980, destructionImpactEnergy: 270000,
+    });
+    expect(level.decorations?.some((item) => item.id === 'gallery-cannon-caption')).toBe(true);
+  });
+});

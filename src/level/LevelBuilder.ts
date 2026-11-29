@@ -135,6 +135,25 @@ export class LevelBuilder {
         killPlaneY: level.world.killPlaneY, patrolMinX: enemy.patrolRange?.minX, patrolMaxX: enemy.patrolRange?.maxX,
       });
     }
+    for (const cannon of level.artilleryCannons ?? []) {
+      this.world.createArtilleryCannon({
+        id: cannon.id,
+        x: cannon.x,
+        y: cannon.y,
+        mass: cannon.mass,
+        fireIntervalSeconds: cannon.fireIntervalSeconds,
+        aimSpeedRadiansPerSecond: cannon.aimSpeedRadiansPerSecond,
+        projectileSpeed: cannon.projectileSpeed,
+        projectileRadius: cannon.projectileRadius ?? 8,
+        projectileMass: cannon.projectileMass ?? 1.15,
+        maximumRange: cannon.maximumRange ?? 920,
+        maximumFlightTimeSeconds: cannon.maximumFlightTimeSeconds ?? 2.8,
+        destructionImpactEnergy: cannon.destructionImpactEnergy,
+        restitution: cannon.restitution ?? 0.18,
+        friction: cannon.friction ?? 0.78,
+        killPlaneY: level.world.killPlaneY,
+      });
+    }
     for (const enemy of level.vomitEnemies ?? []) {
       this.world.createVomitEnemy({
         id: enemy.id,

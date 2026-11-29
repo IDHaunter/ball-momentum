@@ -132,6 +132,23 @@ const radiationEnemySchema = z.object({
     .optional(),
 });
 
+const artilleryCannonSchema = z.object({
+  id: z.string().min(1),
+  x: z.number().finite(),
+  y: z.number().finite(),
+  mass: z.number().finite().positive().max(1000),
+  fireIntervalSeconds: z.number().finite().min(0.7).max(12),
+  aimSpeedRadiansPerSecond: z.number().finite().min(0.15).max(3).optional(),
+  projectileSpeed: z.number().finite().min(180).max(1800),
+  projectileRadius: z.number().finite().min(3).max(18).optional(),
+  projectileMass: z.number().finite().positive().max(100).optional(),
+  maximumRange: z.number().finite().min(120).max(1800).optional(),
+  maximumFlightTimeSeconds: z.number().finite().min(0.5).max(6).optional(),
+  destructionImpactEnergy: z.number().finite().positive().max(10_000_000),
+  restitution: z.number().finite().min(0).max(1).optional(),
+  friction: z.number().finite().min(0).max(1).optional(),
+});
+
 const poopPickupSchema = z.object({
   id: z.string().min(1),
   x: z.number().finite(),
@@ -294,6 +311,7 @@ export const LevelSchema = z.object({
   bots: z.array(botSchema).max(24).optional(),
   birds: z.array(birdSchema).max(24).optional(),
   radiationEnemies: z.array(radiationEnemySchema).max(24).optional(),
+  artilleryCannons: z.array(artilleryCannonSchema).max(12).optional(),
   bombs: z.array(bombSchema).max(24).optional(),
   statues: z.array(statueSchema).max(24).optional(),
   rockets: z.array(rocketSchema).max(12).optional(),

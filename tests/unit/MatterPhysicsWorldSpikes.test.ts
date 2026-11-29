@@ -59,7 +59,7 @@ function createHarness() {
 }
 
 describe('MatterPhysicsWorld raised spike sensors', () => {
-  it('creates a sensor with ball-like collision filters and emits one player death event', () => {
+  it('creates a sensor that detects balls and movable objects and emits one player death event', () => {
     const harness = createHarness();
     const events: PhysicsEvent[] = [];
     harness.world.onPhysicsEvent((event) => events.push(event));
@@ -83,7 +83,7 @@ describe('MatterPhysicsWorld raised spike sensors', () => {
     expect(spike.collisionFilter?.mask).toBe(
       COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BIRD
         | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY
-        | COLLISION_CATEGORIES.RADIATION_ENEMY,
+        | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.MOVABLE,
     );
 
     const pair = { bodyA: ball, bodyB: spike, collision: { normal: { x: 0, y: -1 } } };

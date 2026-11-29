@@ -122,6 +122,24 @@ export interface RadiationEnemyPhysicsOptions {
   patrolMinX?: number; patrolMaxX?: number;
 }
 
+export interface ArtilleryCannonPhysicsOptions {
+  id: string;
+  x: number;
+  y: number;
+  mass: number;
+  fireIntervalSeconds: number;
+  aimSpeedRadiansPerSecond?: number;
+  projectileSpeed: number;
+  projectileRadius: number;
+  projectileMass: number;
+  maximumRange: number;
+  maximumFlightTimeSeconds: number;
+  destructionImpactEnergy: number;
+  restitution: number;
+  friction: number;
+  killPlaneY: number;
+}
+
 export interface DemonSpawnArea { minX: number; minY: number; maxX: number; maxY: number; }
 
 export interface DemonPhysicsOptions {
@@ -219,13 +237,13 @@ export interface SensorOptions {
   x: number; y: number; width: number; height: number;
 }
 
-export type SpikeEntityKind = 'player' | 'bot' | 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy';
+export type SpikeEntityKind = 'player' | 'bot' | 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy' | 'artilleryCannon';
 
 export type PhysicsEvent =
   | { type: 'ROLLING_OBJECT_BREAKABLE_IMPACT'; rollingObjectId: string; terrainId: string; impactEnergy: number }
   | { type: 'SPIKE_ENTITY_HIT'; spikeId: string; entityKind: SpikeEntityKind; entityId: string; position: Vector2 }
   | { type: 'BALL_BOT_IMPACT'; botId: string; normal: Vector2; contactPoint: Vector2; impactSpeed: number }
-  | { type: 'BALL_ENEMY_IMPACT'; enemyKind: 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy'; enemyId: string; normal: Vector2; contactPoint: Vector2; impactSpeed: number }
+  | { type: 'BALL_ENEMY_IMPACT'; enemyKind: 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy' | 'artilleryCannon'; enemyId: string; normal: Vector2; contactPoint: Vector2; impactSpeed: number }
   | { type: 'BALL_TERRAIN_CONTACT_STARTED' | 'BALL_TERRAIN_CONTACT_ACTIVE'; terrainId: string; supportNormal: Vector2; impactSpeed: number }
   | { type: 'BALL_TERRAIN_CONTACT_ENDED'; terrainId: string }
   | { type: 'BALL_MOVABLE_IMPACT'; movableId: string; normal: Vector2; incomingVelocity: Vector2; normalImpactSpeed: number; impactEnergy: number; ballMass: number }

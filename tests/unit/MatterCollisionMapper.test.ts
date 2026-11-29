@@ -581,3 +581,46 @@ describe('MatterCollisionMapper impacts from other enemy characters', () => {
   });
 });
 
+
+
+describe('MatterCollisionMapper artillery cannon contacts', () => {
+  it('reports a cannon entering a spike sensor so the scene can destroy it', () => {
+    const spike = body(100, 160);
+    const cannon = body(100, 120);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [spike, { kind: 'spike', id: 'spike-top' }],
+      [cannon, { kind: 'artilleryCannon', id: 'napoleonic-cannon', mass: 12 }],
+    ]));
+
+    expect(mapper.mapPair({
+      bodyA: cannon,
+      bodyB: spike,
+      collision: { normal: { x: 0, y: -1 } },
+    }, 'start')).toEqual([expect.objectContaining({
+      type: 'SPIKE_ENTITY_HIT',
+      spikeId: 'spike-top',
+      entityKind: 'artilleryCannon',
+      entityId: 'napoleonic-cannon',
+    })]);
+  });
+
+  it('reports direct player contact with the cannon as an enemy impact', () => {
+    const ball = body(100, 100);
+    const cannon = body(132, 100);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'player', mass: 1 }],
+      [cannon, { kind: 'artilleryCannon', id: 'napoleonic-cannon', mass: 12 }],
+    ]));
+
+    expect(mapper.mapPair({
+      bodyA: ball,
+      bodyB: cannon,
+      collision: { normal: { x: -1, y: 0 } },
+    }, 'start', { x: 520, y: 0 })).toEqual([expect.objectContaining({
+      type: 'BALL_ENEMY_IMPACT',
+      enemyKind: 'artilleryCannon',
+      enemyId: 'napoleonic-cannon',
+      impactSpeed: 520,
+    })]);
+  });
+});

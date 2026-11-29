@@ -130,6 +130,27 @@ export interface RadiationEnemyDefinition {
   restitution?: number; friction?: number; patrolRange?: RadiationEnemyPatrolRangeDefinition;
 }
 
+/** Pushable Napoleonic cannon that periodically fires a fixed ballistic shot at the player. */
+export interface ArtilleryCannonDefinition {
+  id: string;
+  /** Centre of the single-wheel cannon body in world pixels. */
+  x: number;
+  y: number;
+  mass: number;
+  fireIntervalSeconds: number;
+  /** Maximum barrel traverse speed in radians per second. Defaults to a deliberate, smooth 0.82. */
+  aimSpeedRadiansPerSecond?: number;
+  projectileSpeed: number;
+  projectileRadius?: number;
+  projectileMass?: number;
+  maximumRange?: number;
+  maximumFlightTimeSeconds?: number;
+  /** Critical normal collision energy required to break the cannon. */
+  destructionImpactEnergy: number;
+  restitution?: number;
+  friction?: number;
+}
+
 /** Flying guardian that patrols a horizontal segment and defends its rectangular territory. */
 export interface BirdDefinition {
   id: string;
@@ -282,6 +303,7 @@ export interface LevelDefinition {
   bots?: BotDefinition[];
   birds?: BirdDefinition[];
   radiationEnemies?: RadiationEnemyDefinition[];
+  artilleryCannons?: ArtilleryCannonDefinition[];
   bombs?: BombDefinition[];
   statues?: StatueDefinition[];
   rockets?: RocketDefinition[];

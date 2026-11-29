@@ -222,6 +222,15 @@ export class LevelValidator {
       }
     }
 
+    for (const cannon of level.artilleryCannons ?? []) {
+      addId(cannon.id, `artilleryCannons.${cannon.id}`);
+      // The compact single-wheel body has a 24 px radius; keep extra clearance for the raised periscope.
+      if (cannon.x < 72 || cannon.x > level.world.width - 72
+        || cannon.y < 68 || cannon.y + 48 > level.world.height) {
+        errors.push(`artilleryCannons.${cannon.id}: cannon must stay inside world bounds with room for its wheel and periscope`);
+      }
+    }
+
     for (const demon of level.demonEnemies ?? []) {
       addId(demon.id, `demonEnemies.${demon.id}`);
       const area = demon.spawnArea;

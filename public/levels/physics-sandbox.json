@@ -1049,8 +1049,8 @@
     {
       "id": "gallery-label-07",
       "type": "text",
-      "x": 5385,
-      "y": 730,
+      "x": 5455,
+      "y": 837,
       "text": "CONCRETE GRAIN",
       "color": "#dcecf6",
       "depth": 4
@@ -1080,6 +1080,15 @@
       "y": 730,
       "text": "POLISHED METAL",
       "color": "#dcecf6",
+      "depth": 4
+    },
+    {
+      "id": "gallery-cannon-caption",
+      "type": "text",
+      "x": 5455,
+      "y": 654,
+      "text": "NAPOLEON'S GRUMPY CANNON",
+      "color": "#e7c98e",
       "depth": 4
     },
     {
@@ -1372,6 +1381,24 @@
       "id": "sandbox-liberty-statue-b",
       "x": 10330,
       "y": 920
+    }
+  ],
+  "artilleryCannons": [
+    {
+      "id": "sandbox-napoleonic-cannon",
+      "x": 5455,
+      "y": 736,
+      "mass": 12,
+      "fireIntervalSeconds": 2.7,
+      "aimSpeedRadiansPerSecond": 0.82,
+      "projectileSpeed": 1050,
+      "projectileRadius": 8,
+      "projectileMass": 1.15,
+      "maximumRange": 980,
+      "maximumFlightTimeSeconds": 2.8,
+      "destructionImpactEnergy": 270000,
+      "restitution": 0.18,
+      "friction": 0.64
     }
   ],
   "radiationEnemies": [
