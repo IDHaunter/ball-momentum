@@ -1247,7 +1247,7 @@
       "radius": 19,
       "speedBoostPercent": 25,
       "spinBoostPercent": 45,
-      "message": "УПС!"
+      "message": "Oops!"
     },
     {
       "id": "sandbox-poop-boost_small_2",
@@ -1255,8 +1255,7 @@
       "y": 681,
       "radius": 19,
       "speedBoostPercent": 25,
-      "spinBoostPercent": 45,
-      "message": "Bober kurw@..."
+      "spinBoostPercent": 45
     },
     {
       "id": "sandbox-poop-boost_big",

@@ -9,6 +9,6 @@ describe('pickup captions', () => {
   });
 
   it('trims and preserves a configured caption', () => {
-    expect(resolvePickupCaption('  Упс!  ')).toBe('Упс!');
+    expect(resolvePickupCaption('  Oops!  ')).toBe('Oops!');
   });
 });

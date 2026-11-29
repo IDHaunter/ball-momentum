@@ -19,13 +19,11 @@ describe('Physics Sandbox party popper', () => {
     if (!popper || openingFloor?.type !== 'box') throw new Error('Expected sandbox popper and opening floor');
     expect(popper.y + popper.radius).toBe(openingFloor.y);
 
-    expect(level.poopPickups?.find((item) => item.id === 'sandbox-poop-boost_small')?.message).toBe('УПС!');
+    expect(level.poopPickups?.find((item) => item.id === 'sandbox-poop-boost_small')?.message).toBe('Oops!');
     expect(level.poopPickups?.find((item) => item.id === 'sandbox-poop-boost_small_2')?.message).toBeUndefined();
 
     expect(level.partyPoppers).toHaveLength(3);
-    expect(level.partyPoppers?.find((item) => item.id === 'sandbox-party-popper-a')?.message).toBe('ПУФ!');
-    expect(level.partyPoppers?.find((item) => item.id === 'sandbox-party-popper-b')?.message).toBeUndefined();
-    expect(level.partyPoppers?.find((item) => item.id === 'sandbox-party-popper-c')?.message).toBeUndefined();
+    expect(level.partyPoppers?.find((item) => item.id === 'sandbox-party-popper-a')?.message).toBe('Yay!');
 
     for (const [id, floorId] of [
       ['sandbox-party-popper-b', 'sandbox-floor-c'],

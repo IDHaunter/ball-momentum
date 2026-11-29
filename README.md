@@ -102,7 +102,7 @@ Levels can place small one-shot party poppers in a top-level `partyPoppers` arra
       "radius": 19,
       "upwardLaunchSpeed": 700,
       "forwardBoost": 240,
-      "message": "ПУФ!"
+      "message": "Yay!"
     }
   ]
 }
@@ -353,7 +353,7 @@ Levels can define optional one-shot cartoon poop collectibles in the top-level `
       "radius": 19,
       "speedBoostPercent": 25,
       "spinBoostPercent": 45,
-      "message": "УПС!"
+      "message": "Oops!"
     }
   ]
 }

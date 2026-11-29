@@ -120,11 +120,11 @@ describe('LevelValidator', () => {
       ...validLevel,
       poopPickups: [{
         id: 'poop-boost', x: 420, y: 180, radius: 18,
-        speedBoostPercent: 25, spinBoostPercent: 45, message: 'Упс!',
+        speedBoostPercent: 25, spinBoostPercent: 45, message: 'Oops!',
       }],
     };
     expect(validator.validate(level).poopPickups?.[0]).toMatchObject({
-      id: 'poop-boost', speedBoostPercent: 25, spinBoostPercent: 45, radius: 18, message: 'Упс!',
+      id: 'poop-boost', speedBoostPercent: 25, spinBoostPercent: 45, radius: 18, message: 'Oops!',
     });
     const withoutMessage = validator.validate({
       ...validLevel,
@@ -147,11 +147,11 @@ describe('LevelValidator', () => {
       ...validLevel,
       partyPoppers: [{
         id: 'party-popper-a', x: 420, y: 180, radius: 19,
-        upwardLaunchSpeed: 700, forwardBoost: 240, message: 'ПУФ!',
+        upwardLaunchSpeed: 700, forwardBoost: 240, message: 'Yay!',
       }],
     };
     expect(validator.validate(level).partyPoppers?.[0]).toMatchObject({
-      id: 'party-popper-a', upwardLaunchSpeed: 700, forwardBoost: 240, message: 'ПУФ!',
+      id: 'party-popper-a', upwardLaunchSpeed: 700, forwardBoost: 240, message: 'Yay!',
     });
     const withoutMessage = validator.validate({
       ...validLevel,
