@@ -118,12 +118,13 @@ Levels can define physics-driven resources in a top-level `collectibles` array. 
 {
   "collectibles": [
     { "id": "like-a", "type": "like", "x": 420, "y": 560 },
-    { "id": "helium-a", "type": "heliumBalloon", "x": 700, "y": 480 }
+    { "id": "helium-a", "type": "heliumBalloon", "x": 700, "y": 480 },
+    { "id": "helium-b", "type": "heliumBalloon", "x": 920, "y": 420, "color": "#F06B8F", "movementRadius": 44 }
   ]
 }
 ```
 
-Both resources are real Matter bodies with shared global physics constants per type. They hover at their authored positions without falling until the player first touches them; from that impact they become fully gravity-driven for the 500 ms interaction window; mass, radius and the interaction window are not configurable per instance. Their initial placement is validated against every solid, including polygon edges, using a clearance radius that also keeps the balloon string out of terrain. On the first collision with the player, each resource remains fully physical for 500 ms, so it can rebound from the ball and level surfaces. Likes use a higher restitution; balloons rebound less and have an angular restoring/damping response that behaves like a keel, keeping the balloon approximately upright without locking its rotation.
+Both resources are real Matter bodies with shared global physics constants per type. Likes now use a slightly increased default mass (0.075) so their collisions transfer a more noticeable impulse to the player while remaining much lighter than the player ball. They hover without falling until the player first touches them; from that impact they become fully gravity-driven for the 500 ms interaction window. Mass, physical radius and the interaction window are not configurable per instance. Helium balloons gently wander around their authored position using smooth, non-patrolling waypoint changes inside a circular movement area. The default movement radius is 32 px; `movementRadius` can override it per balloon (0 disables idle drift). Omitted `color` uses the default blue `#55C9EF`; custom balloon colours use six-digit `#RRGGBB` values and tint the vector-rendered envelope, shading, outline and knot. Likes briefly pop slightly larger and emit a small visual impact burst when hit. Initial placement validation includes the balloon's full movement radius and string clearance, so its idle movement area remains free of level solids. On the first collision with the player, each resource remains fully physical for 500 ms, so it can rebound from the ball and level surfaces. Likes use a higher restitution; balloons rebound less and have an angular restoring/damping response that behaves like a keel, keeping the balloon approximately upright without locking its rotation.
 
 After the 500 ms interaction window, the Matter body is removed. The visual becomes translucent, ignores level geometry and flies to its matching HUD counter. The count increments when the ghost reaches the counter. Counts are level-local and reset when a level is restarted or changed. The Physics Sandbox contains five of each resource, spread across several open areas for testing.
 
@@ -178,7 +179,7 @@ Levels can define stationary Liberty-inspired octopus mascots in a top-level `st
 }
 ```
 
-`x` is the statue centre and `y` is the ground/base position, both in world pixels. A level with statues shows a `STATUES completed / total` HUD counter. The goal portal remains locked until every statue has been hit; entering it early displays the remaining requirement on the portal and in the HUD. Levels without statues retain their previous completion behavior. The Physics Sandbox contains two statues immediately before its final rocky section.
+`x` is the statue centre and `y` is the ground/base position, both in world pixels. A level with statues shows a compact `🗽 completed / total` HUD counter. The goal portal remains locked until every statue has been hit; entering it early displays the remaining requirement on the portal and in the HUD. Levels without statues retain their previous completion behavior. The Physics Sandbox contains two statues immediately before its final rocky section.
 
 ## Checkpoints
 

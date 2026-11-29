@@ -27,6 +27,9 @@ export class ResourceCollectibleFactory {
         friction: physics.friction,
         frictionStatic: physics.frictionStatic,
         frictionAir: physics.frictionAir,
+        movementRadius: definition.type === 'heliumBalloon'
+          ? definition.movementRadius ?? COLLECTIBLE_DEFAULTS.heliumBalloon.movementRadiusPx
+          : 0,
         killPlaneY,
       });
     }

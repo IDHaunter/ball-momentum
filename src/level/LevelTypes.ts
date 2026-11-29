@@ -42,6 +42,10 @@ export interface ResourceCollectibleDefinition {
   type: ResourceCollectibleType;
   x: number;
   y: number;
+  /** Optional #RRGGBB envelope colour; omitted helium balloons use the default blue. */
+  color?: string;
+  /** Optional free-space wander radius in px; omitted balloons use the shared default. */
+  movementRadius?: number;
 }
 
 export type RollingObjectAppearance = 'stone' | 'snow';

@@ -5,6 +5,7 @@ export class GameHud {
   private readonly title: HTMLElement;
   private readonly boost: HTMLElement;
   private readonly statues: HTMLElement;
+  private readonly statueCount: HTMLElement;
   private readonly likes: HTMLElement;
   private readonly helium: HTMLElement;
   private readonly goalRequirement: HTMLElement;
@@ -13,7 +14,13 @@ export class GameHud {
     const left = createElement('div', 'hud-left');
     this.title = createElement('strong', 'hud-level-title', 'Ball Momentum');
     this.boost = createElement('span', 'boost-indicator', 'BOOST READY');
-    this.statues = createElement('span', 'statue-indicator', 'STATUES 0 / 0');
+    this.statues = createElement('span', 'statue-indicator');
+    this.statues.setAttribute('aria-label', 'Activated statues progress');
+    this.statues.title = 'Activated statues';
+    const statueIcon = createElement('span', 'statue-indicator-icon', '🗽');
+    statueIcon.setAttribute('aria-hidden', 'true');
+    this.statueCount = createElement('span', 'statue-indicator-count', '0 / 0');
+    this.statues.append(statueIcon, this.statueCount);
     this.likes = createElement('span', 'resource-indicator like-resource-indicator', '👍 0');
     this.likes.dataset.resourceCounter = 'likes';
     this.likes.setAttribute('aria-label', 'Collected likes');
@@ -38,7 +45,7 @@ export class GameHud {
   }
   setStatueProgress(progress: { completed: number; total: number; remaining: number; complete: boolean }): void {
     this.statues.hidden = progress.total === 0;
-    this.statues.textContent = `STATUES ${progress.completed} / ${progress.total}`;
+    this.statueCount.textContent = `${progress.completed} / ${progress.total}`;
     this.statues.classList.toggle('is-complete', progress.complete && progress.total > 0);
     if (progress.complete) this.goalRequirement.hidden = true;
     else if (!this.goalRequirement.hidden) {

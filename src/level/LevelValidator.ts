@@ -137,7 +137,10 @@ export class LevelValidator {
 
     for (const collectible of level.collectibles ?? []) {
       addId(collectible.id, `collectibles.${collectible.id}`);
-      const clearance = COLLECTIBLE_DEFAULTS[collectible.type].placementClearancePx;
+      const movementClearance = collectible.type === 'heliumBalloon'
+        ? collectible.movementRadius ?? COLLECTIBLE_DEFAULTS.heliumBalloon.movementRadiusPx
+        : 0;
+      const clearance = COLLECTIBLE_DEFAULTS[collectible.type].placementClearancePx + movementClearance;
       if (collectible.x - clearance < 0 || collectible.x + clearance > level.world.width
         || collectible.y - clearance < 0 || collectible.y + clearance > level.world.height) {
         errors.push(`collectibles.${collectible.id}: resource must stay inside world bounds with its full visual clearance`);

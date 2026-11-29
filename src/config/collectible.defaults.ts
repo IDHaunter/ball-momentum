@@ -5,7 +5,7 @@ export const COLLECTIBLE_DEFAULTS = {
   like: {
     radiusPx: 15,
     placementClearancePx: 17,
-    mass: 0.045,
+    mass: 0.075,
     restitution: 0.88,
     friction: 0.025,
     frictionStatic: 0.035,
@@ -21,6 +21,12 @@ export const COLLECTIBLE_DEFAULTS = {
     frictionAir: 0.012,
     angularDamping: 0.72,
     uprightSpring: 0.025,
+    movementRadiusPx: 32,
+    wanderMinimumTargetDurationMs: 2200,
+    wanderMaximumTargetDurationMs: 4200,
+    wanderAttractionPerSecond: 0.52,
+    wanderVelocityResponsePerSecond: 1.35,
+    wanderMaximumSpeed: 12,
   },
 } as const;
 

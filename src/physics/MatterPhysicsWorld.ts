@@ -26,6 +26,7 @@ import { DemonRenderer, type DemonRendererSceneLike, type DemonVisualPhase } fro
 import { PlatformSwitchRenderer } from '../rendering/PlatformSwitchRenderer';
 import { getPlatformSwitchTargetState, getPlatformWaypointVelocity } from './PlatformSwitchMechanism';
 import { COLLECTIBLE_DEFAULTS, getStabilizedBalloonAngularVelocity } from '../config/collectible.defaults';
+import { createCollectibleWanderState, updateCollectibleWanderVelocity, type CollectibleWanderState } from './CollectibleWander';
 
 const DEMON_SPAWN_RETRY_MS = 250;
 const DEMON_ATTACK_RETRY_MS = 120;
@@ -270,6 +271,10 @@ interface ResourceCollectibleRecord {
   type: 'like' | 'heliumBalloon';
   remainingInteractionMs: number | null;
   killPlaneY: number;
+  anchor: Vector2;
+  movementRadius: number;
+  wanderState: CollectibleWanderState | null;
+  impactCount: number;
 }
 
 interface PendingRollingBreakthrough {
@@ -343,7 +348,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   }
 
   step(fixedStepMs: number): void {
-    this.updateCollectiblesBeforeStep();
+    this.updateCollectiblesBeforeStep(fixedStepMs);
     this.updateBirdsBeforeStep(fixedStepMs);
     this.updateVomitEnemiesBeforeStep(fixedStepMs);
     this.updateRadioactiveEnemiesBeforeStep(fixedStepMs);
@@ -989,11 +994,18 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     const object = this.factory.gameObject(scene.add.zone(definition.x, definition.y, 1, 1), rawBody, true);
     object.body.label = `COLLECTIBLE:${definition.id}`;
     this.registerLevelObject(object, { kind: 'collectible', id: definition.id, mass: definition.mass });
+    const anchor = { x: definition.x, y: definition.y };
     this.collectibles.set(definition.id, {
       object,
       type: definition.type,
       remainingInteractionMs: null,
       killPlaneY: definition.killPlaneY,
+      anchor,
+      movementRadius: definition.type === 'heliumBalloon' ? definition.movementRadius : 0,
+      wanderState: definition.type === 'heliumBalloon'
+        ? createCollectibleWanderState(definition.id, anchor)
+        : null,
+      impactCount: 0,
     });
   }
 
@@ -1002,6 +1014,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       id,
       position: { x: collectible.object.body.position.x, y: collectible.object.body.position.y },
       angle: collectible.object.body.angle,
+      impactCount: collectible.impactCount,
     }));
   }
 
@@ -1408,25 +1421,46 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     const collectible = this.collectibles.get(collectibleMeta.id);
     if (!collectible || collectible.remainingInteractionMs !== null) return;
     collectible.remainingInteractionMs = COLLECTIBLE_DEFAULTS.interactionDurationMs;
+    collectible.impactCount += 1;
   }
 
-  private updateCollectiblesBeforeStep(): void {
+  private updateCollectiblesBeforeStep(stepMs: number): void {
     const gravity = this.world.engine.gravity;
     for (const collectible of this.collectibles.values()) {
       const body = collectible.object.body;
+      const isIdle = collectible.remainingInteractionMs === null;
 
-      // Resources hover at their authored level positions until the player touches them.
-      // Matter applies gravity as mass * gravity vector * gravity scale, so an equal
-      // opposite force cancels it without making the body static or losing impact response.
+      // Resources stay airborne before collection. For helium balloons, a gentle
+      // velocity controller adds slow random drift around the authored anchor.
+      // Both effects stop on the first player impact, restoring ordinary physics.
       const force = body.force;
-      if (collectible.remainingInteractionMs === null
-        && gravity && force && typeof body.mass === 'number') {
+      if (isIdle && gravity && force && typeof body.mass === 'number') {
         force.x -= body.mass * gravity.x * gravity.scale;
         force.y -= body.mass * gravity.y * gravity.scale;
       }
 
       if (collectible.type === 'heliumBalloon') {
         collectible.object.setAngularVelocity(getStabilizedBalloonAngularVelocity(body.angle, body.angularVelocity));
+        if (isIdle && collectible.wanderState && collectible.movementRadius > 0) {
+          const velocity = PhysicsAdapter.fromMatterVelocity(body.velocity);
+          const nextVelocity = updateCollectibleWanderVelocity(
+            collectible.wanderState,
+            collectible.anchor,
+            body.position,
+            velocity,
+            stepMs,
+            {
+              radiusPx: collectible.movementRadius,
+              minimumTargetDurationMs: COLLECTIBLE_DEFAULTS.heliumBalloon.wanderMinimumTargetDurationMs,
+              maximumTargetDurationMs: COLLECTIBLE_DEFAULTS.heliumBalloon.wanderMaximumTargetDurationMs,
+              attractionPerSecond: COLLECTIBLE_DEFAULTS.heliumBalloon.wanderAttractionPerSecond,
+              velocityResponsePerSecond: COLLECTIBLE_DEFAULTS.heliumBalloon.wanderVelocityResponsePerSecond,
+              maximumSpeed: COLLECTIBLE_DEFAULTS.heliumBalloon.wanderMaximumSpeed,
+            },
+          );
+          const matterVelocity = PhysicsAdapter.toMatterVelocity(nextVelocity);
+          collectible.object.setVelocity(matterVelocity.x, matterVelocity.y);
+        }
       }
     }
   }

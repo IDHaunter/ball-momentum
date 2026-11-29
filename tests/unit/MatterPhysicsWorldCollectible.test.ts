@@ -91,9 +91,9 @@ const ballOptions: BallPhysicsOptions = {
 };
 
 const likeOptions: ResourceCollectiblePhysicsOptions = {
-  id: 'suspended-like', type: 'like', x: 200, y: 150, radius: 15, mass: 0.045,
+  id: 'suspended-like', type: 'like', x: 200, y: 150, radius: 15, mass: 0.075,
   restitution: 0.88, friction: 0.025, frictionStatic: 0.035, frictionAir: 0.004,
-  killPlaneY: 1000,
+  movementRadius: 0, killPlaneY: 1000,
 };
 
 describe('MatterPhysicsWorld collectible suspension', () => {
@@ -107,12 +107,39 @@ describe('MatterPhysicsWorld collectible suspension', () => {
 
     harness.world.step(16);
     expect(harness.observedCollectibleForces[0]?.x).toBe(0);
-    expect(harness.observedCollectibleForces[0]?.y).toBeCloseTo(-0.000045, 10);
+    expect(harness.observedCollectibleForces[0]?.y).toBeCloseTo(-0.000075, 10);
+    expect(harness.world.getCollectibleSnapshots()[0]?.impactCount).toBe(0);
 
     harness.emitCollision(ball, collectible);
+    expect(harness.world.getCollectibleSnapshots()[0]?.impactCount).toBe(1);
     harness.world.step(16);
     expect(harness.observedCollectibleForces[1]).toEqual({ x: 0, y: 0 });
 
     harness.world.dispose();
   });
+
+  it('gives idle helium balloons slow drift, then stops steering after player contact', () => {
+    const harness = createHarness();
+    harness.world.createBall({ x: 100, y: 150 }, ballOptions);
+    harness.world.createCollectible({
+      ...likeOptions,
+      id: 'wandering-balloon',
+      type: 'heliumBalloon',
+      movementRadius: 32,
+    });
+    const ball = harness.bodies.find((body) => body.label === 'BALL');
+    const balloon = harness.bodies.find((body) => body.label === 'COLLECTIBLE:wandering-balloon');
+    if (!ball || !balloon) throw new Error('Expected player ball and helium balloon');
+
+    harness.world.step(16);
+    const idleVelocity = { ...balloon.velocity };
+    expect(Math.hypot(idleVelocity.x, idleVelocity.y)).toBeGreaterThan(0);
+
+    harness.emitCollision(ball, balloon);
+    harness.world.step(16);
+    expect(balloon.velocity).toEqual(idleVelocity);
+
+    harness.world.dispose();
+  });
+
 });

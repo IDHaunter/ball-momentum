@@ -46,6 +46,7 @@ export interface ResourceCollectiblePhysicsOptions {
   friction: number;
   frictionStatic: number;
   frictionAir: number;
+  movementRadius: number;
   killPlaneY: number;
 }
 
@@ -53,6 +54,7 @@ export interface CollectibleBodySnapshot {
   id: string;
   position: Vector2;
   angle: number;
+  impactCount: number;
 }
 
 export interface RollingObjectPhysicsOptions {

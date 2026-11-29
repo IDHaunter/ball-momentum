@@ -219,6 +219,15 @@ const resourceCollectibleSchema = z.object({
   type: z.enum(['like', 'heliumBalloon']),
   x: z.number().finite(),
   y: z.number().finite(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'color must use #RRGGBB format').optional(),
+  movementRadius: z.number().finite().min(0).max(240).optional(),
+}).superRefine((resource, context) => {
+  if (resource.type === 'like' && resource.color !== undefined) {
+    context.addIssue({ code: 'custom', path: ['color'], message: 'color is only supported by heliumBalloon resources' });
+  }
+  if (resource.type === 'like' && resource.movementRadius !== undefined) {
+    context.addIssue({ code: 'custom', path: ['movementRadius'], message: 'movementRadius is only supported by heliumBalloon resources' });
+  }
 });
 
 const statueSchema = z.object({

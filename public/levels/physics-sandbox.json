@@ -1472,25 +1472,32 @@
       "id": "sandbox-helium-b",
       "type": "heliumBalloon",
       "x": 1200,
-      "y": 300
+      "y": 300,
+      "color": "#F06B8F",
+      "movementRadius": 44
     },
     {
       "id": "sandbox-helium-c",
       "type": "heliumBalloon",
       "x": 2100,
-      "y": 580
+      "y": 580,
+      "color": "#F2C14E"
     },
     {
       "id": "sandbox-helium-d",
       "type": "heliumBalloon",
       "x": 3400,
-      "y": 600
+      "y": 600,
+      "color": "#A78BFA",
+      "movementRadius": 24
     },
     {
       "id": "sandbox-helium-e",
       "type": "heliumBalloon",
       "x": 5850,
-      "y": 610
+      "y": 610,
+      "color": "#70C99A",
+      "movementRadius": 38
     }
   ]
 }
