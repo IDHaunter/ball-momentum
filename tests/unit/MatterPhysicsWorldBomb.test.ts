@@ -197,6 +197,13 @@ describe('MatterPhysicsWorld bombs and statues', () => {
     // unlike the old 104x132 rectangle, empty corners and side gaps remain non-collidable.
     expect(statue.collisionParts?.map((part) => part.length)).toEqual([9, 4, 4, 10, 4]);
     expect(statue.collisionParts?.every((part) => part.length >= 4)).toBe(true);
+    const skirt = statue.collisionParts?.[1];
+    const plinth = statue.collisionParts?.[2];
+    // The rolling surface is aligned with the main stone face (y = -17),
+    // below the decorative raised rim, so the ball does not hover above the plinth.
+    expect(skirt?.slice(2).map((point) => point.y)).toEqual([-17, -17]);
+    expect(plinth?.slice(0, 2).map((point) => point.y)).toEqual([-17, -17]);
+    expect(plinth?.slice(0, 2).map((point) => point.x)).toEqual([-32, 32]);
     expect(statue.flagInternal).toBe(true);
     expect(statue.options?.restitution).toBe(0.64);
     const filter = statue.options?.collisionFilter as { category: number; mask: number };

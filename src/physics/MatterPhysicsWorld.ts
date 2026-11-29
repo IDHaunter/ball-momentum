@@ -1065,13 +1065,15 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         { x: -26, y: -119 }, { x: -22, y: -132 }, { x: -13, y: -142 },
       ],
       // The lower tentacle silhouette is a flared, convex skirt rather than a rectangle.
+      // Its lower edge sits on the main stone face, not on the raised decorative rim.
       [
         { x: -22, y: -108 }, { x: 22, y: -108 },
-        { x: 32, y: -22 }, { x: -32, y: -22 },
+        { x: 32, y: -17 }, { x: -32, y: -17 },
       ],
-      // The stone plinth shares its top edge with the skirt's lower edge.
+      // The plinth contact surface follows the visible top of the main concrete face.
+      // The raised 5px rim is visual trim, so a rolling ball settles slightly lower onto the slab.
       [
-        { x: -32, y: -22 }, { x: 32, y: -22 },
+        { x: -32, y: -17 }, { x: 32, y: -17 },
         { x: 28, y: 0 }, { x: -28, y: 0 },
       ],
       // The horizontal reaction fist has a separate, tight contact shape beside the head.
