@@ -81,6 +81,8 @@ export interface RocketDefinition {
   requiredHelium: number;
   /** Top-left-independent button anchor: x is its centre and y is its top surface. */
   button: { x: number; y: number };
+  /** Optional sign position; x is its centre, y is the stake's ground point, and angle is a visual tilt in degrees. */
+  heliumSign?: { x: number; y: number; angle?: number };
   /** Optional short caption shown briefly when the player cannot afford the launch. */
   insufficientHeliumMessage?: string;
 }

@@ -18,7 +18,8 @@ describe('Physics Sandbox rocket objective', () => {
 
     expect(rocket).toMatchObject({
       x: 10095, y: 920, requiredHelium: 3,
-      button: { x: 9975, y: 884 }, insufficientHeliumMessage: 'NEED MORE BALLOONS!',
+      button: { x: 9975, y: 884 }, heliumSign: { x: 9890, y: 920, angle: -4 },
+      insufficientHeliumMessage: 'NEED MORE BALLOONS!',
     });
     expect(rocket).not.toHaveProperty('sign');
     expect(statue?.x).toBe(10330);

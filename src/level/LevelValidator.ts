@@ -174,6 +174,12 @@ export class LevelValidator {
       if (Math.abs(rocket.button.x - rocket.x) < ROCKET_DEFAULTS.bodyWidthPx / 2 + ROCKET_DEFAULTS.buttonWidthPx / 2 + 2) {
         errors.push(`rockets.${rocket.id}.button: button must be placed beside the rocket with a visible gap`);
       }
+      if (rocket.heliumSign) {
+        const sign = rocket.heliumSign;
+        if (sign.x < 54 || sign.x > level.world.width - 54 || sign.y < 85 || sign.y > level.world.height) {
+          errors.push(`rockets.${rocket.id}.heliumSign: sign must stay inside world bounds with its complete post and board`);
+        }
+      }
     }
     const availableHelium = (level.collectibles ?? []).filter((item) => item.type === 'heliumBalloon').length;
     const totalHeliumRequirement = rockets.reduce((total, rocket) => total + rocket.requiredHelium, 0);

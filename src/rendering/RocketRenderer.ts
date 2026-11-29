@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { BallRenderer } from './BallRenderer';
 import { DEFAULT_BALL_SKIN, type BallSkin } from '../player/BallSkin';
 import type { RocketDefinition } from '../level/LevelTypes';
+import { ROCKET_DEFAULTS } from '../config/rocket.defaults';
 
 interface RocketVisualRecord {
   definition: RocketDefinition;
@@ -13,6 +14,7 @@ interface RocketVisualRecord {
   heliumCostText: Phaser.GameObjects.Text;
   buttonContainer: Phaser.GameObjects.Container;
   buttonGraphics: Phaser.GameObjects.Graphics;
+  heliumSignContainer: Phaser.GameObjects.Container;
   elapsedMs: number;
   buttonPressMs: number;
   deniedMs: number;
@@ -111,6 +113,7 @@ export class RocketRenderer {
       this.scene.tweens.killTweensOf(rocket.buttonContainer);
       rocket.rocketContainer.destroy(true);
       rocket.buttonContainer.destroy(true);
+      rocket.heliumSignContainer.destroy(true);
     }
     this.rockets.clear();
   }
@@ -148,6 +151,19 @@ export class RocketRenderer {
     )
       .setDepth(8);
 
+    // By default, put the sign on the side of the button opposite the rocket.
+    // Explicit JSON coordinates use the sign's stake-to-ground point as the anchor.
+    const signPosition = definition.heliumSign ?? {
+      x: definition.button.x + (definition.button.x <= definition.x ? -82 : 82),
+      y: definition.button.y + ROCKET_DEFAULTS.buttonHeightPx,
+      angle: -4,
+    };
+    const heliumSignGraphics = this.scene.add.graphics();
+    const signCostText = this.drawHeliumSign(heliumSignGraphics, definition.requiredHelium);
+    const heliumSignContainer = this.scene.add.container(signPosition.x, signPosition.y, [heliumSignGraphics, signCostText])
+      .setRotation(((signPosition.angle ?? -4) * Math.PI) / 180)
+      .setDepth(8.2);
+
     const record: RocketVisualRecord = {
       definition,
       rocketContainer,
@@ -158,6 +174,7 @@ export class RocketRenderer {
       heliumCostText,
       buttonContainer,
       buttonGraphics,
+      heliumSignContainer,
       elapsedMs: 0,
       buttonPressMs: 0,
       deniedMs: 0,
@@ -290,6 +307,54 @@ export class RocketRenderer {
       { x: -8, y: -24 }, { x: 8, y: -24 }, { x: 6, y: -8 },
       { x: 1, y: length - 30 }, { x: -4, y: length - 23 }, { x: -7, y: -8 },
     ], true, true);
+  }
+
+  /** Draws a lightly tilted planted sign showing the helium balloon launch cost. */
+  private drawHeliumSign(graphics: Phaser.GameObjects.Graphics, requiredHelium: number): Phaser.GameObjects.Text {
+    const g = graphics;
+    g.clear();
+
+    // Soft ground shadow and a tapered wooden stake that visibly enters the sign board.
+    g.fillStyle(0x101a24, 0.18).fillEllipse(0, -1.5, 38, 5);
+    g.fillStyle(0x49301f, 1).fillPoints([
+      { x: -3, y: -56 }, { x: 3, y: -56 }, { x: 4, y: -5 }, { x: 0, y: 0 }, { x: -4, y: -5 },
+    ], true, true);
+    g.fillStyle(0xb17a4c, 0.86).fillPoints([
+      { x: -1.2, y: -52 }, { x: 0.4, y: -52 }, { x: 1.1, y: -7 }, { x: -0.8, y: -5 },
+    ], true, true);
+
+    // One slim timber rim and a single inset face replace the heavy stacked borders.
+    g.fillStyle(0x8d6241, 1).fillRoundedRect(-34, -77, 68, 43, 4);
+    g.lineStyle(1, 0x49301f, 0.95).strokeRoundedRect(-34, -77, 68, 43, 4);
+    g.fillStyle(0x28485c, 1).fillRoundedRect(-31, -74, 62, 37, 3);
+    g.lineStyle(0.65, 0x6da0af, 0.48).lineBetween(-27, -71.5, 27, -71.5);
+
+    // A front-facing wooden cleat overlaps the lower frame and stake, visibly fastening them together.
+    g.fillStyle(0x68452d, 1).fillRoundedRect(-7, -40, 14, 8, 2);
+    g.lineStyle(0.8, 0x3c2a20, 0.95).strokeRoundedRect(-7, -40, 14, 8, 2);
+    g.fillStyle(0xd0a06a, 0.9).fillCircle(-3.8, -36.2, 0.9);
+    g.fillStyle(0xd0a06a, 0.9).fillCircle(3.8, -36.2, 0.9);
+
+    // Clean balloon silhouette: no bright outer stroke, just gentle shading and a small highlight.
+    g.fillStyle(0x398eae, 0.34).fillEllipse(-14, -54.8, 14.5, 17.5);
+    g.fillStyle(0x72d5f0, 1).fillEllipse(-14.5, -56, 13.5, 16.5);
+    g.fillStyle(0x9be8f8, 0.42).fillEllipse(-17.1, -56.2, 4.2, 8.5);
+    g.fillStyle(0xeaffff, 0.72).fillEllipse(-17.5, -59.3, 2.8, 4.6);
+    g.fillStyle(0x59bddb, 1).fillPoints([
+      { x: -17.5, y: -47.8 }, { x: -11.5, y: -47.8 }, { x: -14.5, y: -43.8 },
+    ], true, true);
+    g.lineStyle(0.8, 0x9bcbd3, 0.78).lineBetween(-14.5, -43.8, -13.1, -39.5);
+
+    const cost = this.scene.add.text(7, -55, `×${requiredHelium}`, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '15px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+      stroke: '#142b3a',
+      strokeThickness: 2,
+      align: 'center',
+    }).setOrigin(0.5);
+    return cost;
   }
 
   private drawButton(rocket: RocketVisualRecord): void {

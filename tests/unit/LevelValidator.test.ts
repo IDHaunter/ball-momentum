@@ -43,11 +43,12 @@ describe('LevelValidator', () => {
       ],
       rockets: [{
         id: 'rocket-a', x: 420, y: 200, requiredHelium: 3,
-        button: { x: 300, y: 164 }, insufficientHeliumMessage: 'NEED MORE BALLOONS!',
+        button: { x: 300, y: 164 }, heliumSign: { x: 200, y: 200, angle: -4 }, insufficientHeliumMessage: 'NEED MORE BALLOONS!',
       }],
     };
     expect(validator.validate(level).rockets).toHaveLength(1);
     expect(validator.validate(level).rockets?.[0].insufficientHeliumMessage).toBe('NEED MORE BALLOONS!');
+    expect(validator.validate(level).rockets?.[0].heliumSign).toEqual({ x: 200, y: 200, angle: -4 });
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], id: 'floor' }] }))
       .toThrow(/duplicate ID/);
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], requiredHelium: 1.5 }] }))
@@ -65,6 +66,10 @@ describe('LevelValidator', () => {
       .toThrow(/button platform must stay inside world bounds/);
     expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], insufficientHeliumMessage: '   ' }] }))
       .toThrow(/insufficientHeliumMessage/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], heliumSign: { x: 10, y: 200 } }] }))
+      .toThrow(/heliumSign.*inside world bounds/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], heliumSign: { x: 200, y: 200, angle: 16 } }] }))
+      .toThrow(/heliumSign.angle/);
   });
 
   it('formats schema issue paths without assuming path segments are only strings or numbers', () => {

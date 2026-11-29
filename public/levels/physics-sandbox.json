@@ -1509,6 +1509,11 @@
         "x": 9975,
         "y": 884
       },
+      "heliumSign": {
+        "x": 9890,
+        "y": 920,
+        "angle": -4
+      },
       "insufficientHeliumMessage": "NEED MORE BALLOONS!"
     }
   ]
