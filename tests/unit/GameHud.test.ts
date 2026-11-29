@@ -36,3 +36,31 @@ describe('GameHud statue progress indicator', () => {
     }
   });
 });
+
+
+describe('GameHud rocket objective progress', () => {
+  it('shows the rocket counter and combines remaining statue and rocket requirements', () => {
+    vi.stubGlobal('document', { createElement: () => new FakeElement() });
+    try {
+      const root = new FakeElement();
+      const hud = new GameHud(root as unknown as HTMLElement, { pause: vi.fn(), restart: vi.fn() });
+      hud.setStatueProgress({ completed: 1, total: 2, remaining: 1, complete: false });
+      hud.setRocketProgress({ completed: 0, total: 1, remaining: 1, complete: false });
+      const panel = root.children[0];
+      const left = panel?.children.find((child) => child.className === 'hud-left');
+      const indicator = left?.children.find((child) => child.className.includes('rocket-indicator'));
+      expect(indicator?.hidden).toBe(false);
+      expect(indicator?.children.map((child) => child.textContent)).toEqual(['🚀', '0 / 1']);
+
+      const requirement = panel?.children.find((child) => child.className === 'portal-requirement');
+      hud.showGoalBlocked({ completed: 1, total: 2, remaining: 1 });
+      expect(requirement?.textContent).toBe('PORTAL LOCKED · ACTIVATE 1 STATUE · LAUNCH 1 ROCKET');
+      hud.setStatueProgress({ completed: 2, total: 2, remaining: 0, complete: true });
+      expect(requirement?.textContent).toBe('PORTAL LOCKED · LAUNCH 1 ROCKET');
+      hud.setRocketProgress({ completed: 1, total: 1, remaining: 0, complete: true });
+      expect(requirement?.hidden).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

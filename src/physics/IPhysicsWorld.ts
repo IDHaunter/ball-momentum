@@ -1,4 +1,4 @@
-import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, Vector2 } from './PhysicsTypes';
+import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, RocketPhysicsOptions, Vector2 } from './PhysicsTypes';
 import type { IPhysicsBody } from './IPhysicsBody';
 
 export interface IPhysicsWorld {
@@ -12,6 +12,9 @@ export interface IPhysicsWorld {
   createBird(definition: BirdPhysicsOptions): void;
   createBomb(definition: BombPhysicsOptions): void;
   createStatue(definition: StatuePhysicsOptions): void;
+  createRocket(definition: RocketPhysicsOptions): void;
+  launchRocket(id: string): void;
+  removeRocket(id: string): void;
   createRollingObject(definition: RollingObjectPhysicsOptions): void;
   createCollectible(definition: ResourceCollectiblePhysicsOptions): void;
   getCollectibleSnapshots(): CollectibleBodySnapshot[];

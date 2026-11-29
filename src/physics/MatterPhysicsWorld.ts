@@ -2,7 +2,7 @@ import { COLLISION_CATEGORIES } from './CollisionCategories';
 import type { IPhysicsWorld } from './IPhysicsWorld';
 import { MatterCollisionMapper, type CollisionEventLike, type PhysicsBodyMetadata } from './MatterCollisionMapper';
 import { MatterPhysicsBody, type MatterBodyLike, type MatterGameObjectLike } from './MatterPhysicsBody';
-import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions } from './PhysicsTypes';
+import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, RocketPhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions } from './PhysicsTypes';
 import { polygonCentroid } from '../utils/GeometryUtils';
 import { PhysicsAdapter } from './PhysicsAdapter';
 import { calculateMovableBlockImpact } from './MovableBlockImpact';
@@ -26,10 +26,14 @@ import { DemonRenderer, type DemonRendererSceneLike, type DemonVisualPhase } fro
 import { PlatformSwitchRenderer } from '../rendering/PlatformSwitchRenderer';
 import { getPlatformSwitchTargetState, getPlatformWaypointVelocity } from './PlatformSwitchMechanism';
 import { COLLECTIBLE_DEFAULTS, getStabilizedBalloonAngularVelocity } from '../config/collectible.defaults';
+import { ROCKET_DEFAULTS } from '../config/rocket.defaults';
 import { createCollectibleWanderState, updateCollectibleWanderVelocity, type CollectibleWanderState } from './CollectibleWander';
 
 const DEMON_SPAWN_RETRY_MS = 250;
 const DEMON_ATTACK_RETRY_MS = 120;
+const ROCKET_BUTTON_WIDTH = ROCKET_DEFAULTS.buttonWidthPx;
+const ROCKET_BUTTON_HEIGHT = ROCKET_DEFAULTS.buttonHeightPx;
+const ROCKET_BUTTON_MINIMUM_PRESS_SPEED = ROCKET_DEFAULTS.minimumButtonPressSpeedPxPerSecond;
 
 interface MatterWorldLike {
   autoUpdate: boolean;
@@ -266,6 +270,7 @@ interface BombRecord {
 }
 
 interface RollingObjectRecord { object: MatterGameObjectLike; mass: number; killPlaneY: number; }
+interface RocketBodyRecord { rocket: MatterGameObjectLike | null; button: MatterGameObjectLike; launched: boolean; }
 interface ResourceCollectibleRecord {
   object: MatterGameObjectLike;
   type: 'like' | 'heliumBalloon';
@@ -322,6 +327,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   private readonly birds = new Map<string, BirdRecord>();
   private readonly bombs = new Map<string, BombRecord>();
   private readonly statues = new Map<string, { activated: boolean }>();
+  private readonly rockets = new Map<string, RocketBodyRecord>();
   private readonly vomitEnemies = new Map<string, VomitEnemyRecord>();
   private readonly radiationEnemies = new Map<string, RadiationEnemyRecord>();
   private readonly radiationFragments = new Map<string, RadiationFragmentRecord>();
@@ -1076,6 +1082,103 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     this.statues.set(definition.id, { activated: false });
   }
 
+  createRocket(definition: RocketPhysicsOptions): void {
+    const collisionParts: Vector2[][] = [
+      // Main tapered shell and rounded nose profile.
+      [
+        { x: 0, y: -170 }, { x: 16, y: -151 }, { x: 22, y: -132 },
+        { x: 22, y: -48 }, { x: 16, y: -28 }, { x: -16, y: -28 },
+        { x: -22, y: -48 }, { x: -22, y: -132 }, { x: -16, y: -151 },
+      ],
+      // Small side fins make the full silhouette physical without a large box.
+      [
+        { x: -19, y: -67 }, { x: -39, y: -28 }, { x: -16, y: -28 }, { x: -9, y: -54 },
+      ],
+      [
+        { x: 19, y: -67 }, { x: 39, y: -28 }, { x: 16, y: -28 }, { x: 9, y: -54 },
+      ],
+    ];
+    const rocketBody = this.factory.fromVertices(definition.x, definition.y + 28, collisionParts, {
+      label: `ROCKET:${definition.id}`,
+      isStatic: true,
+      friction: 0.42,
+      frictionStatic: 0.58,
+      restitution: 0.18,
+      collisionFilter: {
+        category: COLLISION_CATEGORIES.TERRAIN,
+        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT
+          | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY
+          | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY
+          | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
+      },
+    }, true);
+    rocketBody.label = `ROCKET:${definition.id}`;
+    const rocketObject = this.factory.gameObject(
+      (this.scene as unknown as MatterSceneLike).add.zone(rocketBody.position.x, rocketBody.position.y, 1, 1),
+      rocketBody,
+      true,
+    );
+    rocketObject.body.label = `ROCKET:${definition.id}`;
+    this.registerLevelObject(rocketObject, {
+      kind: 'terrain', id: `rocket:${definition.id}`,
+      patrolGeometry: { type: 'box', x: definition.x - 39, y: definition.y - 142, width: 78, height: 142 },
+    });
+
+    const buttonBody = this.factory.rectangle(
+      definition.buttonX,
+      definition.buttonY + ROCKET_BUTTON_HEIGHT / 2,
+      ROCKET_BUTTON_WIDTH,
+      ROCKET_BUTTON_HEIGHT,
+      {
+        label: `ROCKET_BUTTON:${definition.id}`,
+        isStatic: true,
+        friction: 0.82,
+        frictionStatic: 0.9,
+        restitution: 0.04,
+        collisionFilter: {
+          category: COLLISION_CATEGORIES.TERRAIN,
+          mask: COLLISION_CATEGORIES.BALL,
+        },
+      },
+    );
+    buttonBody.label = `ROCKET_BUTTON:${definition.id}`;
+    const buttonObject = this.factory.gameObject(
+      (this.scene as unknown as MatterSceneLike).add.zone(definition.buttonX, definition.buttonY + ROCKET_BUTTON_HEIGHT / 2, 1, 1),
+      buttonBody,
+      true,
+    );
+    buttonObject.body.label = `ROCKET_BUTTON:${definition.id}`;
+    this.registerLevelObject(buttonObject, { kind: 'rocketButton', id: definition.id });
+    this.rockets.set(definition.id, { rocket: rocketObject, button: buttonObject, launched: false });
+  }
+
+  /** Removes the flying hull after launch but leaves its now-green podium solid. */
+  launchRocket(id: string): void {
+    const rocket = this.rockets.get(id);
+    if (!rocket || rocket.launched) return;
+    rocket.launched = true;
+    if (!rocket.rocket) return;
+    const index = this.levelObjects.findIndex((entry) => entry.body === rocket.rocket?.body);
+    if (index >= 0) this.levelObjects.splice(index, 1);
+    this.metadata.delete(rocket.rocket.body);
+    rocket.rocket.destroy();
+    rocket.rocket = null;
+  }
+
+  /** Removes both physical parts when a rocket is removed from an active level. */
+  removeRocket(id: string): void {
+    const rocket = this.rockets.get(id);
+    if (!rocket) return;
+    this.rockets.delete(id);
+    for (const object of [rocket.rocket, rocket.button]) {
+      if (!object) continue;
+      const index = this.levelObjects.findIndex((entry) => entry.body === object.body);
+      if (index >= 0) this.levelObjects.splice(index, 1);
+      this.metadata.delete(object.body);
+      object.destroy();
+    }
+  }
+
   createBomb(definition: BombPhysicsOptions): void {
     const rawBody = this.factory.circle(definition.x, definition.y, definition.radius, {
       label: `BOMB:${definition.id}`,
@@ -1343,6 +1446,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     for (const bomb of this.bombs.values()) this.destroyBombVisuals(bomb);
     this.bombs.clear();
     this.statues.clear();
+    this.rockets.clear();
     for (const mechanism of this.platformSwitches.values()) mechanism.renderer.dispose();
     this.platformSwitches.clear();
     this.preStepVelocities.clear();
@@ -1378,6 +1482,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     for (const pair of event.pairs ?? []) {
       this.handlePlatformSwitchCollision(pair, phase);
       this.handleStatueCollision(pair, phase);
+      this.handleRocketButtonCollision(pair, phase);
       this.handleBirdCollision(pair, phase);
       this.handleDemonCollision(pair, phase);
       this.handleRadioactiveEnemyCollision(pair, phase);
@@ -1510,6 +1615,47 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     if (!statue || statue.activated) return;
     statue.activated = true;
     for (const listener of this.listeners) listener({ type: 'STATUE_ACTIVATED', statueId: statueMeta.id });
+  }
+
+  private handleRocketButtonCollision(pair: CollisionEventLike['pairs'][number], phase: 'start' | 'active' | 'end'): void {
+    if (phase !== 'start') return;
+    const bodyA = pair.bodyA.parent && pair.bodyA.parent !== pair.bodyA ? pair.bodyA.parent : pair.bodyA;
+    const bodyB = pair.bodyB.parent && pair.bodyB.parent !== pair.bodyB ? pair.bodyB.parent : pair.bodyB;
+    const metaA = this.metadata.get(bodyA);
+    const metaB = this.metadata.get(bodyB);
+    if (!metaA || !metaB) return;
+
+    const buttonMeta = metaA.kind === 'rocketButton' ? metaA : metaB.kind === 'rocketButton' ? metaB : null;
+    const ballMeta = buttonMeta === metaA ? metaB : metaA;
+    if (!buttonMeta || ballMeta.kind !== 'ball') return;
+    const rocket = this.rockets.get(buttonMeta.id);
+    if (!rocket || rocket.launched) return;
+
+    const ballBody = ballMeta === metaA ? bodyA : bodyB;
+    const buttonBody = buttonMeta === metaA ? bodyA : bodyB;
+    const velocity = this.preStepVelocities.get(ballBody)
+      ?? (this.ballObject?.body === ballBody && this.preStepBallVelocity
+        ? this.preStepBallVelocity
+        : PhysicsAdapter.fromMatterVelocity(ballBody.velocity));
+    const radius = ballBody.circleRadius ?? 18;
+    const buttonTop = buttonBody.position.y - ROCKET_BUTTON_HEIGHT / 2;
+    const ballBottom = ballBody.position.y + radius;
+    const verticalOverlap = ballBottom - buttonTop;
+    const centredOverPad = Math.abs(ballBody.position.x - buttonBody.position.x)
+      <= ROCKET_BUTTON_WIDTH / 2 + radius * 0.12;
+
+    // Only a deliberate landing from above depresses the pad. Side impacts,
+    // upward contacts and gentle resting contacts are ordinary solid collisions.
+    if (!centredOverPad || verticalOverlap < -radius * 1.8 || verticalOverlap > radius * 0.9
+      || velocity.y < ROCKET_BUTTON_MINIMUM_PRESS_SPEED) return;
+
+    for (const listener of this.listeners) {
+      listener({
+        type: 'ROCKET_BUTTON_PRESSED',
+        rocketId: buttonMeta.id,
+        position: { x: buttonBody.position.x, y: buttonTop - 34 },
+      });
+    }
   }
 
   private handlePlatformSwitchCollision(pair: CollisionEventLike['pairs'][number], phase: 'start' | 'active' | 'end'): void {

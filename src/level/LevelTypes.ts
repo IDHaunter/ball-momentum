@@ -71,6 +71,20 @@ export interface StatueDefinition {
   y: number;
 }
 
+/** A launchable level objective powered by the player's collected helium. */
+export interface RocketDefinition {
+  id: string;
+  /** Horizontal centre of the rocket; y is its ground/base position. */
+  x: number;
+  y: number;
+  /** Required collected helium balloons. The amount is checked, not consumed. */
+  requiredHelium: number;
+  /** Top-left-independent button anchor: x is its centre and y is its top surface. */
+  button: { x: number; y: number };
+  /** Optional sign centre. When omitted, the renderer positions it near the button. */
+  sign?: { x: number; y: number };
+}
+
 export interface BombDefinition {
   id: string;
   x: number;
@@ -268,6 +282,7 @@ export interface LevelDefinition {
   radiationEnemies?: RadiationEnemyDefinition[];
   bombs?: BombDefinition[];
   statues?: StatueDefinition[];
+  rockets?: RocketDefinition[];
   rollingObjects?: RollingObjectDefinition[];
   collectibles?: ResourceCollectibleDefinition[];
   poopPickups?: PoopPickupDefinition[];

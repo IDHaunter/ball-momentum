@@ -6,6 +6,10 @@ export class GameHud {
   private readonly boost: HTMLElement;
   private readonly statues: HTMLElement;
   private readonly statueCount: HTMLElement;
+  private readonly rockets: HTMLElement;
+  private readonly rocketCount: HTMLElement;
+  private rocketProgress = { completed: 0, total: 0, remaining: 0, complete: true };
+  private remainingStatues = 0;
   private readonly likes: HTMLElement;
   private readonly helium: HTMLElement;
   private readonly goalRequirement: HTMLElement;
@@ -21,13 +25,20 @@ export class GameHud {
     statueIcon.setAttribute('aria-hidden', 'true');
     this.statueCount = createElement('span', 'statue-indicator-count', '0 / 0');
     this.statues.append(statueIcon, this.statueCount);
+    this.rockets = createElement('span', 'statue-indicator rocket-indicator');
+    this.rockets.setAttribute('aria-label', 'Launched rockets progress');
+    this.rockets.title = 'Launched rockets';
+    const rocketIcon = createElement('span', 'statue-indicator-icon', '🚀');
+    rocketIcon.setAttribute('aria-hidden', 'true');
+    this.rocketCount = createElement('span', 'statue-indicator-count', '0 / 0');
+    this.rockets.append(rocketIcon, this.rocketCount);
     this.likes = createElement('span', 'resource-indicator like-resource-indicator', '👍 0');
     this.likes.dataset.resourceCounter = 'likes';
     this.likes.setAttribute('aria-label', 'Collected likes');
     this.helium = createElement('span', 'resource-indicator helium-resource-indicator', '🎈 He 0');
     this.helium.dataset.resourceCounter = 'helium';
     this.helium.setAttribute('aria-label', 'Collected helium balloons');
-    left.append(this.title, this.boost, this.statues, this.likes, this.helium);
+    left.append(this.title, this.boost, this.statues, this.rockets, this.likes, this.helium);
     const right = createElement('div', 'hud-actions');
     right.append(
       createButton('Restart', callbacks.restart, 'button button-small button-ghost'),
@@ -44,13 +55,18 @@ export class GameHud {
     this.boost.classList.toggle('is-ready', available);
   }
   setStatueProgress(progress: { completed: number; total: number; remaining: number; complete: boolean }): void {
+    this.remainingStatues = Math.max(0, Math.floor(progress.remaining));
     this.statues.hidden = progress.total === 0;
     this.statueCount.textContent = `${progress.completed} / ${progress.total}`;
     this.statues.classList.toggle('is-complete', progress.complete && progress.total > 0);
-    if (progress.complete) this.goalRequirement.hidden = true;
-    else if (!this.goalRequirement.hidden) {
-      this.goalRequirement.textContent = `PORTAL LOCKED · ACTIVATE ALL STATUES (${progress.remaining} LEFT)`;
-    }
+    if (!this.goalRequirement.hidden) this.refreshGoalRequirement();
+  }
+  setRocketProgress(progress: { completed: number; total: number; remaining: number; complete: boolean }): void {
+    this.rocketProgress = { ...progress };
+    this.rockets.hidden = progress.total === 0;
+    this.rocketCount.textContent = `${progress.completed} / ${progress.total}`;
+    this.rockets.classList.toggle('is-complete', progress.complete && progress.total > 0);
+    if (!this.goalRequirement.hidden) this.refreshGoalRequirement();
   }
   setResources(progress: { likes: number; helium: number }): void {
     this.likes.textContent = `👍 ${progress.likes}`;
@@ -58,8 +74,21 @@ export class GameHud {
   }
   clearGoalBlocked(): void { this.goalRequirement.hidden = true; }
   showGoalBlocked(progress: { completed: number; total: number; remaining: number }): void {
-    if (progress.total === 0 || progress.remaining === 0) return;
-    this.goalRequirement.textContent = `PORTAL LOCKED · ACTIVATE ALL STATUES (${progress.remaining} LEFT)`;
+    this.remainingStatues = Math.max(0, Math.floor(progress.remaining));
+    this.refreshGoalRequirement();
+  }
+  private refreshGoalRequirement(): void {
+    const statueCount = this.remainingStatues;
+    const requirements: string[] = [];
+    if (statueCount > 0) requirements.push(`ACTIVATE ${statueCount} STATUE${statueCount === 1 ? '' : 'S'}`);
+    if (this.rocketProgress.remaining > 0) {
+      requirements.push(`LAUNCH ${this.rocketProgress.remaining} ROCKET${this.rocketProgress.remaining === 1 ? '' : 'S'}`);
+    }
+    if (requirements.length === 0) {
+      this.goalRequirement.hidden = true;
+      return;
+    }
+    this.goalRequirement.textContent = `PORTAL LOCKED · ${requirements.join(' · ')}`;
     this.goalRequirement.hidden = false;
   }
   show(): void { this.panel.hidden = false; }

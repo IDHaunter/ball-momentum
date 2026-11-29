@@ -33,6 +33,32 @@ describe('LevelValidator', () => {
       .toThrow(/duplicate ID/);
   });
 
+  it('accepts helium-powered rocket objectives and validates button/sign placement', () => {
+    const level = {
+      ...validLevel,
+      collectibles: [
+        { id: 'helium-a', type: 'heliumBalloon', x: 200, y: 80 },
+        { id: 'helium-b', type: 'heliumBalloon', x: 400, y: 80 },
+        { id: 'helium-c', type: 'heliumBalloon', x: 600, y: 80 },
+      ],
+      rockets: [{
+        id: 'rocket-a', x: 420, y: 200, requiredHelium: 3,
+        button: { x: 300, y: 164 }, sign: { x: 360, y: 80 },
+      }],
+    };
+    expect(validator.validate(level).rockets).toHaveLength(1);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], id: 'floor' }] }))
+      .toThrow(/duplicate ID/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], requiredHelium: 1.5 }] }))
+      .toThrow(/requiredHelium/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], requiredHelium: 4 }] }))
+      .toThrow(/only 3 helium balloon pickup/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], button: { x: 15, y: 164 } }] }))
+      .toThrow(/button platform must stay inside world bounds/);
+    expect(() => validator.validate({ ...level, rockets: [{ ...level.rockets[0], sign: { x: 500, y: 10 } }] }))
+      .toThrow(/helium sign must stay inside world bounds/);
+  });
+
   it('formats schema issue paths without assuming path segments are only strings or numbers', () => {
     const invalid = { ...validLevel, world: { ...validLevel.world, width: 'wide' } };
     expect(() => validator.validate(invalid)).toThrow(/world\.width/);

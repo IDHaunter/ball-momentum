@@ -233,6 +233,22 @@ describe('TriggerRenderer goal portals', () => {
     expect(requirementText.visible).toBe(false);
   });
 
+  it('shows both remaining statue and rocket objectives on the portal', () => {
+    const harness = createScene();
+    const renderer = new TriggerRenderer(harness.scene);
+    renderer.render([goal]);
+
+    renderer.setGoalRequirement('goal-a', 1, 2);
+    const requirementText = harness.containers[0].children[4];
+    expect(requirementText.visible).toBe(true);
+    expect(requirementText.text).toBe('PORTAL LOCKED · 1 STATUE LEFT · LAUNCH 2 ROCKETS');
+
+    renderer.setGoalRequirement('goal-a', 0, 1);
+    expect(requirementText.text).toBe('PORTAL LOCKED · LAUNCH 1 ROCKET');
+    renderer.clearGoalRequirement('goal-a');
+    expect(requirementText.visible).toBe(false);
+  });
+
   it('animates flowing energy waves and plays a restrained entry ripple when the ball reaches the goal', () => {
     const harness = createScene();
     const renderer = new TriggerRenderer(harness.scene);

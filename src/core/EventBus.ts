@@ -10,6 +10,7 @@ export interface GameEventMap {
   debugChanged: { enabled: boolean };
   boostChanged: { available: boolean; used: boolean };
   statuesChanged: { completed: number; total: number; remaining: number; complete: boolean };
+  rocketsChanged: { completed: number; total: number; remaining: number; complete: boolean };
   resourcesChanged: { likes: number; helium: number };
   goalBlocked: { completed: number; total: number; remaining: number; complete: boolean };
   partyPopperTriggered: { id: string; direction: -1 | 1; speedBefore: number; speedAfter: number };

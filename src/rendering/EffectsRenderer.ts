@@ -511,6 +511,39 @@ export class EffectsRenderer {
     }
   }
 
+  rocketNeedsHelium(x: number, y: number, available: number, required: number): void {
+    const message = `NOT ENOUGH HELIUM · ${Math.max(0, available)}/${Math.max(1, required)}`;
+    const caption = this.trackEffect(this.scene.add.text(x, y - 4, message, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '15px',
+      fontStyle: 'bold',
+      color: '#ffe29a',
+      stroke: '#273547',
+      strokeThickness: 4,
+      align: 'center',
+    }).setOrigin(0.5).setDepth(22));
+    if (this.reducedMotion) {
+      this.scene.tweens.add({
+        targets: caption,
+        alpha: 0,
+        duration: 620,
+        delay: 180,
+        onComplete: () => this.finishEffect(caption),
+      });
+      return;
+    }
+    this.scene.tweens.add({
+      targets: caption,
+      y: y - 48,
+      alpha: 0,
+      scaleX: 1.04,
+      scaleY: 1.04,
+      duration: 900,
+      ease: 'Cubic.easeOut',
+      onComplete: () => this.finishEffect(caption),
+    });
+  }
+
   private trackEffect<T extends Phaser.GameObjects.GameObject>(effect: T): T {
     this.activeEffects.add(effect);
     return effect;

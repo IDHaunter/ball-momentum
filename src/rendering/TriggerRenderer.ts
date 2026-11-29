@@ -123,12 +123,16 @@ export class TriggerRenderer {
     for (const portal of this.goalPortals.values()) this.updateGoalPortal(portal, safeDelta);
   }
 
-  setGoalRequirement(id: string, remainingStatues: number): void {
+  setGoalRequirement(id: string, remainingStatues: number, remainingRockets = 0): void {
     const portal = this.goalPortals.get(id);
     if (!portal || portal.active) return;
-    const safeRemaining = Math.max(0, Math.floor(remainingStatues));
-    portal.requirementText.setText(`PORTAL LOCKED · ${safeRemaining} STATUE${safeRemaining === 1 ? '' : 'S'} LEFT`);
-    portal.requirementText.setVisible(safeRemaining > 0);
+    const safeStatues = Math.max(0, Math.floor(remainingStatues));
+    const safeRockets = Math.max(0, Math.floor(remainingRockets));
+    const requirements: string[] = [];
+    if (safeStatues > 0) requirements.push(`${safeStatues} STATUE${safeStatues === 1 ? '' : 'S'} LEFT`);
+    if (safeRockets > 0) requirements.push(`LAUNCH ${safeRockets} ROCKET${safeRockets === 1 ? '' : 'S'}`);
+    portal.requirementText.setText(requirements.length > 0 ? `PORTAL LOCKED · ${requirements.join(' · ')}` : '');
+    portal.requirementText.setVisible(requirements.length > 0);
     portal.glow.setTint(0xff9a77);
     portal.field.setTint(0xffc19b);
   }

@@ -1371,7 +1371,7 @@
     },
     {
       "id": "sandbox-liberty-statue-b",
-      "x": 10160,
+      "x": 10330,
       "y": 920
     }
   ],
@@ -1498,6 +1498,22 @@
       "y": 610,
       "color": "#70C99A",
       "movementRadius": 38
+    }
+  ],
+  "rockets": [
+    {
+      "id": "sandbox-rocket-a",
+      "x": 10095,
+      "y": 920,
+      "requiredHelium": 3,
+      "button": {
+        "x": 9975,
+        "y": 884
+      },
+      "sign": {
+        "x": 10035,
+        "y": 718
+      }
     }
   ]
 }

@@ -32,6 +32,9 @@ class FakeWorld implements IPhysicsWorld {
   createStaticBox(_definition: StaticBoxOptions): void {}
   createStaticPolygon(_definition: StaticPolygonOptions): void {}
   createStatue(_definition: Parameters<IPhysicsWorld['createStatue']>[0]): void {}
+  createRocket(_definition: Parameters<IPhysicsWorld['createRocket']>[0]): void {}
+  launchRocket(_id: string): void {}
+  removeRocket(_id: string): void {}
   createSpikeSensor(_definition: Parameters<IPhysicsWorld['createSpikeSensor']>[0]): void {}
   createMovableBox(_definition: MovableBoxOptions): void {}
   createBot(): void {}

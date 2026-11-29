@@ -236,6 +236,15 @@ const statueSchema = z.object({
   y: z.number().finite(),
 });
 
+const rocketSchema = z.object({
+  id: z.string().min(1),
+  x: z.number().finite(),
+  y: z.number().finite(),
+  requiredHelium: z.number().int().min(1).max(96),
+  button: z.object({ x: z.number().finite(), y: z.number().finite() }),
+  sign: z.object({ x: z.number().finite(), y: z.number().finite() }).optional(),
+});
+
 const bombSchema = z.object({
   id: z.string().min(1),
   x: z.number().finite(),
@@ -281,6 +290,7 @@ export const LevelSchema = z.object({
   radiationEnemies: z.array(radiationEnemySchema).max(24).optional(),
   bombs: z.array(bombSchema).max(24).optional(),
   statues: z.array(statueSchema).max(24).optional(),
+  rockets: z.array(rocketSchema).max(12).optional(),
   rollingObjects: z.array(rollingObjectSchema).max(24).optional(),
   collectibles: z.array(resourceCollectibleSchema).max(96).optional(),
   poopPickups: z.array(poopPickupSchema).max(48).optional(),

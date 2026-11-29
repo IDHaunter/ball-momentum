@@ -25,6 +25,7 @@ import { CheckpointManager } from '../gameflow/CheckpointManager';
 import { RespawnManager } from '../gameflow/RespawnManager';
 import { CompletionManager } from '../gameflow/CompletionManager';
 import { StatueProgress } from '../gameflow/StatueProgress';
+import { RocketProgress } from '../gameflow/RocketProgress';
 import { LevelProgression } from '../gameflow/LevelProgression';
 import { LocalStorageProgressRepository } from '../platform/Storage/LocalStorageProgressRepository';
 import type { GameRegistry } from '../app/GameRegistry';
@@ -42,6 +43,7 @@ export class GameplayScene extends Phaser.Scene {
   private readonly respawn = new RespawnManager();
   private readonly completion = new CompletionManager();
   private statueProgress = new StatueProgress();
+  private rocketProgress = new RocketProgress();
   private collectedLikes = 0;
   private collectedHelium = 0;
   private readonly blockedGoalIds = new Set<string>();
@@ -123,6 +125,7 @@ export class GameplayScene extends Phaser.Scene {
       const level = await this.levelManager.load(id);
       this.level = level;
       this.statueProgress = new StatueProgress((level.statues ?? []).map((statue) => statue.id));
+      this.rocketProgress = new RocketProgress((level.rockets ?? []).map((rocket) => rocket.id));
       this.collectedLikes = 0;
       this.collectedHelium = 0;
       this.clock.reset();
@@ -143,6 +146,7 @@ export class GameplayScene extends Phaser.Scene {
       this.levelStartedAtMs = this.clock.nowMs;
       this.gameRegistry.events.emit('levelLoaded', { id: level.id, title: level.title });
       this.gameRegistry.events.emit('statuesChanged', this.statueProgress.snapshot);
+      this.gameRegistry.events.emit('rocketsChanged', this.rocketProgress.snapshot);
       this.gameRegistry.events.emit('resourcesChanged', { likes: this.collectedLikes, helium: this.collectedHelium });
       this.gameRegistry.flow.transition('PLAYING');
     } catch (error) {
@@ -315,14 +319,27 @@ export class GameplayScene extends Phaser.Scene {
         this.levelBuilder?.activateStatue(event.statueId);
         const progress = this.statueProgress.snapshot;
         this.gameRegistry.events.emit('statuesChanged', progress);
-        if (progress.complete && this.level) {
-          for (const goalId of this.blockedGoalIds) this.levelBuilder?.clearGoalRequirement(goalId);
-          this.blockedGoalIds.clear();
-        } else {
-          for (const goalId of this.blockedGoalIds) {
-            this.levelBuilder?.setGoalRequirement(goalId, progress.remaining);
-          }
+        this.refreshBlockedGoalRequirements();
+        continue;
+      }
+      if (event.type === 'ROCKET_BUTTON_PRESSED') {
+        if (this.gameRegistry.flow.state !== 'PLAYING' || !this.level || !this.levelBuilder) continue;
+        const rocket = (this.level.rockets ?? []).find((item) => item.id === event.rocketId);
+        if (!rocket || this.rocketProgress.isLaunched(rocket.id)) continue;
+        if (this.collectedHelium < rocket.requiredHelium) {
+          this.levelBuilder.denyRocketButton(rocket.id);
+          this.effects.rocketNeedsHelium(
+            event.position.x,
+            event.position.y,
+            this.collectedHelium,
+            rocket.requiredHelium,
+          );
+          continue;
         }
+        if (!this.rocketProgress.launch(rocket.id)) continue;
+        this.levelBuilder.launchRocket(rocket.id);
+        this.gameRegistry.events.emit('rocketsChanged', this.rocketProgress.snapshot);
+        this.refreshBlockedGoalRequirements();
         continue;
       }
       if (event.type === 'COLLECTIBLE_GHOSTED') {
@@ -500,16 +517,33 @@ export class GameplayScene extends Phaser.Scene {
           this.gameRegistry.events.emit('checkpoint', { id: trigger.id });
         }
       } else if (event.triggerType === 'goal') {
-        const progress = this.statueProgress.snapshot;
-        if (!progress.complete) {
+        const statueProgress = this.statueProgress.snapshot;
+        const rocketProgress = this.rocketProgress.snapshot;
+        if (!statueProgress.complete || !rocketProgress.complete) {
           this.blockedGoalIds.add(event.triggerId);
-          this.levelBuilder?.setGoalRequirement(event.triggerId, progress.remaining);
-          this.gameRegistry.events.emit('goalBlocked', progress);
+          this.levelBuilder?.setGoalRequirement(event.triggerId, statueProgress.remaining, rocketProgress.remaining);
+          this.gameRegistry.events.emit('goalBlocked', statueProgress);
           continue;
         }
         this.levelBuilder?.activateGoal(event.triggerId);
         this.completeLevel();
       }
+    }
+  }
+
+  /** Keeps every portal's locked state in sync with both level objectives. */
+  private refreshBlockedGoalRequirements(): void {
+    if (!this.level || !this.levelBuilder || this.blockedGoalIds.size === 0) return;
+    const statues = this.statueProgress.snapshot;
+    const rockets = this.rocketProgress.snapshot;
+    if (statues.complete && rockets.complete) {
+      for (const goalId of this.blockedGoalIds) this.levelBuilder.clearGoalRequirement(goalId);
+      this.blockedGoalIds.clear();
+      this.gameRegistry.events.emit('goalBlocked', statues);
+      return;
+    }
+    for (const goalId of this.blockedGoalIds) {
+      this.levelBuilder.setGoalRequirement(goalId, statues.remaining, rockets.remaining);
     }
   }
 
@@ -553,6 +587,7 @@ export class GameplayScene extends Phaser.Scene {
     this.clock.reset();
     this.currentLevelId = GAME_DEFAULTS.initialLevelId;
     this.statueProgress = new StatueProgress();
+    this.rocketProgress = new RocketProgress();
     this.collectedLikes = 0;
     this.collectedHelium = 0;
     this.blockedGoalIds.clear();
@@ -579,11 +614,12 @@ export class GameplayScene extends Phaser.Scene {
   private completeLevel(): void {
     if (this.gameRegistry.flow.state !== 'PLAYING' || !this.level) return;
     const statueProgress = this.statueProgress.snapshot;
-    if (!statueProgress.complete) {
+    const rocketProgress = this.rocketProgress.snapshot;
+    if (!statueProgress.complete || !rocketProgress.complete) {
       const goal = this.level.triggers.find((trigger) => trigger.type === 'goal');
       if (goal) {
         this.blockedGoalIds.add(goal.id);
-        this.levelBuilder?.setGoalRequirement(goal.id, statueProgress.remaining);
+        this.levelBuilder?.setGoalRequirement(goal.id, statueProgress.remaining, rocketProgress.remaining);
       }
       this.gameRegistry.events.emit('goalBlocked', statueProgress);
       return;

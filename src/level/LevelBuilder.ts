@@ -16,6 +16,7 @@ import { getDemonSpawnPoints } from './DemonSpawnSelector';
 import { LibertyStatueRenderer } from '../rendering/LibertyStatueRenderer';
 import { ResourceCollectibleRenderer } from '../rendering/ResourceCollectibleRenderer';
 import { ResourceCollectibleFactory } from './ResourceCollectibleFactory';
+import { RocketRenderer } from '../rendering/RocketRenderer';
 import type { ResourceCollectibleDefinition } from './LevelTypes';
 import type { Vector2 } from '../physics/PhysicsTypes';
 
@@ -27,6 +28,7 @@ export class LevelBuilder {
   private readonly backgroundRenderer: BackgroundRenderer;
   private readonly statueRenderer: LibertyStatueRenderer;
   private readonly resourceCollectibleRenderer: ResourceCollectibleRenderer;
+  private readonly rocketRenderer: RocketRenderer;
   private readonly terrainFactory: TerrainFactory;
   private readonly triggerFactory: TriggerFactory;
   private readonly poopPickupFactory: PoopPickupFactory;
@@ -43,6 +45,7 @@ export class LevelBuilder {
     this.backgroundRenderer = new BackgroundRenderer(scene);
     this.statueRenderer = new LibertyStatueRenderer(scene);
     this.resourceCollectibleRenderer = new ResourceCollectibleRenderer(scene);
+    this.rocketRenderer = new RocketRenderer(scene);
     this.terrainFactory = new TerrainFactory(world, this.terrainRenderer);
     this.triggerFactory = new TriggerFactory(world, this.triggerRenderer);
     this.poopPickupFactory = new PoopPickupFactory(world, this.poopPickupRenderer);
@@ -59,6 +62,13 @@ export class LevelBuilder {
     this.poopPickupFactory.build(level.poopPickups ?? []);
     this.partyPopperFactory.build(level.partyPoppers ?? []);
     this.resourceCollectibleFactory.build(level.collectibles ?? [], level.world.killPlaneY);
+    for (const rocket of level.rockets ?? []) {
+      this.world.createRocket({
+        id: rocket.id, x: rocket.x, y: rocket.y,
+        buttonX: rocket.button.x, buttonY: rocket.button.y,
+      });
+    }
+    this.rocketRenderer.render(level.rockets ?? []);
     for (const statue of level.statues ?? []) {
       this.world.createStatue({ id: statue.id, x: statue.x, y: statue.y });
       this.statueRenderer.create(statue.id, statue.x, statue.y);
@@ -221,6 +231,7 @@ export class LevelBuilder {
     this.resourceCollectibleFactory.setReducedMotion(enabled);
     this.triggerRenderer.setReducedMotion(enabled);
     this.statueRenderer.setReducedMotion(enabled);
+    this.rocketRenderer.setReducedMotion(enabled);
   }
 
   activateCheckpoint(id: string): void {
@@ -231,8 +242,8 @@ export class LevelBuilder {
     this.triggerRenderer.activateGoal(id);
   }
 
-  setGoalRequirement(id: string, remainingStatues: number): void {
-    this.triggerRenderer.setGoalRequirement(id, remainingStatues);
+  setGoalRequirement(id: string, remainingStatues: number, remainingRockets = 0): void {
+    this.triggerRenderer.setGoalRequirement(id, remainingStatues, remainingRockets);
   }
 
   clearGoalRequirement(id: string): void {
@@ -243,10 +254,20 @@ export class LevelBuilder {
     this.statueRenderer.activate(id);
   }
 
+  launchRocket(id: string): void {
+    this.world.launchRocket(id);
+    this.rocketRenderer.launch(id);
+  }
+
+  denyRocketButton(id: string): void {
+    this.rocketRenderer.pressDenied(id);
+  }
+
   update(deltaMs: number): void {
     this.resourceCollectibleFactory.update();
     this.triggerRenderer.update(deltaMs);
     this.statueRenderer.update(deltaMs);
+    this.rocketRenderer.update(deltaMs);
   }
 
   getBreakable(id: string): BreakableSolidDefinition | null {
@@ -265,6 +286,7 @@ export class LevelBuilder {
   clear(): void {
     this.backgroundRenderer.clear();
     this.statueRenderer.clear();
+    this.rocketRenderer.clear();
     this.terrainRenderer.clear();
     this.triggerRenderer.render([]);
     this.poopPickupFactory.clear();
@@ -280,6 +302,7 @@ export class LevelBuilder {
     this.terrainRenderer.destroy();
     this.triggerRenderer.destroy();
     this.statueRenderer.destroy();
+    this.rocketRenderer.destroy();
     this.poopPickupRenderer.destroy();
     this.partyPopperRenderer.destroy();
     this.resourceCollectibleRenderer.destroy();
