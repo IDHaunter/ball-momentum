@@ -210,8 +210,10 @@ export class ResourceCollectibleRenderer {
 
       art.fillStyle(0x07121d, 0.13).fillEllipse(2, 5, 25, 9);
 
-      // Rounded helium envelope and its darker lower volume.
-      art.fillStyle(darkColor, 1).fillEllipse(0, -1, 27, 35);
+      // Rounded helium envelope and its darker lower volume. Keep the dark
+      // base exactly within the outline bounds so no extra crescent protrudes
+      // below the oval before the knot and string begin.
+      art.fillStyle(darkColor, 1).fillEllipse(-0.2, -2, 25.5, 33.5);
       art.fillStyle(mainColor, 1).fillEllipse(-0.8, -3, 24.5, 32);
 
       // Keep the translucent lower-volume shading well inside the envelope.

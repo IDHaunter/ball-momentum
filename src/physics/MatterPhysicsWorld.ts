@@ -1535,11 +1535,13 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       const body = collectible.object.body;
       const isIdle = collectible.remainingInteractionMs === null;
 
-      // Resources stay airborne before collection. For helium balloons, a gentle
-      // velocity controller adds slow random drift around the authored anchor.
-      // Both effects stop on the first player impact, restoring ordinary physics.
+      // Likes are suspended only until the player touches them, after which
+      // they fall naturally. Helium balloons keep their buoyancy after impact:
+      // counter gravity while still allowing collision impulses and rebounds.
+      // Their idle wander controller below still stops on the first impact.
       const force = body.force;
-      if (isIdle && gravity && force && typeof body.mass === 'number') {
+      const shouldCounteractGravity = isIdle || collectible.type === 'heliumBalloon';
+      if (shouldCounteractGravity && gravity && force && typeof body.mass === 'number') {
         force.x -= body.mass * gravity.x * gravity.scale;
         force.y -= body.mass * gravity.y * gravity.scale;
       }

@@ -10,7 +10,7 @@ export interface MatterBodyLike {
   circleRadius?: number;
   label?: string;
   parent?: MatterBodyLike;
-  /** Matter's force accumulator and mass are used to counter gravity while a pickup is idle. */
+  /** Matter's force accumulator and mass counter gravity while a pickup is suspended. */
   mass?: number;
   force?: Vector2;
 }

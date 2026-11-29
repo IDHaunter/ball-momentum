@@ -4,6 +4,8 @@ import type { MatterBodyLike, MatterGameObjectLike } from '../../src/physics/Mat
 import type { CollisionEventLike } from '../../src/physics/MatterCollisionMapper';
 import type { BallPhysicsOptions, ResourceCollectiblePhysicsOptions } from '../../src/physics/PhysicsTypes';
 
+const TEST_GRAVITY_SCALE = 0.001;
+
 interface TestBody extends MatterBodyLike {
   mass: number;
   force: { x: number; y: number };
@@ -14,7 +16,7 @@ function createHarness() {
   const handlers = new Map<string, (event: CollisionEventLike) => void>();
   const bodies: TestBody[] = [];
   const observedCollectibleForces: Array<{ x: number; y: number }> = [];
-  const gravity = { x: 0, y: 1, scale: 0.001 };
+  const gravity = { x: 0, y: 1, scale: TEST_GRAVITY_SCALE };
 
   const makeBody = (x: number, y: number, options: Record<string, unknown> = {}): TestBody => {
     const body: TestBody = {
@@ -138,6 +140,10 @@ describe('MatterPhysicsWorld collectible suspension', () => {
     harness.emitCollision(ball, balloon);
     harness.world.step(16);
     expect(balloon.velocity).toEqual(idleVelocity);
+    // The balloon keeps its buoyancy after impact, while its idle wander
+    // controller is stopped. Collision impulses remain free to move it.
+    expect(harness.observedCollectibleForces[1]?.x).toBe(0);
+    expect(harness.observedCollectibleForces[1]?.y).toBeCloseTo(-balloon.mass * TEST_GRAVITY_SCALE, 10);
 
     harness.world.dispose();
   });
