@@ -480,6 +480,22 @@ export class GameplayScene extends Phaser.Scene {
       }
       if (event.type === 'BOT_ENTERED_TRIGGER') {
         if (this.gameRegistry.flow.state !== 'PLAYING' || !this.levelBuilder) continue;
+        if (event.triggerType === 'partyPopper') {
+          const popper = this.levelBuilder.collectPartyPopper(event.triggerId);
+          if (!popper) continue;
+          const launch = this.physicsWorld.applyBotPartyPopperImpulse(
+            event.botId, popper.upwardLaunchSpeed, popper.forwardBoost,
+          );
+          if (!launch) continue;
+          this.effects.partyPopperBurst(popper.x, popper.y + popper.radius * 0.35, popper.radius, popper.message);
+          this.gameRegistry.events.emit('partyPopperTriggered', {
+            id: popper.id,
+            direction: launch.direction,
+            speedBefore: launch.speedBefore,
+            speedAfter: launch.speedAfter,
+          });
+          continue;
+        }
         const pickup = this.levelBuilder.collectPoopPickup(event.triggerId);
         if (!pickup) continue;
         const boost = this.physicsWorld.applyBotSpeedSpinBoost(

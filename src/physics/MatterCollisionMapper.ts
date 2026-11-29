@@ -64,13 +64,17 @@ export class MatterCollisionMapper {
       }
     }
 
-    // Enemy rolling characters can collect poop boosts too. Keep this event
-    // separate from player trigger events so the scene can boost the bot body.
+    // Enemy rolling characters can activate one-shot pickups too. Keep this event
+    // separate from player trigger events so the scene can update the bot body.
     const botIsA = metaA.kind === 'bot';
     const botMeta = botIsA ? metaA : metaB.kind === 'bot' ? metaB : null;
     const botTriggerMeta = botIsA ? metaB : metaA;
-    if (phase === 'start' && botMeta && botTriggerMeta.kind === 'trigger' && botTriggerMeta.triggerType === 'poop') {
-      return [{ type: 'BOT_ENTERED_TRIGGER', botId: botMeta.id, triggerId: botTriggerMeta.id, triggerType: 'poop' }];
+    if (phase === 'start' && botMeta && botTriggerMeta.kind === 'trigger'
+      && (botTriggerMeta.triggerType === 'poop' || botTriggerMeta.triggerType === 'partyPopper')) {
+      return [{
+        type: 'BOT_ENTERED_TRIGGER', botId: botMeta.id, triggerId: botTriggerMeta.id,
+        triggerType: botTriggerMeta.triggerType,
+      }];
     }
 
     const ballIsA = metaA.kind === 'ball';

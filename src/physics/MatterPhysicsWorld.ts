@@ -2,7 +2,7 @@ import { COLLISION_CATEGORIES } from './CollisionCategories';
 import type { IPhysicsWorld } from './IPhysicsWorld';
 import { MatterCollisionMapper, type CollisionEventLike, type PhysicsBodyMetadata } from './MatterCollisionMapper';
 import { MatterPhysicsBody, type MatterBodyLike, type MatterGameObjectLike } from './MatterPhysicsBody';
-import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, RocketPhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions } from './PhysicsTypes';
+import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, RocketPhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, PartyPopperLaunchResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions } from './PhysicsTypes';
 import { polygonCentroid } from '../utils/GeometryUtils';
 import { PhysicsAdapter } from './PhysicsAdapter';
 import { calculateMovableBlockImpact } from './MovableBlockImpact';
@@ -621,6 +621,35 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       recoverySteps: 0,
       turnCooldownSteps: 0,
     });
+  }
+
+  /** Launches a bot upward and forward, briefly suspending patrol velocity updates. */
+  applyBotPartyPopperImpulse(id: string, upwardLaunchSpeed: number, forwardBoost: number): PartyPopperLaunchResult | null {
+    const bot = this.bots.get(id);
+    if (!bot) return null;
+
+    const body = bot.object.body;
+    const currentVelocity = PhysicsAdapter.fromMatterVelocity(body.velocity);
+    const speedBefore = Math.hypot(currentVelocity.x, currentVelocity.y);
+    const direction: -1 | 1 = Math.abs(currentVelocity.x) > 5
+      ? (currentVelocity.x > 0 ? 1 : -1)
+      : bot.direction;
+    bot.direction = direction;
+
+    const velocity = {
+      x: Math.max(-2000, Math.min(2000, currentVelocity.x + direction * Math.max(0, forwardBoost))),
+      y: Math.max(-2000, Math.min(2000, Math.min(currentVelocity.y, -Math.max(0, upwardLaunchSpeed)))),
+    };
+    const matterVelocity = PhysicsAdapter.toMatterVelocity(velocity);
+    bot.object.setVelocity(matterVelocity.x, matterVelocity.y);
+    bot.object.setAwake();
+
+    // Let the popper's horizontal and vertical launch arc play out before the
+    // patrol controller resumes writing its configured horizontal speed.
+    bot.recoverySteps = 36;
+    bot.turnCooldownSteps = Math.max(bot.turnCooldownSteps, 8);
+
+    return { direction, speedBefore, speedAfter: Math.hypot(velocity.x, velocity.y) };
   }
 
   applyBotSpeedSpinBoost(id: string, speedBoostPercent: number, spinBoostPercent: number): SpeedSpinBoostResult | null {
@@ -1341,7 +1370,8 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         label: definition.id, isStatic: true, isSensor: true,
         collisionFilter: {
           category: COLLISION_CATEGORIES.TRIGGER,
-          mask: COLLISION_CATEGORIES.BALL | (definition.type === 'poop' ? COLLISION_CATEGORIES.BOT : 0),
+          mask: COLLISION_CATEGORIES.BALL
+            | (definition.type === 'poop' || definition.type === 'partyPopper' ? COLLISION_CATEGORIES.BOT : 0),
         },
       },
     );

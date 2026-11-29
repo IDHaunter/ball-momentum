@@ -163,6 +163,12 @@ export interface SpeedSpinBoostResult {
   spinAfter: number;
 }
 
+export interface PartyPopperLaunchResult {
+  direction: -1 | 1;
+  speedBefore: number;
+  speedAfter: number;
+}
+
 export interface BotPhysicsOptions {
   id: string;
   x: number;
@@ -233,5 +239,5 @@ export type PhysicsEvent =
   | { type: 'ROCKET_BUTTON_PRESSED'; rocketId: string; position: Vector2 }
   | { type: 'COLLECTIBLE_GHOSTED'; collectibleId: string; collectibleType: 'like' | 'heliumBalloon'; position: Vector2; angle: number }
   | { type: 'BALL_ENTERED_TRIGGER'; triggerId: string; triggerType: 'hazard' | 'checkpoint' | 'goal' | 'poop' | 'partyPopper' }
-  | { type: 'BOT_ENTERED_TRIGGER'; botId: string; triggerId: string; triggerType: 'poop' }
+  | { type: 'BOT_ENTERED_TRIGGER'; botId: string; triggerId: string; triggerType: 'poop' | 'partyPopper' }
   | { type: 'BALL_EXITED_TRIGGER'; triggerId: string };

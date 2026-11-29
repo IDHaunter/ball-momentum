@@ -422,6 +422,23 @@ describe('MatterCollisionMapper enemy poop pickups', () => {
     expect(mapper.mapPair({ bodyA: bot, bodyB: poop, collision: { normal: { x: 1, y: 0 } } }, 'end')).toEqual([]);
   });
 
+  it('reports a one-time bot trigger entry for party poppers in either body order', () => {
+    const bot = body(120, 100);
+    const popper = body(120, 100);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [bot, { kind: 'bot', id: 'enemy-runner' }],
+      [popper, { kind: 'trigger', id: 'party-popper-a', triggerType: 'partyPopper' }],
+    ]));
+
+    const expected = [{
+      type: 'BOT_ENTERED_TRIGGER', botId: 'enemy-runner', triggerId: 'party-popper-a', triggerType: 'partyPopper',
+    }];
+    expect(mapper.mapPair({ bodyA: bot, bodyB: popper, collision: { normal: { x: 1, y: 0 } } }, 'start')).toEqual(expected);
+    expect(mapper.mapPair({ bodyA: popper, bodyB: bot, collision: { normal: { x: -1, y: 0 } } }, 'start')).toEqual(expected);
+    expect(mapper.mapPair({ bodyA: bot, bodyB: popper, collision: { normal: { x: 1, y: 0 } } }, 'active')).toEqual([]);
+    expect(mapper.mapPair({ bodyA: bot, bodyB: popper, collision: { normal: { x: 1, y: 0 } } }, 'end')).toEqual([]);
+  });
+
   it('does not treat ordinary triggers as enemy speed pickups', () => {
     const bot = body(120, 100);
     const checkpoint = body(120, 100);

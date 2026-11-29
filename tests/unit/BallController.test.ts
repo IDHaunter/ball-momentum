@@ -43,6 +43,7 @@ class FakeWorld implements IPhysicsWorld {
   createRollingObject(_definition: import('../../src/physics/PhysicsTypes').RollingObjectPhysicsOptions): void {}
   createCollectible(_definition: import('../../src/physics/PhysicsTypes').ResourceCollectiblePhysicsOptions): void {}
   getCollectibleSnapshots(): import('../../src/physics/PhysicsTypes').CollectibleBodySnapshot[] { return []; }
+  applyBotPartyPopperImpulse(): import('../../src/physics/PhysicsTypes').PartyPopperLaunchResult | null { return null; }
   createVomitEnemy(_definition: VomitEnemyPhysicsOptions): void {}
   createRadioactiveEnemy(_definition: import('../../src/physics/PhysicsTypes').RadiationEnemyPhysicsOptions): void {}
   createDemonEnemy(_definition: DemonPhysicsOptions): void {}

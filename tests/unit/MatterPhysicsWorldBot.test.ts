@@ -321,7 +321,7 @@ describe('MatterPhysicsWorld autonomous bots', () => {
 });
 
 
-describe('MatterPhysicsWorld bot poop boosts', () => {
+describe('MatterPhysicsWorld bot trigger pickups', () => {
   it('allows bots to overlap poop sensors and emits a bot trigger event only on entry', () => {
     const harness = createHarness();
     harness.world.createBot(botDefinition);
@@ -348,6 +348,49 @@ describe('MatterPhysicsWorld bot poop boosts', () => {
     expect(harness.events).toEqual([{
       type: 'BOT_ENTERED_TRIGGER', botId: 'patrol-bot', triggerId: 'poop-boost', triggerType: 'poop',
     }]);
+    harness.world.dispose();
+  });
+
+  it('allows bots to enter party-popper sensors and emits a bot trigger event', () => {
+    const harness = createHarness();
+    harness.world.createBot(botDefinition);
+    harness.world.createSensor({ id: 'party-popper-a', type: 'partyPopper', x: 120, y: 160, width: 38, height: 38 });
+    const bot = harness.bodies.find((body) => body.label === 'BOT:patrol-bot')!;
+    const sensor = harness.bodies.find((body) => body.label === 'party-popper-a')!;
+    const botMask = (bot.options?.collisionFilter as { mask: number }).mask;
+    const sensorMask = (sensor.options?.collisionFilter as { mask: number }).mask;
+
+    expect(botMask & 0x0004).toBeTruthy();
+    expect(sensorMask & 0x0010).toBeTruthy();
+
+    harness.handlers.get('collisionstart')?.({
+      pairs: [{ bodyA: bot, bodyB: sensor, collision: { normal: { x: 1, y: 0 } } }],
+    });
+
+    expect(harness.events).toEqual([{
+      type: 'BOT_ENTERED_TRIGGER', botId: 'patrol-bot', triggerId: 'party-popper-a', triggerType: 'partyPopper',
+    }]);
+    harness.world.dispose();
+  });
+
+  it('launches a bot upward and forward in its current travel direction without patrol overwriting the impulse', () => {
+    const harness = createHarness();
+    harness.world.createBot(botDefinition);
+    const bot = harness.bodies.find((body) => body.label === 'BOT:patrol-bot')!;
+    bot.velocity.x = PhysicsAdapter.toMatterVelocity({ x: -140, y: 0 }).x;
+
+    const result = harness.world.applyBotPartyPopperImpulse('patrol-bot', 700, 240);
+    expect(result).not.toBeNull();
+    expect(result?.direction).toBe(-1);
+    expect(result?.speedBefore).toBeCloseTo(140, 6);
+    expect(result?.speedAfter).toBeCloseTo(Math.hypot(-380, -700), 6);
+    expect(PhysicsAdapter.fromMatterVelocity(bot.velocity).x).toBeCloseTo(-380, 6);
+    expect(PhysicsAdapter.fromMatterVelocity(bot.velocity).y).toBeCloseTo(-700, 6);
+
+    // The bot's patrol AI must leave the popper impulse intact during launch recovery.
+    harness.world.step(1000 / 60);
+    expect(PhysicsAdapter.fromMatterVelocity(bot.velocity).x).toBeCloseTo(-380, 6);
+    expect(PhysicsAdapter.fromMatterVelocity(bot.velocity).y).toBeCloseTo(-700, 6);
     harness.world.dispose();
   });
 

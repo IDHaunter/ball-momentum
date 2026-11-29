@@ -159,15 +159,15 @@ export interface PoopPickupDefinition {
   message?: string;
 }
 
-/** One-shot party popper that launches the player upward and forward on contact. */
+/** One-shot party popper that launches the player or a rolling enemy upward and forward on contact. */
 export interface PartyPopperDefinition {
   id: string;
   x: number;
   y: number;
   radius: number;
-  /** Minimum upward launch speed in px/s; the popper always sends the ball upward. */
+  /** Minimum upward launch speed in px/s; the popper always sends a rolling ball upward. */
   upwardLaunchSpeed: number;
-  /** Additional horizontal speed in px/s, applied in the ball's current travel direction. */
+  /** Additional horizontal speed in px/s, applied in the character's current travel direction. */
   forwardBoost: number;
   /** Optional floating comic caption shown when the popper bursts. */
   message?: string;
