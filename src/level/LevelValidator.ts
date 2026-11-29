@@ -3,6 +3,55 @@ import type { LevelDefinition } from './LevelTypes';
 import { isConvexPolygon } from '../utils/GeometryUtils';
 import { ValidationErrors } from '../utils/ValidationErrors';
 import { getDemonSpawnPoints } from './DemonSpawnSelector';
+import { COLLECTIBLE_DEFAULTS } from '../config/collectible.defaults';
+
+
+function distanceSquaredToSegment(point: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const projection = lengthSquared === 0
+    ? 0
+    : Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSquared));
+  const closestX = a.x + projection * dx;
+  const closestY = a.y + projection * dy;
+  return (point.x - closestX) ** 2 + (point.y - closestY) ** 2;
+}
+
+function pointInsidePolygon(point: { x: number; y: number }, vertices: { x: number; y: number }[]): boolean {
+  let inside = false;
+  for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i, i += 1) {
+    const a = vertices[i];
+    const b = vertices[j];
+    const crosses = (a.y > point.y) !== (b.y > point.y)
+      && point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function circleOverlapsSolid(
+  x: number,
+  y: number,
+  radius: number,
+  solid: LevelDefinition['solids'][number],
+): boolean {
+  if (solid.type === 'box') {
+    const closestX = Math.max(solid.x, Math.min(x, solid.x + solid.width));
+    const closestY = Math.max(solid.y, Math.min(y, solid.y + solid.height));
+    return (x - closestX) ** 2 + (y - closestY) ** 2 < radius ** 2;
+  }
+
+  const vertices = solid.vertices.map(([vertexX, vertexY]) => ({ x: vertexX, y: vertexY }));
+  const point = { x, y };
+  if (pointInsidePolygon(point, vertices)) return true;
+  for (let index = 0; index < vertices.length; index += 1) {
+    const a = vertices[index];
+    const b = vertices[(index + 1) % vertices.length];
+    if (distanceSquaredToSegment(point, a, b) < radius ** 2) return true;
+  }
+  return false;
+}
 
 export class LevelValidator {
   validate(raw: unknown, sourceName = 'level'): LevelDefinition {
@@ -83,6 +132,19 @@ export class LevelValidator {
       if (rollingObject.x - rollingObject.radius < 0 || rollingObject.x + rollingObject.radius > level.world.width
         || rollingObject.y - rollingObject.radius < 0 || rollingObject.y + rollingObject.radius > level.world.height) {
         errors.push(`rollingObjects.${rollingObject.id}: rolling object circle must be inside world bounds`);
+      }
+    }
+
+    for (const collectible of level.collectibles ?? []) {
+      addId(collectible.id, `collectibles.${collectible.id}`);
+      const clearance = COLLECTIBLE_DEFAULTS[collectible.type].placementClearancePx;
+      if (collectible.x - clearance < 0 || collectible.x + clearance > level.world.width
+        || collectible.y - clearance < 0 || collectible.y + clearance > level.world.height) {
+        errors.push(`collectibles.${collectible.id}: resource must stay inside world bounds with its full visual clearance`);
+      }
+      const overlappingSolid = level.solids.find((solid) => circleOverlapsSolid(collectible.x, collectible.y, clearance, solid));
+      if (overlappingSolid) {
+        errors.push(`collectibles.${collectible.id}: resource clearance overlaps solid "${overlappingSolid.id}"`);
       }
     }
 

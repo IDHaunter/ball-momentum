@@ -110,6 +110,23 @@ Levels can place small one-shot party poppers in a top-level `partyPoppers` arra
 
 `x`/`y` and `radius` use the same placement convention as poop pickups. `upwardLaunchSpeed` is the minimum upward player speed in px/s; the popper always sends the ball upward, including if it was falling. `forwardBoost` is an additional horizontal speed in px/s, applied to the right or left according to the ball's current movement direction (or its last horizontal input when nearly stationary). Both values are configurable per instance. The optional `message` field (up to 80 characters) displays a short floating comic caption when the popper bursts. If it is omitted or blank, only the visual burst is shown. The Physics Sandbox contains three poppers on separate platforms, including both captioned and silent examples.
 
+## Collectible resources: likes and helium balloons
+
+Levels can define physics-driven resources in a top-level `collectibles` array. Use `type: "like"` for the yellow thumbs-up and `type: "heliumBalloon"` for the helium balloon with its visible stabilising string and `He` mark:
+
+```json
+{
+  "collectibles": [
+    { "id": "like-a", "type": "like", "x": 420, "y": 560 },
+    { "id": "helium-a", "type": "heliumBalloon", "x": 700, "y": 480 }
+  ]
+}
+```
+
+Both resources are real Matter bodies with shared global physics constants per type. They hover at their authored positions without falling until the player first touches them; from that impact they become fully gravity-driven for the 500 ms interaction window; mass, radius and the interaction window are not configurable per instance. Their initial placement is validated against every solid, including polygon edges, using a clearance radius that also keeps the balloon string out of terrain. On the first collision with the player, each resource remains fully physical for 500 ms, so it can rebound from the ball and level surfaces. Likes use a higher restitution; balloons rebound less and have an angular restoring/damping response that behaves like a keel, keeping the balloon approximately upright without locking its rotation.
+
+After the 500 ms interaction window, the Matter body is removed. The visual becomes translucent, ignores level geometry and flies to its matching HUD counter. The count increments when the ghost reaches the counter. Counts are level-local and reset when a level is restarted or changed. The Physics Sandbox contains five of each resource, spread across several open areas for testing.
+
 ## Paired lever switches and moving platforms
 
 Levels can define a `platformSwitches` array. Each entry is one paired mechanism: it always creates both a physical lever and its moving platform, so neither can be configured independently. The lever shaft is a solid collider, so the ball rebounds from it instead of passing through a sensor. A sufficiently fast rightward impact from the left switches the lever ON and starts the platform; a sufficiently fast leftward impact from the right switches it OFF and stops the platform at its current position. Direction is read from the ball velocity immediately before collision resolution. Weak and mostly vertical impacts are ignored. The lever shows a green/red state lamp and tilts to match its state; its physical and visual rod length can be configured with `lever.height` (24–100 px, default 48).

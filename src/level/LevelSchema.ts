@@ -214,6 +214,13 @@ const rollingObjectSchema = z.object({
   restitution: z.number().finite().min(0).max(1).optional(),
 });
 
+const resourceCollectibleSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(['like', 'heliumBalloon']),
+  x: z.number().finite(),
+  y: z.number().finite(),
+});
+
 const statueSchema = z.object({
   id: z.string().min(1),
   x: z.number().finite(),
@@ -266,6 +273,7 @@ export const LevelSchema = z.object({
   bombs: z.array(bombSchema).max(24).optional(),
   statues: z.array(statueSchema).max(24).optional(),
   rollingObjects: z.array(rollingObjectSchema).max(24).optional(),
+  collectibles: z.array(resourceCollectibleSchema).max(96).optional(),
   poopPickups: z.array(poopPickupSchema).max(48).optional(),
   partyPoppers: z.array(partyPopperSchema).max(48).optional(),
   vomitEnemies: z.array(vomitEnemySchema).max(24).optional(),

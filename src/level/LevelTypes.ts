@@ -33,6 +33,17 @@ export interface MovableDefinition {
   minimumImpactEnergy: number;
 }
 
+
+export type ResourceCollectibleType = 'like' | 'heliumBalloon';
+
+/** A physics-driven level resource. Its mass, radius and interaction window are global constants. */
+export interface ResourceCollectibleDefinition {
+  id: string;
+  type: ResourceCollectibleType;
+  x: number;
+  y: number;
+}
+
 export type RollingObjectAppearance = 'stone' | 'snow';
 
 /** Passive dynamic round object that rolls, collides, and can shatter glass. */
@@ -254,6 +265,7 @@ export interface LevelDefinition {
   bombs?: BombDefinition[];
   statues?: StatueDefinition[];
   rollingObjects?: RollingObjectDefinition[];
+  collectibles?: ResourceCollectibleDefinition[];
   poopPickups?: PoopPickupDefinition[];
   partyPoppers?: PartyPopperDefinition[];
   vomitEnemies?: VomitEnemyDefinition[];

@@ -38,6 +38,8 @@ class FakeWorld implements IPhysicsWorld {
   createBird(_definition: BirdPhysicsOptions): void {}
   createBomb(_definition: BombPhysicsOptions): void {}
   createRollingObject(_definition: import('../../src/physics/PhysicsTypes').RollingObjectPhysicsOptions): void {}
+  createCollectible(_definition: import('../../src/physics/PhysicsTypes').ResourceCollectiblePhysicsOptions): void {}
+  getCollectibleSnapshots(): import('../../src/physics/PhysicsTypes').CollectibleBodySnapshot[] { return []; }
   createVomitEnemy(_definition: VomitEnemyPhysicsOptions): void {}
   createRadioactiveEnemy(_definition: import('../../src/physics/PhysicsTypes').RadiationEnemyPhysicsOptions): void {}
   createDemonEnemy(_definition: DemonPhysicsOptions): void {}

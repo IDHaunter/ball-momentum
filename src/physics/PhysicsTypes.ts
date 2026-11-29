@@ -35,6 +35,26 @@ export interface StaticPolygonOptions {
   friction: number; frictionStatic: number; restitution: number; breakable?: boolean; breakableThresholdEnergy?: number; breakableVelocityRetention?: number; springSurfaces?: SpringSurfacePhysicsDefinition[];
 }
 
+export interface ResourceCollectiblePhysicsOptions {
+  id: string;
+  type: 'like' | 'heliumBalloon';
+  x: number;
+  y: number;
+  radius: number;
+  mass: number;
+  restitution: number;
+  friction: number;
+  frictionStatic: number;
+  frictionAir: number;
+  killPlaneY: number;
+}
+
+export interface CollectibleBodySnapshot {
+  id: string;
+  position: Vector2;
+  angle: number;
+}
+
 export interface RollingObjectPhysicsOptions {
   id: string;
   x: number;
@@ -200,6 +220,7 @@ export type PhysicsEvent =
   | { type: 'RADIATION_ENEMY_EXPLODED'; enemyId: string; position: Vector2; radius: number; explosionEnergy: number; breakableIds: string[] }
   | { type: 'RADIATION_FRAGMENT_EXPLODED'; fragmentId: string; position: Vector2 }
   | { type: 'STATUE_ACTIVATED'; statueId: string }
+  | { type: 'COLLECTIBLE_GHOSTED'; collectibleId: string; collectibleType: 'like' | 'heliumBalloon'; position: Vector2; angle: number }
   | { type: 'BALL_ENTERED_TRIGGER'; triggerId: string; triggerType: 'hazard' | 'checkpoint' | 'goal' | 'poop' | 'partyPopper' }
   | { type: 'BOT_ENTERED_TRIGGER'; botId: string; triggerId: string; triggerType: 'poop' }
   | { type: 'BALL_EXITED_TRIGGER'; triggerId: string };

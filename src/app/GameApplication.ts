@@ -95,6 +95,7 @@ export class GameApplication {
       this.registry.events.on('completed', ({ title, hasNext }) => { this.complete.setTitle(title); this.complete.setNextAvailable(hasNext); }),
       this.registry.events.on('boostChanged', ({ available, used }) => this.hud.setBoost(available, used)),
       this.registry.events.on('statuesChanged', (progress) => this.hud.setStatueProgress(progress)),
+      this.registry.events.on('resourcesChanged', (progress) => this.hud.setResources(progress)),
       this.registry.events.on('goalBlocked', (progress) => this.hud.showGoalBlocked(progress)),
       this.registry.events.on('debugChanged', ({ enabled }) => {
         this.debugPanelEnabled = enabled;

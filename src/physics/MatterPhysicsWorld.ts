@@ -2,7 +2,7 @@ import { COLLISION_CATEGORIES } from './CollisionCategories';
 import type { IPhysicsWorld } from './IPhysicsWorld';
 import { MatterCollisionMapper, type CollisionEventLike, type PhysicsBodyMetadata } from './MatterCollisionMapper';
 import { MatterPhysicsBody, type MatterBodyLike, type MatterGameObjectLike } from './MatterPhysicsBody';
-import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions } from './PhysicsTypes';
+import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions } from './PhysicsTypes';
 import { polygonCentroid } from '../utils/GeometryUtils';
 import { PhysicsAdapter } from './PhysicsAdapter';
 import { calculateMovableBlockImpact } from './MovableBlockImpact';
@@ -25,13 +25,17 @@ import { ROLLING_OBJECT_TEXTURE_SIZE, ROLLING_SNOW_TEXTURE_KEY, ROLLING_STONE_TE
 import { DemonRenderer, type DemonRendererSceneLike, type DemonVisualPhase } from '../rendering/DemonRenderer';
 import { PlatformSwitchRenderer } from '../rendering/PlatformSwitchRenderer';
 import { getPlatformSwitchTargetState, getPlatformWaypointVelocity } from './PlatformSwitchMechanism';
+import { COLLECTIBLE_DEFAULTS, getStabilizedBalloonAngularVelocity } from '../config/collectible.defaults';
 
 const DEMON_SPAWN_RETRY_MS = 250;
 const DEMON_ATTACK_RETRY_MS = 120;
 
 interface MatterWorldLike {
   autoUpdate: boolean;
-  engine: { timing: { timeScale: number } };
+  engine: {
+    timing: { timeScale: number };
+    gravity?: { x: number; y: number; scale: number };
+  };
   on(event: string, listener: (event: CollisionEventLike) => void): void;
   off(event: string, listener: (event: CollisionEventLike) => void): void;
   step(delta?: number): void;
@@ -261,6 +265,12 @@ interface BombRecord {
 }
 
 interface RollingObjectRecord { object: MatterGameObjectLike; mass: number; killPlaneY: number; }
+interface ResourceCollectibleRecord {
+  object: MatterGameObjectLike;
+  type: 'like' | 'heliumBalloon';
+  remainingInteractionMs: number | null;
+  killPlaneY: number;
+}
 
 interface PendingRollingBreakthrough {
   object: MatterGameObjectLike;
@@ -300,6 +310,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   private readonly spikeVictims = new Set<string>();
   private readonly movableBlocks = new Map<string, MovableBlockRecord>();
   private readonly rollingObjects = new Map<string, RollingObjectRecord>();
+  private readonly collectibles = new Map<string, ResourceCollectibleRecord>();
   private readonly pendingRollingBreakthroughs: PendingRollingBreakthrough[] = [];
   private readonly pendingRollingBreakKeys = new Set<string>();
   private readonly bots = new Map<string, BotRecord>();
@@ -332,6 +343,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   }
 
   step(fixedStepMs: number): void {
+    this.updateCollectiblesBeforeStep();
     this.updateBirdsBeforeStep(fixedStepMs);
     this.updateVomitEnemiesBeforeStep(fixedStepMs);
     this.updateRadioactiveEnemiesBeforeStep(fixedStepMs);
@@ -354,6 +366,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       this.preStepVelocities.clear();
     }
     this.applyPendingRollingBreakthroughs();
+    this.updateCollectiblesAfterStep(fixedStepMs);
     this.applyPendingBirdImpulses();
     this.updateMovableBlocks();
     this.updateRollingObjects();
@@ -378,7 +391,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       label: 'BALL', isStatic: false, restitution: options.restitution,
       friction: options.friction, frictionStatic: options.frictionStatic, frictionAir: options.frictionAir,
       mass: options.mass, inertia: options.fixedRotation ? Infinity : undefined,
-      collisionFilter: { category: COLLISION_CATEGORIES.BALL, mask: COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.TRIGGER | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT },
+      collisionFilter: { category: COLLISION_CATEGORIES.BALL, mask: COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.TRIGGER | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE },
     });
     rawBody.label = 'BALL';
     const object = this.factory.gameObject((this.scene as unknown as MatterSceneLike).add.zone(position.x, position.y, 1, 1), rawBody, true);
@@ -400,7 +413,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       {
         label: definition.id, isStatic: true,
         friction: definition.friction, frictionStatic: definition.frictionStatic, restitution: definition.restitution,
-        collisionFilter: { category: COLLISION_CATEGORIES.TERRAIN, mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT },
+        collisionFilter: { category: COLLISION_CATEGORIES.TERRAIN, mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE },
       },
     );
     rawBody.label = definition.id;
@@ -421,7 +434,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     const rawBody = this.factory.fromVertices(center.x, center.y, [local], {
       label: definition.id, isStatic: true,
       friction: definition.friction, frictionStatic: definition.frictionStatic, restitution: definition.restitution,
-      collisionFilter: { category: COLLISION_CATEGORIES.TERRAIN, mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT },
+      collisionFilter: { category: COLLISION_CATEGORIES.TERRAIN, mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE },
     }, true);
     rawBody.label = definition.id;
     const object = this.factory.gameObject((this.scene as unknown as MatterSceneLike).add.zone(center.x, center.y, 1, 1), rawBody, true);
@@ -442,7 +455,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       restitution: definition.restitution,
       collisionFilter: {
         category: COLLISION_CATEGORIES.MOVABLE,
-        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT,
+        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
       },
     });
     rawBody.label = `MOVABLE:${definition.id}`;
@@ -850,7 +863,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         category: COLLISION_CATEGORIES.MOVABLE,
         mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT
           | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY
-          | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT,
+          | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
       },
     });
     const platformObject = this.factory.gameObject(
@@ -936,7 +949,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         category: COLLISION_CATEGORIES.MOVABLE,
         mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE
           | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD
-          | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT,
+          | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
       },
     });
     rawBody.label = `ROLLING_OBJECT:${definition.id}`;
@@ -952,6 +965,44 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       mass: definition.mass,
       killPlaneY: definition.killPlaneY,
     });
+  }
+
+  createCollectible(definition: ResourceCollectiblePhysicsOptions): void {
+    const scene = this.scene as unknown as MatterSceneLike;
+    const rawBody = this.factory.circle(definition.x, definition.y, definition.radius, {
+      label: `COLLECTIBLE:${definition.id}`,
+      isStatic: false,
+      mass: definition.mass,
+      friction: definition.friction,
+      frictionStatic: definition.frictionStatic,
+      frictionAir: definition.frictionAir,
+      restitution: definition.restitution,
+      collisionFilter: {
+        category: COLLISION_CATEGORIES.COLLECTIBLE,
+        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN
+          | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.COLLECTIBLE,
+      },
+    });
+    rawBody.label = `COLLECTIBLE:${definition.id}`;
+    // The invisible Matter-backed zone owns the rigid body. The resource art is
+    // rendered separately so it can leave the physics world and fly to the HUD.
+    const object = this.factory.gameObject(scene.add.zone(definition.x, definition.y, 1, 1), rawBody, true);
+    object.body.label = `COLLECTIBLE:${definition.id}`;
+    this.registerLevelObject(object, { kind: 'collectible', id: definition.id, mass: definition.mass });
+    this.collectibles.set(definition.id, {
+      object,
+      type: definition.type,
+      remainingInteractionMs: null,
+      killPlaneY: definition.killPlaneY,
+    });
+  }
+
+  getCollectibleSnapshots(): CollectibleBodySnapshot[] {
+    return [...this.collectibles.entries()].map(([id, collectible]) => ({
+      id,
+      position: { x: collectible.object.body.position.x, y: collectible.object.body.position.y },
+      angle: collectible.object.body.angle,
+    }));
   }
 
   createStatue(definition: StatuePhysicsOptions): void {
@@ -998,7 +1049,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         category: COLLISION_CATEGORIES.TERRAIN,
         mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT
           | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY
-          | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT,
+          | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
       },
     }, true);
     rawBody.label = `STATUE:${definition.id}`;
@@ -1255,6 +1306,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     }
     this.movableBlocks.clear();
     this.rollingObjects.clear();
+    this.collectibles.clear();
     this.pendingRollingBreakthroughs.length = 0;
     this.pendingRollingBreakKeys.clear();
     for (const bot of this.bots.values()) {
@@ -1320,6 +1372,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       this.handleBombCollision(pair, phase);
       this.handleBotCollision(pair, phase);
       this.handleRollingObjectCollision(pair, phase);
+      this.handleCollectibleCollision(pair, phase);
       const mapped = this.mapper.mapPair(pair, phase, this.preStepBallVelocity, this.preStepVelocities);
       for (const item of mapped) {
         if (item.type === 'SPIKE_ENTITY_HIT') {
@@ -1340,6 +1393,71 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         for (const listener of this.listeners) listener(item);
       }
     }
+  }
+
+  private handleCollectibleCollision(pair: CollisionEventLike['pairs'][number], phase: 'start' | 'active' | 'end'): void {
+    if (phase !== 'start') return;
+    const bodyA = pair.bodyA.parent && pair.bodyA.parent !== pair.bodyA ? pair.bodyA.parent : pair.bodyA;
+    const bodyB = pair.bodyB.parent && pair.bodyB.parent !== pair.bodyB ? pair.bodyB.parent : pair.bodyB;
+    const metaA = this.metadata.get(bodyA);
+    const metaB = this.metadata.get(bodyB);
+    if (!metaA || !metaB) return;
+    const collectibleMeta = metaA.kind === 'collectible' ? metaA : metaB.kind === 'collectible' ? metaB : null;
+    const otherMeta = collectibleMeta === metaA ? metaB : metaA;
+    if (!collectibleMeta || otherMeta.kind !== 'ball') return;
+    const collectible = this.collectibles.get(collectibleMeta.id);
+    if (!collectible || collectible.remainingInteractionMs !== null) return;
+    collectible.remainingInteractionMs = COLLECTIBLE_DEFAULTS.interactionDurationMs;
+  }
+
+  private updateCollectiblesBeforeStep(): void {
+    const gravity = this.world.engine.gravity;
+    for (const collectible of this.collectibles.values()) {
+      const body = collectible.object.body;
+
+      // Resources hover at their authored level positions until the player touches them.
+      // Matter applies gravity as mass * gravity vector * gravity scale, so an equal
+      // opposite force cancels it without making the body static or losing impact response.
+      const force = body.force;
+      if (collectible.remainingInteractionMs === null
+        && gravity && force && typeof body.mass === 'number') {
+        force.x -= body.mass * gravity.x * gravity.scale;
+        force.y -= body.mass * gravity.y * gravity.scale;
+      }
+
+      if (collectible.type === 'heliumBalloon') {
+        collectible.object.setAngularVelocity(getStabilizedBalloonAngularVelocity(body.angle, body.angularVelocity));
+      }
+    }
+  }
+
+  private updateCollectiblesAfterStep(stepMs: number): void {
+    for (const [id, collectible] of [...this.collectibles.entries()]) {
+      const position = collectible.object.body.position;
+      if (position.y > collectible.killPlaneY) {
+        this.removeCollectibleBody(id);
+        continue;
+      }
+      if (collectible.remainingInteractionMs === null) continue;
+      collectible.remainingInteractionMs -= stepMs;
+      if (collectible.remainingInteractionMs > 0) continue;
+      const finalPosition = { x: position.x, y: position.y };
+      const angle = collectible.object.body.angle;
+      this.removeCollectibleBody(id);
+      for (const listener of this.listeners) {
+        listener({ type: 'COLLECTIBLE_GHOSTED', collectibleId: id, collectibleType: collectible.type, position: finalPosition, angle });
+      }
+    }
+  }
+
+  private removeCollectibleBody(id: string): void {
+    const collectible = this.collectibles.get(id);
+    if (!collectible) return;
+    this.collectibles.delete(id);
+    const index = this.levelObjects.findIndex((object) => object.body === collectible.object.body);
+    if (index >= 0) this.levelObjects.splice(index, 1);
+    this.metadata.delete(collectible.object.body);
+    collectible.object.destroy();
   }
 
   private handleStatueCollision(pair: CollisionEventLike['pairs'][number], phase: 'start' | 'active' | 'end'): void {

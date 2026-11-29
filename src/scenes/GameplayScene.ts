@@ -42,6 +42,8 @@ export class GameplayScene extends Phaser.Scene {
   private readonly respawn = new RespawnManager();
   private readonly completion = new CompletionManager();
   private statueProgress = new StatueProgress();
+  private collectedLikes = 0;
+  private collectedHelium = 0;
   private readonly blockedGoalIds = new Set<string>();
   private readonly progression = new LevelProgression(GAME_DEFAULTS.levelIds);
   private physicsWorld!: MatterPhysicsWorld;
@@ -121,6 +123,8 @@ export class GameplayScene extends Phaser.Scene {
       const level = await this.levelManager.load(id);
       this.level = level;
       this.statueProgress = new StatueProgress((level.statues ?? []).map((statue) => statue.id));
+      this.collectedLikes = 0;
+      this.collectedHelium = 0;
       this.clock.reset();
       this.physicsEvents = [];
       this.physicsWorld.setGravity(this.physicsConfig.world.gravityX, this.physicsConfig.world.gravityY, this.physicsConfig.world.gravityScale);
@@ -139,6 +143,7 @@ export class GameplayScene extends Phaser.Scene {
       this.levelStartedAtMs = this.clock.nowMs;
       this.gameRegistry.events.emit('levelLoaded', { id: level.id, title: level.title });
       this.gameRegistry.events.emit('statuesChanged', this.statueProgress.snapshot);
+      this.gameRegistry.events.emit('resourcesChanged', { likes: this.collectedLikes, helium: this.collectedHelium });
       this.gameRegistry.flow.transition('PLAYING');
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -320,6 +325,30 @@ export class GameplayScene extends Phaser.Scene {
         }
         continue;
       }
+      if (event.type === 'COLLECTIBLE_GHOSTED') {
+        const state = this.gameRegistry.flow.state;
+        if ((state !== 'PLAYING' && state !== 'RESPAWNING' && state !== 'LEVEL_COMPLETE') || !this.levelBuilder) continue;
+        const onArrive = () => {
+          if (event.collectibleType === 'like') this.collectedLikes += 1;
+          else this.collectedHelium += 1;
+          this.gameRegistry.events.emit('resourcesChanged', {
+            likes: this.collectedLikes,
+            helium: this.collectedHelium,
+          });
+        };
+        // A goal can complete the level during the same physics tick. The HUD
+        // is hidden in that state, so credit the resource immediately instead
+        // of animating toward a counter that is no longer visible.
+        if (state === 'LEVEL_COMPLETE') onArrive();
+        else this.levelBuilder.startCollectibleFlight(
+          event.collectibleId,
+          event.position,
+          event.angle,
+          this.getResourceCounterTarget(event.collectibleType),
+          onArrive,
+        );
+        continue;
+      }
       if (event.type === 'SPIKE_ENTITY_HIT') {
         if (event.entityKind === 'player') {
           if (this.gameRegistry.flow.state === 'PLAYING') {
@@ -484,6 +513,24 @@ export class GameplayScene extends Phaser.Scene {
     }
   }
 
+  private getResourceCounterTarget(type: 'like' | 'heliumBalloon'): { x: number; y: number } {
+    const resourceName = type === 'like' ? 'likes' : 'helium';
+    const counter = document.querySelector<HTMLElement>(`[data-resource-counter="${resourceName}"]`);
+    const canvasRect = this.game.canvas.getBoundingClientRect();
+    const counterRect = counter?.getBoundingClientRect();
+    if (!counterRect || counterRect.width <= 0 || counterRect.height <= 0) {
+      return { x: 120, y: 28 };
+    }
+    // Convert CSS pixels to Phaser's logical canvas coordinates. RESIZE mode
+    // normally makes these values equal, but this also handles a scaled canvas.
+    const scaleX = this.scale.width / Math.max(1, canvasRect.width);
+    const scaleY = this.scale.height / Math.max(1, canvasRect.height);
+    return {
+      x: (counterRect.left + counterRect.width / 2 - canvasRect.left) * scaleX,
+      y: (counterRect.top + counterRect.height / 2 - canvasRect.top) * scaleY,
+    };
+  }
+
   private clearCurrentLevel(): void {
     this.inputManager?.clear();
     this.inputQueue.clear();
@@ -506,6 +553,8 @@ export class GameplayScene extends Phaser.Scene {
     this.clock.reset();
     this.currentLevelId = GAME_DEFAULTS.initialLevelId;
     this.statueProgress = new StatueProgress();
+    this.collectedLikes = 0;
+    this.collectedHelium = 0;
     this.blockedGoalIds.clear();
     this.lastBoostIndicator = '';
     this.lastSubsteps = 0;

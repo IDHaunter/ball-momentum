@@ -14,6 +14,10 @@ import type { BreakableSolidDefinition, PoopPickupDefinition, PartyPopperDefinit
 import { PartyPopperFactory } from './PartyPopperFactory';
 import { getDemonSpawnPoints } from './DemonSpawnSelector';
 import { LibertyStatueRenderer } from '../rendering/LibertyStatueRenderer';
+import { ResourceCollectibleRenderer } from '../rendering/ResourceCollectibleRenderer';
+import { ResourceCollectibleFactory } from './ResourceCollectibleFactory';
+import type { ResourceCollectibleDefinition } from './LevelTypes';
+import type { Vector2 } from '../physics/PhysicsTypes';
 
 export class LevelBuilder {
   private readonly terrainRenderer: TerrainRenderer;
@@ -22,10 +26,12 @@ export class LevelBuilder {
   private readonly partyPopperRenderer: PartyPopperRenderer;
   private readonly backgroundRenderer: BackgroundRenderer;
   private readonly statueRenderer: LibertyStatueRenderer;
+  private readonly resourceCollectibleRenderer: ResourceCollectibleRenderer;
   private readonly terrainFactory: TerrainFactory;
   private readonly triggerFactory: TriggerFactory;
   private readonly poopPickupFactory: PoopPickupFactory;
   private readonly partyPopperFactory: PartyPopperFactory;
+  private readonly resourceCollectibleFactory: ResourceCollectibleFactory;
   private decorations: Phaser.GameObjects.GameObject[] = [];
   private breakables = new BreakableTerrainManager([]);
 
@@ -36,10 +42,12 @@ export class LevelBuilder {
     this.partyPopperRenderer = new PartyPopperRenderer(scene);
     this.backgroundRenderer = new BackgroundRenderer(scene);
     this.statueRenderer = new LibertyStatueRenderer(scene);
+    this.resourceCollectibleRenderer = new ResourceCollectibleRenderer(scene);
     this.terrainFactory = new TerrainFactory(world, this.terrainRenderer);
     this.triggerFactory = new TriggerFactory(world, this.triggerRenderer);
     this.poopPickupFactory = new PoopPickupFactory(world, this.poopPickupRenderer);
     this.partyPopperFactory = new PartyPopperFactory(world, this.partyPopperRenderer);
+    this.resourceCollectibleFactory = new ResourceCollectibleFactory(world, this.resourceCollectibleRenderer);
   }
 
   build(level: LevelDefinition): void {
@@ -50,6 +58,7 @@ export class LevelBuilder {
     this.triggerFactory.build(level);
     this.poopPickupFactory.build(level.poopPickups ?? []);
     this.partyPopperFactory.build(level.partyPoppers ?? []);
+    this.resourceCollectibleFactory.build(level.collectibles ?? [], level.world.killPlaneY);
     for (const statue of level.statues ?? []) {
       this.world.createStatue({ id: statue.id, x: statue.x, y: statue.y });
       this.statueRenderer.create(statue.id, statue.x, statue.y);
@@ -202,9 +211,14 @@ export class LevelBuilder {
     return this.partyPopperFactory.collect(id);
   }
 
+  startCollectibleFlight(id: string, position: Vector2, angle: number, target: Vector2, onArrive: () => void): void {
+    this.resourceCollectibleFactory.startFlight(id, position, angle, target, onArrive);
+  }
+
   setReducedMotion(enabled: boolean): void {
     this.poopPickupRenderer.setReducedMotion(enabled);
     this.partyPopperRenderer.setReducedMotion(enabled);
+    this.resourceCollectibleFactory.setReducedMotion(enabled);
     this.triggerRenderer.setReducedMotion(enabled);
     this.statueRenderer.setReducedMotion(enabled);
   }
@@ -230,6 +244,7 @@ export class LevelBuilder {
   }
 
   update(deltaMs: number): void {
+    this.resourceCollectibleFactory.update();
     this.triggerRenderer.update(deltaMs);
     this.statueRenderer.update(deltaMs);
   }
@@ -254,6 +269,7 @@ export class LevelBuilder {
     this.triggerRenderer.render([]);
     this.poopPickupFactory.clear();
     this.partyPopperFactory.clear();
+    this.resourceCollectibleFactory.clear();
     for (const item of this.decorations) item.destroy();
     this.decorations = [];
     this.breakables.reset();
@@ -266,6 +282,7 @@ export class LevelBuilder {
     this.statueRenderer.destroy();
     this.poopPickupRenderer.destroy();
     this.partyPopperRenderer.destroy();
+    this.resourceCollectibleRenderer.destroy();
     this.backgroundRenderer.destroy();
   }
 }

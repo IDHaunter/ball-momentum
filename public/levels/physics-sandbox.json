@@ -1247,7 +1247,7 @@
       "radius": 19,
       "speedBoostPercent": 25,
       "spinBoostPercent": 45,
-      "message": "Oops!"
+      "message": "УПС!"
     },
     {
       "id": "sandbox-poop-boost_small_2",
@@ -1429,6 +1429,68 @@
       "upwardLaunchSpeed": 820,
       "forwardBoost": 290,
       "message": "Boom!"
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "sandbox-like-a",
+      "type": "like",
+      "x": 400,
+      "y": 560
+    },
+    {
+      "id": "sandbox-like-b",
+      "type": "like",
+      "x": 1120,
+      "y": 330
+    },
+    {
+      "id": "sandbox-like-c",
+      "type": "like",
+      "x": 1980,
+      "y": 650
+    },
+    {
+      "id": "sandbox-like-d",
+      "type": "like",
+      "x": 3400,
+      "y": 660
+    },
+    {
+      "id": "sandbox-like-e",
+      "type": "like",
+      "x": 5660,
+      "y": 650
+    },
+    {
+      "id": "sandbox-helium-a",
+      "type": "heliumBalloon",
+      "x": 700,
+      "y": 480
+    },
+    {
+      "id": "sandbox-helium-b",
+      "type": "heliumBalloon",
+      "x": 1200,
+      "y": 300
+    },
+    {
+      "id": "sandbox-helium-c",
+      "type": "heliumBalloon",
+      "x": 2100,
+      "y": 580
+    },
+    {
+      "id": "sandbox-helium-d",
+      "type": "heliumBalloon",
+      "x": 3400,
+      "y": 600
+    },
+    {
+      "id": "sandbox-helium-e",
+      "type": "heliumBalloon",
+      "x": 5850,
+      "y": 610
     }
   ]
 }

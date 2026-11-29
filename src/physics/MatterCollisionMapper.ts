@@ -10,7 +10,7 @@ export interface CollisionPairLike {
 export interface CollisionEventLike { pairs: CollisionPairLike[]; }
 
 export interface PhysicsBodyMetadata {
-  kind: 'ball' | 'terrain' | 'trigger' | 'spike' | 'movable' | 'rollingObject' | 'bot' | 'bomb' | 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy' | 'radiationFragment' | 'lever' | 'statue';
+  kind: 'ball' | 'terrain' | 'trigger' | 'spike' | 'movable' | 'rollingObject' | 'bot' | 'bomb' | 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy' | 'radiationFragment' | 'lever' | 'statue' | 'collectible';
   id: string;
   mass?: number;
   minimumImpactEnergy?: number;

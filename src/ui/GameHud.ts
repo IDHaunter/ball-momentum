@@ -5,6 +5,8 @@ export class GameHud {
   private readonly title: HTMLElement;
   private readonly boost: HTMLElement;
   private readonly statues: HTMLElement;
+  private readonly likes: HTMLElement;
+  private readonly helium: HTMLElement;
   private readonly goalRequirement: HTMLElement;
   constructor(root: HTMLElement, callbacks: { pause(): void; restart(): void }) {
     this.panel = createPanel(root, 'game-hud');
@@ -12,7 +14,13 @@ export class GameHud {
     this.title = createElement('strong', 'hud-level-title', 'Ball Momentum');
     this.boost = createElement('span', 'boost-indicator', 'BOOST READY');
     this.statues = createElement('span', 'statue-indicator', 'STATUES 0 / 0');
-    left.append(this.title, this.boost, this.statues);
+    this.likes = createElement('span', 'resource-indicator like-resource-indicator', '👍 0');
+    this.likes.dataset.resourceCounter = 'likes';
+    this.likes.setAttribute('aria-label', 'Collected likes');
+    this.helium = createElement('span', 'resource-indicator helium-resource-indicator', '🎈 He 0');
+    this.helium.dataset.resourceCounter = 'helium';
+    this.helium.setAttribute('aria-label', 'Collected helium balloons');
+    left.append(this.title, this.boost, this.statues, this.likes, this.helium);
     const right = createElement('div', 'hud-actions');
     right.append(
       createButton('Restart', callbacks.restart, 'button button-small button-ghost'),
@@ -36,6 +44,10 @@ export class GameHud {
     else if (!this.goalRequirement.hidden) {
       this.goalRequirement.textContent = `PORTAL LOCKED · ACTIVATE ALL STATUES (${progress.remaining} LEFT)`;
     }
+  }
+  setResources(progress: { likes: number; helium: number }): void {
+    this.likes.textContent = `👍 ${progress.likes}`;
+    this.helium.textContent = `🎈 He ${progress.helium}`;
   }
   clearGoalBlocked(): void { this.goalRequirement.hidden = true; }
   showGoalBlocked(progress: { completed: number; total: number; remaining: number }): void {

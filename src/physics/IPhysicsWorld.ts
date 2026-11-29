@@ -1,4 +1,4 @@
-import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, SpikeSensorOptions, Vector2 } from './PhysicsTypes';
+import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, Vector2 } from './PhysicsTypes';
 import type { IPhysicsBody } from './IPhysicsBody';
 
 export interface IPhysicsWorld {
@@ -13,6 +13,8 @@ export interface IPhysicsWorld {
   createBomb(definition: BombPhysicsOptions): void;
   createStatue(definition: StatuePhysicsOptions): void;
   createRollingObject(definition: RollingObjectPhysicsOptions): void;
+  createCollectible(definition: ResourceCollectiblePhysicsOptions): void;
+  getCollectibleSnapshots(): CollectibleBodySnapshot[];
   createVomitEnemy(definition: VomitEnemyPhysicsOptions): void;
   createRadioactiveEnemy(definition: RadiationEnemyPhysicsOptions): void;
   createDemonEnemy(definition: DemonPhysicsOptions): void;

@@ -10,6 +10,9 @@ export interface MatterBodyLike {
   circleRadius?: number;
   label?: string;
   parent?: MatterBodyLike;
+  /** Matter's force accumulator and mass are used to counter gravity while a pickup is idle. */
+  mass?: number;
+  force?: Vector2;
 }
 
 export interface MatterGameObjectLike {
