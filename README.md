@@ -244,6 +244,8 @@ A level can add one or more launchable rockets through the optional top-level `r
 }
 ```
 
+The rocket hull collision follows the complete visible silhouette: nose, main cabin, engine base, and both side fins use independently centred static collision shapes. All hull sections are removed together when the rocket launches; the launch podium remains solid.
+
 `x` is the rocket centre and `y` is its ground/base position. `requiredHelium` is the number of helium balloons consumed by a successful launch. Optional `heliumSign.x` is the sign centre and `heliumSign.y` is the point where its stake meets the ground; if omitted, the sign is placed beside the button on the side away from the rocket. If the player has too few balloons, the rocket button briefly flashes and displays `insufficientHeliumMessage`; this optional JSON string is limited to 80 characters and defaults to `NEED MORE BALLOONS!`. The warning fades automatically, and the rocket remains available to try again. On a successful launch, the required balloons are deducted from the resource counter and a short balloon-spend animation plays. `button.x` is the button centre and `button.y` is its top surface; the podium bottom should meet the level floor. Every configured rocket must be launched and every configured statue activated before a goal portal can complete the level. Levels without rockets keep their previous objective behavior. The Physics Sandbox includes a rocket with a cost of three helium balloons and five helium balloon pickups to collect along the course.
 
 ## Checkpoints

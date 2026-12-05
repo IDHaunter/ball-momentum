@@ -309,7 +309,7 @@ interface BombRecord {
 }
 
 interface RollingObjectRecord { object: MatterGameObjectLike; mass: number; killPlaneY: number; }
-interface RocketBodyRecord { rocket: MatterGameObjectLike | null; button: MatterGameObjectLike; launched: boolean; }
+interface RocketBodyRecord { rocket: MatterGameObjectLike[] | null; button: MatterGameObjectLike; launched: boolean; }
 interface ResourceCollectibleRecord {
   object: MatterGameObjectLike;
   type: 'like' | 'heliumBalloon';
@@ -1284,46 +1284,88 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   }
 
   createRocket(definition: RocketPhysicsOptions): void {
-    const collisionParts: Vector2[][] = [
-      // Main tapered shell and rounded nose profile.
-      [
-        { x: 0, y: -170 }, { x: 17, y: -151 }, { x: 25, y: -132 },
-        { x: 25, y: -48 }, { x: 18, y: -28 }, { x: -18, y: -28 },
-        { x: -25, y: -48 }, { x: -25, y: -132 }, { x: -17, y: -151 },
-      ],
-      // Slightly wider side fins match the updated rocket silhouette.
-      [
-        { x: -20, y: -70 }, { x: -42, y: -29 }, { x: -16, y: -34 }, { x: -9, y: -59 },
-      ],
-      [
-        { x: 20, y: -70 }, { x: 42, y: -29 }, { x: 16, y: -34 }, { x: 9, y: -59 },
-      ],
-    ];
-    const rocketBody = this.factory.fromVertices(definition.x, definition.y + 28, collisionParts, {
-      label: `ROCKET:${definition.id}`,
-      isStatic: true,
-      friction: 0.42,
-      frictionStatic: 0.58,
-      restitution: 0.18,
-      collisionFilter: {
-        category: COLLISION_CATEGORIES.TERRAIN,
-        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT
-          | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY
-          | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY
-          | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
+    // Keep every visible rocket section as its own static body. Passing several
+    // off-centre local polygons to one fromVertices call lets Matter re-centre
+    // each part around the same body origin, which can collapse the silhouette
+    // and leave large visual areas without collision coverage.
+    const collisionFilter = {
+      category: COLLISION_CATEGORIES.TERRAIN,
+      mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOT
+        | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD | COLLISION_CATEGORIES.VOMIT_ENEMY
+        | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY
+        | COLLISION_CATEGORIES.RADIATION_FRAGMENT | COLLISION_CATEGORIES.COLLECTIBLE,
+    };
+    const visualOrigin = { x: definition.x, y: definition.y + 29 };
+    const rocketObjects: MatterGameObjectLike[] = [];
+    const scene = this.scene as unknown as MatterSceneLike;
+
+    const addRocketPolygon = (partId: string, localPoints: Vector2[]): void => {
+      const worldPoints = localPoints.map((point) => ({
+        x: visualOrigin.x + point.x,
+        y: visualOrigin.y + point.y,
+      }));
+      const center = polygonCentroid(worldPoints);
+      const centeredPoints = worldPoints.map((point) => ({
+        x: point.x - center.x,
+        y: point.y - center.y,
+      }));
+      const body = this.factory.fromVertices(center.x, center.y, [centeredPoints], {
+        label: `ROCKET:${definition.id}:${partId}`,
+        isStatic: true,
+        friction: 0.42,
+        frictionStatic: 0.58,
+        restitution: 0.18,
+        collisionFilter,
+      }, true);
+      body.label = `ROCKET:${definition.id}:${partId}`;
+      const object = this.factory.gameObject(scene.add.zone(center.x, center.y, 1, 1), body, true);
+      object.body.label = body.label;
+      this.registerLevelObject(object, {
+        kind: 'terrain', id: `rocket:${definition.id}:${partId}`,
+      });
+      rocketObjects.push(object);
+    };
+
+    // Nose, cylindrical cabin, and tapered engine base follow the exact hull
+    // outline. Each polygon is centred independently before it enters Matter.
+    addRocketPolygon('nose', [
+      { x: 0, y: -176 }, { x: 17, y: -154 }, { x: 25, y: -132 },
+      { x: -25, y: -132 }, { x: -17, y: -154 },
+    ]);
+    const barrelBody = this.factory.rectangle(
+      visualOrigin.x,
+      visualOrigin.y - 90,
+      50,
+      84,
+      {
+        label: `ROCKET:${definition.id}`,
+        isStatic: true,
+        friction: 0.42,
+        frictionStatic: 0.58,
+        restitution: 0.18,
+        collisionFilter,
       },
-    }, true);
-    rocketBody.label = `ROCKET:${definition.id}`;
-    const rocketObject = this.factory.gameObject(
-      (this.scene as unknown as MatterSceneLike).add.zone(rocketBody.position.x, rocketBody.position.y, 1, 1),
-      rocketBody,
-      true,
     );
-    rocketObject.body.label = `ROCKET:${definition.id}`;
-    this.registerLevelObject(rocketObject, {
-      kind: 'terrain', id: `rocket:${definition.id}`,
-      patrolGeometry: { type: 'box', x: definition.x - 42, y: definition.y - 142, width: 84, height: 142 },
-    });
+    barrelBody.label = `ROCKET:${definition.id}`;
+    const barrelObject = this.factory.gameObject(
+      scene.add.zone(visualOrigin.x, visualOrigin.y - 90, 1, 1), barrelBody, true,
+    );
+    barrelObject.body.label = barrelBody.label;
+    this.registerLevelObject(barrelObject, { kind: 'terrain', id: `rocket:${definition.id}:barrel` });
+    rocketObjects.push(barrelObject);
+
+    addRocketPolygon('engine-base', [
+      { x: -25, y: -48 }, { x: -18, y: -25 },
+      { x: 18, y: -25 }, { x: 25, y: -48 },
+    ]);
+    addRocketPolygon('left-fin', [
+      { x: -20, y: -70 }, { x: -42, y: -29 },
+      { x: -16, y: -34 }, { x: -9, y: -59 },
+    ]);
+    addRocketPolygon('right-fin', [
+      { x: 20, y: -70 }, { x: 42, y: -29 },
+      { x: 16, y: -34 }, { x: 9, y: -59 },
+    ]);
 
     const buttonBody = this.factory.rectangle(
       definition.buttonX,
@@ -1345,13 +1387,13 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     );
     buttonBody.label = `ROCKET_BUTTON:${definition.id}`;
     const buttonObject = this.factory.gameObject(
-      (this.scene as unknown as MatterSceneLike).add.zone(definition.buttonX, definition.buttonY + ROCKET_BUTTON_HEIGHT / 2, 1, 1),
+      scene.add.zone(definition.buttonX, definition.buttonY + ROCKET_BUTTON_HEIGHT / 2, 1, 1),
       buttonBody,
       true,
     );
     buttonObject.body.label = `ROCKET_BUTTON:${definition.id}`;
     this.registerLevelObject(buttonObject, { kind: 'rocketButton', id: definition.id });
-    this.rockets.set(definition.id, { rocket: rocketObject, button: buttonObject, launched: false });
+    this.rockets.set(definition.id, { rocket: rocketObjects, button: buttonObject, launched: false });
   }
 
   /** Removes the flying hull after launch but leaves its now-green podium solid. */
@@ -1360,20 +1402,21 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     if (!rocket || rocket.launched) return;
     rocket.launched = true;
     if (!rocket.rocket) return;
-    const index = this.levelObjects.findIndex((entry) => entry.body === rocket.rocket?.body);
-    if (index >= 0) this.levelObjects.splice(index, 1);
-    this.metadata.delete(rocket.rocket.body);
-    rocket.rocket.destroy();
+    for (const object of rocket.rocket) {
+      const index = this.levelObjects.findIndex((entry) => entry.body === object.body);
+      if (index >= 0) this.levelObjects.splice(index, 1);
+      this.metadata.delete(object.body);
+      object.destroy();
+    }
     rocket.rocket = null;
   }
 
-  /** Removes both physical parts when a rocket is removed from an active level. */
+  /** Removes every rocket hull section and its launch button from the active level. */
   removeRocket(id: string): void {
     const rocket = this.rockets.get(id);
     if (!rocket) return;
     this.rockets.delete(id);
-    for (const object of [rocket.rocket, rocket.button]) {
-      if (!object) continue;
+    for (const object of [...(rocket.rocket ?? []), rocket.button]) {
       const index = this.levelObjects.findIndex((entry) => entry.body === object.body);
       if (index >= 0) this.levelObjects.splice(index, 1);
       this.metadata.delete(object.body);

@@ -12,6 +12,7 @@ type TestBody = MatterBodyLike & {
   destroyed?: boolean;
   width?: number;
   height?: number;
+  vertices?: Vector2[][];
 };
 
 function createHarness() {
@@ -55,8 +56,10 @@ function createHarness() {
           body.height = height;
           return body;
         },
-        fromVertices(x: number, y: number, _vertices: Vector2[][], options: Record<string, unknown>) {
-          return makeBody(x, y, options);
+        fromVertices(x: number, y: number, vertices: Vector2[][], options: Record<string, unknown>) {
+          const body = makeBody(x, y, options);
+          body.vertices = vertices.map((polygon) => polygon.map((point) => ({ ...point })));
+          return body;
         },
         gameObject(_visual: object, body: MatterBodyLike): MatterGameObjectLike {
           return {
@@ -95,6 +98,48 @@ function bodyFor(harness: ReturnType<typeof createHarness>, label: string): Test
 }
 
 describe('MatterPhysicsWorld rocket launch button', () => {
+
+  it('covers the full rocket silhouette with independently centred collision parts', () => {
+    const harness = createHarness();
+    harness.world.createRocket({ id: 'rocket-a', x: 320, y: 400, buttonX: 200, buttonY: 400 });
+
+    const parts = harness.bodies.filter((body) => body.label?.startsWith('ROCKET:rocket-a'));
+    expect(parts.map((body) => body.label)).toEqual(expect.arrayContaining([
+      'ROCKET:rocket-a:nose',
+      'ROCKET:rocket-a',
+      'ROCKET:rocket-a:engine-base',
+      'ROCKET:rocket-a:left-fin',
+      'ROCKET:rocket-a:right-fin',
+    ]));
+    expect(parts).toHaveLength(5);
+    for (const part of parts) {
+      const filter = part.options?.collisionFilter as { category: number; mask: number } | undefined;
+      expect(filter?.category).toBe(COLLISION_CATEGORIES.TERRAIN);
+      expect((filter?.mask ?? 0) & COLLISION_CATEGORIES.BALL).toBe(COLLISION_CATEGORIES.BALL);
+    }
+
+    const nose = bodyFor(harness, 'ROCKET:rocket-a:nose');
+    const nosePoints = (nose.vertices ?? []).flat().map((point) => ({
+      x: point.x + nose.position.x,
+      y: point.y + nose.position.y,
+    }));
+    expect(Math.min(...nosePoints.map((point) => point.y))).toBeCloseTo(253);
+    expect(Math.max(...nosePoints.map((point) => point.y))).toBeCloseTo(297);
+
+    const barrel = bodyFor(harness, 'ROCKET:rocket-a');
+    expect(barrel.position.x).toBe(320);
+    expect(barrel.position.y).toBe(339);
+    expect(barrel.width).toBe(50);
+    expect(barrel.height).toBe(84);
+
+    const engineBase = bodyFor(harness, 'ROCKET:rocket-a:engine-base');
+    const basePoints = (engineBase.vertices ?? []).flat().map((point) => ({
+      x: point.x + engineBase.position.x,
+      y: point.y + engineBase.position.y,
+    }));
+    expect(Math.max(...basePoints.map((point) => point.y))).toBeCloseTo(404);
+    harness.world.dispose();
+  });
   it('presses only when the ball lands from above with a deliberate downward impact', () => {
     const harness = createHarness();
     const events: Array<{ type: string; rocketId?: string }> = [];
@@ -155,10 +200,11 @@ describe('MatterPhysicsWorld rocket launch button', () => {
     harness.world.onPhysicsEvent((event) => events.push(event));
     harness.world.createBall({ x: 200, y: 382 }, ballOptions);
     harness.world.createRocket({ id: 'rocket-a', x: 320, y: 400, buttonX: 200, buttonY: 400 });
-    const rocket = bodyFor(harness, 'ROCKET:rocket-a');
+    const rocketParts = harness.bodies.filter((body) => body.label?.startsWith('ROCKET:rocket-a'));
     const button = bodyFor(harness, 'ROCKET_BUTTON:rocket-a');
     harness.world.launchRocket('rocket-a');
-    expect(rocket.destroyed).toBe(true);
+    expect(rocketParts).toHaveLength(5);
+    expect(rocketParts.every((part) => part.destroyed)).toBe(true);
     expect(button.destroyed).not.toBe(true);
 
     const ball = bodyFor(harness, 'BALL');
@@ -173,10 +219,11 @@ describe('MatterPhysicsWorld rocket launch button', () => {
   it('can remove both rocket and button bodies when an entire level is cleared', () => {
     const harness = createHarness();
     harness.world.createRocket({ id: 'rocket-a', x: 320, y: 400, buttonX: 200, buttonY: 400 });
-    const rocket = bodyFor(harness, 'ROCKET:rocket-a');
+    const rocketParts = harness.bodies.filter((body) => body.label?.startsWith('ROCKET:rocket-a'));
     const button = bodyFor(harness, 'ROCKET_BUTTON:rocket-a');
     harness.world.removeRocket('rocket-a');
-    expect(rocket.destroyed).toBe(true);
+    expect(rocketParts).toHaveLength(5);
+    expect(rocketParts.every((part) => part.destroyed)).toBe(true);
     expect(button.destroyed).toBe(true);
     harness.world.dispose();
   });
