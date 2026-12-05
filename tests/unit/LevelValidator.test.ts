@@ -46,6 +46,40 @@ describe('LevelValidator', () => {
       artilleryCannons: [{ ...level.artilleryCannons[0], x: 10 }],
     })).toThrow(/cannon must stay inside world bounds/);
   });
+  it('accepts vector background decorations and validates their complete visual bounds', () => {
+    const level = {
+      ...validLevel,
+      backgroundDecorations: [
+        { id: 'pine-a', type: 'pineTree', x: 120, y: 200, scale: 0.8, opacity: 0.3 },
+        { id: 'tree-a', type: 'leafyTree', x: 300, y: 200, palette: 'autumn' },
+        { id: 'house-a', type: 'weirdHouse', x: 520, y: 200 },
+        { id: 'planet-a', type: 'planet', x: 720, y: 120, palette: 'alien' },
+        { id: 'stars-a', type: 'starCluster', x: 900, y: 120 },
+        { id: 'meteor-shower-a', type: 'meteorShower', x: 650, y: 150, scale: 0.6, opacity: 0.16 },
+      ],
+    };
+    const validated = validator.validate(level);
+    expect(validated.backgroundDecorations).toHaveLength(6);
+    expect(validated.backgroundDecorations?.[1]).toMatchObject({ type: 'leafyTree', palette: 'autumn' });
+    expect(validated.backgroundDecorations?.[5]).toMatchObject({ type: 'meteorShower', opacity: 0.16 });
+    expect(() => validator.validate({
+      ...level,
+      backgroundDecorations: [{ ...level.backgroundDecorations[0], id: 'floor' }],
+    })).toThrow(/duplicate ID/);
+    expect(() => validator.validate({
+      ...level,
+      backgroundDecorations: [{ ...level.backgroundDecorations[0], x: 5 }],
+    })).toThrow(/complete visual must stay inside world bounds/);
+    expect(() => validator.validate({
+      ...level,
+      backgroundDecorations: [{ ...level.backgroundDecorations[0], opacity: 0.95 }],
+    })).toThrow(/opacity/);
+    expect(() => validator.validate({
+      ...level,
+      backgroundDecorations: [{ id: 'meteor-shower-edge', type: 'meteorShower', x: 900, y: 160 }],
+    })).toThrow(/complete visual must stay inside world bounds/);
+  });
+
   it('rejects duplicate IDs', () => {
     const invalid = { ...validLevel, triggers: [{ ...validLevel.triggers[0], id: 'floor' }] };
     expect(() => validator.validate(invalid)).toThrow(/duplicate ID/);

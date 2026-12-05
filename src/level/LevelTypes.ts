@@ -291,6 +291,24 @@ export interface DecorationDefinition {
   color?: string; text?: string; depth?: number;
 }
 
+export type BackgroundDecorationType = 'pineTree' | 'leafyTree' | 'weirdHouse' | 'planet' | 'starCluster' | 'meteorShower';
+export type BackgroundDecorationPalette = 'forest' | 'autumn' | 'alien';
+
+/** Vector scenery drawn behind all gameplay objects. Tree/house y is the ground anchor; sky objects use their visual centre. */
+export interface BackgroundDecorationDefinition {
+  id: string;
+  type: BackgroundDecorationType;
+  x: number;
+  y: number;
+  /** Uniform visual scale. Defaults to 1. */
+  scale?: number;
+  /** Overall opacity; deliberately capped to keep scenery atmospheric. Defaults to 0.32. */
+  opacity?: number;
+  /** Optional visual tilt in degrees. */
+  rotation?: number;
+  palette?: BackgroundDecorationPalette;
+}
+
 export interface LevelDefinition {
   schemaVersion: 1;
   id: string;
@@ -316,5 +334,6 @@ export interface LevelDefinition {
   platformSwitches?: PlatformSwitchDefinition[];
   materials?: Record<string, TerrainMaterialDefinition>;
   decorations?: DecorationDefinition[];
+  backgroundDecorations?: BackgroundDecorationDefinition[];
   camera?: { followOffsetX?: number; smoothing?: number; minX?: number; maxX?: number };
 }

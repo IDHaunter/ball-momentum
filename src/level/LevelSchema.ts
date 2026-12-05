@@ -296,6 +296,17 @@ const decorationSchema = z.object({
   text: z.string().optional(), depth: z.number().optional(),
 });
 
+const backgroundDecorationSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower']),
+  x: z.number().finite(),
+  y: z.number().finite(),
+  scale: z.number().finite().min(0.25).max(3).optional(),
+  opacity: z.number().finite().min(0.08).max(0.7).optional(),
+  rotation: z.number().finite().min(-180).max(180).optional(),
+  palette: z.enum(['forest', 'autumn', 'alien']).optional(),
+});
+
 export const LevelSchema = z.object({
   schemaVersion: z.literal(1),
   id: z.string().min(1),
@@ -324,6 +335,7 @@ export const LevelSchema = z.object({
   platformSwitches: z.array(platformSwitchSchema).max(24).optional(),
   materials: z.record(z.string(), materialSchema).optional(),
   decorations: z.array(decorationSchema).optional(),
+  backgroundDecorations: z.array(backgroundDecorationSchema).max(160).optional(),
   camera: z.object({
     followOffsetX: z.number().min(0).max(1).optional(),
     smoothing: z.number().min(0).max(1).optional(),

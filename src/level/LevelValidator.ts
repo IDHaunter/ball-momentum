@@ -315,6 +315,20 @@ export class LevelValidator {
       }
     }
     for (const decoration of level.decorations ?? []) addId(decoration.id, `decorations.${decoration.id}`);
+    for (const decoration of level.backgroundDecorations ?? []) {
+      addId(decoration.id, `backgroundDecorations.${decoration.id}`);
+      const scale = decoration.scale ?? 1;
+      const halfWidth = decoration.type === 'meteorShower' ? 280 : decoration.type === 'planet' ? 100 : decoration.type === 'starCluster' ? 80 : 72;
+      const height = decoration.type === 'pineTree' ? 155 : decoration.type === 'leafyTree' ? 165
+        : decoration.type === 'weirdHouse' ? 190 : decoration.type === 'planet' ? 200 : decoration.type === 'meteorShower' ? 340 : 100;
+      const isGroundAnchored = decoration.type === 'pineTree' || decoration.type === 'leafyTree' || decoration.type === 'weirdHouse';
+      const top = isGroundAnchored ? decoration.y - height * scale : decoration.y - (height * scale) / 2;
+      const bottom = isGroundAnchored ? decoration.y : decoration.y + (height * scale) / 2;
+      if (decoration.x - halfWidth * scale < 0 || decoration.x + halfWidth * scale > level.world.width
+        || top < 0 || bottom > level.world.height) {
+        errors.push(`backgroundDecorations.${decoration.id}: complete visual must stay inside world bounds`);
+      }
+    }
     if (goals === 0) errors.push('triggers: at least one goal trigger is required');
     if (errors.length) throw new ValidationErrors(`Invalid ${sourceName}: ${errors.join('; ')}`, errors);
     return level;

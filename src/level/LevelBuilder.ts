@@ -9,6 +9,7 @@ import { TriggerRenderer } from '../rendering/TriggerRenderer';
 import { PoopPickupRenderer } from '../rendering/PoopPickupRenderer';
 import { PartyPopperRenderer } from '../rendering/PartyPopperRenderer';
 import { BackgroundRenderer } from '../rendering/BackgroundRenderer';
+import { BackgroundDecorationRenderer } from '../rendering/BackgroundDecorationRenderer';
 import { BreakableTerrainManager } from './BreakableTerrainManager';
 import type { BreakableSolidDefinition, PoopPickupDefinition, PartyPopperDefinition } from './LevelTypes';
 import { PartyPopperFactory } from './PartyPopperFactory';
@@ -27,6 +28,7 @@ export class LevelBuilder {
   private readonly poopPickupRenderer: PoopPickupRenderer;
   private readonly partyPopperRenderer: PartyPopperRenderer;
   private readonly backgroundRenderer: BackgroundRenderer;
+  private readonly backgroundDecorationRenderer: BackgroundDecorationRenderer;
   private readonly statueRenderer: LibertyStatueRenderer;
   private readonly resourceCollectibleRenderer: ResourceCollectibleRenderer;
   private readonly rocketRenderer: RocketRenderer;
@@ -44,6 +46,7 @@ export class LevelBuilder {
     this.poopPickupRenderer = new PoopPickupRenderer(scene);
     this.partyPopperRenderer = new PartyPopperRenderer(scene);
     this.backgroundRenderer = new BackgroundRenderer(scene);
+    this.backgroundDecorationRenderer = new BackgroundDecorationRenderer(scene);
     this.statueRenderer = new LibertyStatueRenderer(scene);
     this.resourceCollectibleRenderer = new ResourceCollectibleRenderer(scene);
     this.rocketRenderer = new RocketRenderer(scene);
@@ -58,6 +61,7 @@ export class LevelBuilder {
     this.clear();
     this.breakables = new BreakableTerrainManager(level.solids);
     this.backgroundRenderer.render(level);
+    this.backgroundDecorationRenderer.render(level.backgroundDecorations ?? []);
     this.terrainFactory.build(level);
     this.triggerFactory.build(level);
     this.poopPickupFactory.build(level.poopPickups ?? []);
@@ -256,6 +260,7 @@ export class LevelBuilder {
     this.triggerRenderer.setReducedMotion(enabled);
     this.statueRenderer.setReducedMotion(enabled);
     this.rocketRenderer.setReducedMotion(enabled);
+    this.backgroundDecorationRenderer.setReducedMotion(enabled);
   }
 
   activateCheckpoint(id: string): void {
@@ -309,6 +314,7 @@ export class LevelBuilder {
 
   clear(): void {
     this.backgroundRenderer.clear();
+    this.backgroundDecorationRenderer.clear();
     this.statueRenderer.clear();
     this.rocketRenderer.clear();
     this.terrainRenderer.clear();
@@ -331,5 +337,6 @@ export class LevelBuilder {
     this.partyPopperRenderer.destroy();
     this.resourceCollectibleRenderer.destroy();
     this.backgroundRenderer.destroy();
+    this.backgroundDecorationRenderer.destroy();
   }
 }

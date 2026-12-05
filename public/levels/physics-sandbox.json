@@ -1553,5 +1553,140 @@
       },
       "insufficientHeliumMessage": "NEED MORE BALLOONS!"
     }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "forest-pine-west",
+      "type": "pineTree",
+      "x": 185,
+      "y": 700,
+      "scale": 0.92,
+      "opacity": 0.42
+    },
+    {
+      "id": "forest-leafy-west",
+      "type": "leafyTree",
+      "x": 610,
+      "y": 700,
+      "scale": 0.78,
+      "opacity": 0.38,
+      "palette": "autumn"
+    },
+    {
+      "id": "forest-pine-slope",
+      "type": "pineTree",
+      "x": 1490,
+      "y": 880,
+      "scale": 0.74,
+      "opacity": 0.32
+    },
+    {
+      "id": "forest-leafy-step",
+      "type": "leafyTree",
+      "x": 1875,
+      "y": 880,
+      "scale": 0.72,
+      "opacity": 0.34
+    },
+    {
+      "id": "forest-pine-triangle",
+      "type": "pineTree",
+      "x": 2520,
+      "y": 880,
+      "scale": 0.68,
+      "opacity": 0.31,
+      "palette": "alien"
+    },
+    {
+      "id": "sky-planet-one",
+      "type": "planet",
+      "x": 3540,
+      "y": 250,
+      "scale": 0.88,
+      "opacity": 0.36,
+      "palette": "alien"
+    },
+    {
+      "id": "sky-stars-one",
+      "type": "starCluster",
+      "x": 3970,
+      "y": 300,
+      "scale": 0.82,
+      "opacity": 0.44
+    },
+    {
+      "id": "forest-leafy-gallery",
+      "type": "leafyTree",
+      "x": 4665,
+      "y": 760,
+      "scale": 0.72,
+      "opacity": 0.34
+    },
+    {
+      "id": "forest-pine-gallery",
+      "type": "pineTree",
+      "x": 6020,
+      "y": 880,
+      "scale": 0.65,
+      "opacity": 0.3
+    },
+    {
+      "id": "sky-stars-gallery",
+      "type": "starCluster",
+      "x": 5700,
+      "y": 220,
+      "scale": 0.74,
+      "opacity": 0.4
+    },
+    {
+      "id": "sky-meteor-shower-gallery",
+      "type": "meteorShower",
+      "x": 6450,
+      "y": 245,
+      "scale": 0.82,
+      "opacity": 0.16
+    },
+    {
+      "id": "odd-house-pit",
+      "type": "weirdHouse",
+      "x": 7110,
+      "y": 880,
+      "scale": 0.7,
+      "opacity": 0.32,
+      "palette": "autumn"
+    },
+    {
+      "id": "forest-leafy-switch",
+      "type": "leafyTree",
+      "x": 7700,
+      "y": 880,
+      "scale": 0.65,
+      "opacity": 0.3
+    },
+    {
+      "id": "sky-planet-two",
+      "type": "planet",
+      "x": 8350,
+      "y": 250,
+      "scale": 0.72,
+      "opacity": 0.34
+    },
+    {
+      "id": "sky-stars-rocks",
+      "type": "starCluster",
+      "x": 9230,
+      "y": 300,
+      "scale": 0.78,
+      "opacity": 0.42
+    },
+    {
+      "id": "forest-pine-runout",
+      "type": "pineTree",
+      "x": 10240,
+      "y": 920,
+      "scale": 0.72,
+      "opacity": 0.31,
+      "palette": "alien"
+    }
   ]
 }
