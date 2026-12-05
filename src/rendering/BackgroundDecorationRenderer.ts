@@ -33,6 +33,8 @@ interface AnimationSpec {
   baseAlpha: number;
   repeatDelay?: number;
   onRepeat?: () => void;
+  onUpdate?: () => void;
+  ease?: string;
 }
 
 interface DecorationRecord {
@@ -409,44 +411,124 @@ export class BackgroundDecorationRenderer {
 
   private drawMeteorShower(root: Phaser.GameObjects.Container, record: DecorationRecord, id: string): void {
     const paths = [
-      { startX: -245, startY: -125, endX: 245, endY: 125, delay: 0, duration: 1450, angle: 0 },
-      { startX: -235, startY: -35, endX: 235, endY: 140, delay: 520, duration: 1650, angle: 0 },
-      { startX: -125, startY: -150, endX: 250, endY: 90, delay: 1180, duration: 1350, angle: 0 },
-      { startX: -235, startY: 90, endX: 205, endY: -115, delay: 1960, duration: 1550, angle: -50 },
+      { startX: -245, startY: -125, endX: 245, endY: 125, delay: 0, duration: 1450 },
+      { startX: -235, startY: -35, endX: 235, endY: 140, delay: 520, duration: 1650 },
+      { startX: -125, startY: -150, endX: 250, endY: 90, delay: 1180, duration: 1350 },
+      // All meteors enter from above and burn out while continuing downwards.
+      { startX: -235, startY: -115, endX: 205, endY: 110, delay: 1960, duration: 1550 },
     ];
 
     for (const [index, path] of paths.entries()) {
-      const meteor = this.scene.add.container(path.startX, path.startY).setAlpha(0).setAngle(path.angle ?? 0);
-      const trail = this.scene.add.graphics();
-      trail.lineStyle(5, 0xa9c5d2, 0.1);
-      trail.beginPath();
-      trail.moveTo(-31, -15);
-      trail.lineTo(-5, -2);
-      trail.strokePath();
-      trail.lineStyle(2, 0xc3d8df, 0.24);
-      trail.beginPath();
-      trail.moveTo(-27, -13);
-      trail.lineTo(-4, -2);
-      trail.strokePath();
+      // Keep every child fully transparent until its own flight begins. This
+      // avoids visible star/trail artefacts during the long idle interval.
+      const meteor = this.scene.add.container(path.startX, path.startY).setAlpha(0);
+      const trail = this.scene.add.graphics().setAlpha(0);
+      const head = this.scene.add.graphics().setAlpha(0);
       meteor.add(trail);
-
-      const head = this.scene.add.graphics();
-      drawStar(head, 6.5 + (index % 2) * 1.2, 0xe7edf0);
-      head.fillStyle(0xffffff, 0.42);
-      head.fillCircle(-1.2, -1.6, 1.4);
       meteor.add(head);
       root.add(meteor);
+
+      const drawShortMeteorWisp = (phase: number): void => {
+        trail.clear();
+        // Keep the trail very short: just a faint trace immediately behind
+        // the head, not a long comet tail. A tiny offset keeps it organic
+        // without creating a conspicuous wavy silhouette.
+        const points: Array<{ x: number; y: number }> = [];
+        for (let step = 0; step <= 3; step += 1) {
+          const t = step / 3;
+          const wave = Math.sin(phase + t * 3.2) * 0.55;
+          points.push({
+            x: -14 + 12 * t,
+            y: -7 + 6 * t + wave,
+          });
+        }
+
+        // Both wisps have low, fixed alpha. Their opacity never follows the
+        // meteor head's quadratic brightening or final flash.
+        trail.lineStyle(2.2, 0x9ebdca, 0.15);
+        trail.beginPath();
+        points.forEach((point, pointIndex) => {
+          if (pointIndex === 0) trail.moveTo(point.x, point.y);
+          else trail.lineTo(point.x, point.y);
+        });
+        trail.strokePath();
+
+        trail.lineStyle(0.9, 0xd7e9ef, 0.09);
+        trail.beginPath();
+        points.forEach((point, pointIndex) => {
+          const x = point.x + Math.sin(phase + pointIndex * 0.7) * 0.25;
+          const y = point.y - 0.45;
+          if (pointIndex === 0) trail.moveTo(x, y);
+          else trail.lineTo(x, y);
+        });
+        trail.strokePath();
+      };
+
+      drawStar(head, 7.4 + (index % 2) * 1.2, 0xeaf3f5);
+      head.fillStyle(0xffffff, 0.86);
+      head.fillCircle(-1.2, -1.6, 1.8);
+      head.setScale(1);
+
+      // The meteor keeps a linear path and constant travel speed. Only its
+      // star head changes brightness: a quadratic build-up, sharp size flash
+      // and rapid burn-out. The tiny trail stays dim and nearly still.
+      const updateBurnBrightness = (): void => {
+        const progress = Math.max(0, Math.min(1,
+          (meteor.y - path.startY) / (path.endY - path.startY),
+        ));
+        if (progress <= 0 || progress >= 1) {
+          meteor.setAlpha(0);
+          trail.setAlpha(0);
+          head.setAlpha(0);
+          head.setScale(1);
+          return;
+        }
+
+        meteor.setAlpha(1);
+        trail.setAlpha(1);
+        const phase = (this.scene.time?.now ?? 0) * 0.006 + index * 1.73;
+        drawShortMeteorWisp(phase);
+
+        let headBrightness: number;
+        let headScale = 1;
+        if (progress < 0.78) {
+          headBrightness = 0.68 * (progress / 0.78) ** 2;
+        } else if (progress < 0.93) {
+          const buildUp = (progress - 0.78) / 0.15;
+          headBrightness = 0.68 + 0.32 * buildUp ** 2;
+        } else if (progress < 0.975) {
+          // A short, sharp terminal flash: the star abruptly blooms before
+          // its core burns away. The scale spike makes it read as a flare,
+          // not merely a slow fade to full opacity.
+          headBrightness = 1;
+          headScale = 1.35;
+        } else if (progress < 0.995) {
+          const burnOutProgress = (progress - 0.975) / 0.02;
+          headBrightness = 1 - burnOutProgress ** 0.55;
+          headScale = 1.35 - 0.35 * burnOutProgress;
+        } else {
+          headBrightness = 0;
+        }
+        head.setAlpha(Math.max(0, Math.min(1, headBrightness)));
+        head.setScale(headScale);
+      };
 
       this.addAnimation(record, meteor, `${id}-meteor-${index}`, {
         xTo: path.endX,
         yTo: path.endY,
-        alphaTo: 0.24,
-        onRepeat: () => meteor.setAlpha(0),
+        onUpdate: updateBurnBrightness,
+        onRepeat: () => {
+          meteor.setAlpha(0);
+          trail.setAlpha(0);
+          head.setAlpha(0);
+          head.setScale(1);
+        },
         duration: path.duration,
-        delay: 900 + path.delay + stableDelay(`${id}-${index}`),
+        delay: 700 + path.delay,
         repeat: -1,
-        repeatDelay: 22500,
+        repeatDelay: 12500,
         yoyo: false,
+        ease: 'Linear',
       });
     }
   }
@@ -638,7 +720,7 @@ export class BackgroundDecorationRenderer {
     record: DecorationRecord,
     target: Phaser.GameObjects.Container,
     id: string,
-    options: { angleTo?: number; xTo?: number; yTo?: number; alphaTo?: number; duration: number; delay?: number; repeat?: number; repeatDelay?: number; yoyo?: boolean; onRepeat?: () => void },
+    options: { angleTo?: number; xTo?: number; yTo?: number; alphaTo?: number; duration: number; delay?: number; repeat?: number; repeatDelay?: number; yoyo?: boolean; onRepeat?: () => void; onUpdate?: () => void; ease?: string },
   ): void {
     record.animations.push({
       target,
@@ -656,6 +738,8 @@ export class BackgroundDecorationRenderer {
       repeat: options.repeat,
       repeatDelay: options.repeatDelay,
       onRepeat: options.onRepeat,
+      onUpdate: options.onUpdate,
+      ease: options.ease,
     });
   }
 
@@ -666,12 +750,13 @@ export class BackgroundDecorationRenderer {
         targets: animation.target,
         duration: animation.duration,
         delay: animation.delay,
-        ease: 'Sine.InOut',
+        ease: animation.ease ?? 'Sine.InOut',
         repeat: animation.repeat ?? -1,
         yoyo: animation.yoyo ?? true,
       };
       if (animation.repeatDelay !== undefined) tween.repeatDelay = animation.repeatDelay;
       if (animation.onRepeat) tween.onRepeat = animation.onRepeat;
+      if (animation.onUpdate) tween.onUpdate = animation.onUpdate;
       if (animation.angleTo !== undefined) tween.angle = animation.angleTo;
       if (animation.xTo !== undefined) tween.x = animation.xTo;
       if (animation.yTo !== undefined) tween.y = animation.yTo;

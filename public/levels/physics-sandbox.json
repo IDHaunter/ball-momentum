@@ -1642,9 +1642,9 @@
       "id": "sky-meteor-shower-gallery",
       "type": "meteorShower",
       "x": 6450,
-      "y": 245,
+      "y": 650,
       "scale": 0.82,
-      "opacity": 0.16
+      "opacity": 0.34
     },
     {
       "id": "odd-house-pit",

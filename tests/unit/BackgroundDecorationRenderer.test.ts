@@ -31,6 +31,7 @@ function createHarness() {
   const graphicsRecords: FakeGraphicsRecord[] = [];
   const tweenConfigs: Array<Record<string, unknown>> = [];
   const killedTargets: object[] = [];
+  const sceneTime = { now: 0 };
 
   const add = {
     container: (x: number, y: number): FakeContainer => {
@@ -50,9 +51,24 @@ function createHarness() {
     },
     graphics: () => {
       const calls: FakeDrawCall[] = [];
+      const state = { alpha: 1, scaleX: 1, scaleY: 1 };
       let graphics: object;
-      graphics = new Proxy({}, {
-        get: (_target, property) => {
+      graphics = new Proxy(state, {
+        get: (target, property) => {
+          if (property === 'alpha') return target.alpha;
+          if (property === 'scaleX') return target.scaleX;
+          if (property === 'scaleY') return target.scaleY;
+          if (property === 'setAlpha') {
+            return (value: number) => { target.alpha = value; return graphics; };
+          }
+          if (property === 'setScale') {
+            return (value: number) => {
+              target.scaleX = value;
+              target.scaleY = value;
+              calls.push({ name: 'setScale', args: [value] });
+              return graphics;
+            };
+          }
           if (typeof property !== 'string') return undefined;
           return (...args: unknown[]) => {
             calls.push({ name: property, args });
@@ -67,13 +83,14 @@ function createHarness() {
 
   const scene = {
     add,
+    time: sceneTime,
     tweens: {
       add: (config: Record<string, unknown>) => { tweenConfigs.push(config); return {}; },
       killTweensOf: (target: object) => { killedTargets.push(target); },
     },
   } as unknown as Phaser.Scene;
 
-  return { scene, roots, graphicsRecords, tweenConfigs, killedTargets };
+  return { scene, roots, graphicsRecords, tweenConfigs, killedTargets, sceneTime };
 }
 
 const definitions: BackgroundDecorationDefinition[] = [
@@ -82,7 +99,7 @@ const definitions: BackgroundDecorationDefinition[] = [
   { id: 'house', type: 'weirdHouse', x: 390, y: 280, opacity: 0.3 },
   { id: 'planet', type: 'planet', x: 540, y: 110, palette: 'alien' },
   { id: 'stars', type: 'starCluster', x: 720, y: 100 },
-  { id: 'meteor-shower', type: 'meteorShower', x: 860, y: 150, opacity: 0.16 },
+  { id: 'meteor-shower', type: 'meteorShower', x: 860, y: 150, opacity: 0.34 },
   { id: 'snowman', type: 'snowman', x: 940, y: 280, scale: 0.8, opacity: 0.36 },
 ];
 
@@ -99,7 +116,8 @@ describe('BackgroundDecorationRenderer', () => {
     expect(backgroundRoots.every((root) => root.children.length > 0)).toBe(true);
     expect(harness.tweenConfigs.length).toBeGreaterThanOrEqual(12);
     expect(harness.tweenConfigs.filter((config) => config.yoyo === false
-      && config.repeatDelay === 22500 && config.alpha === 0.24 && typeof config.onRepeat === 'function').length).toBe(4);
+      && config.repeatDelay === 12500 && config.ease === 'Linear'
+      && typeof config.onUpdate === 'function' && typeof config.onRepeat === 'function').length).toBe(4);
     expect(backgroundRoots.some((root) => root.depth === 0 || root.depth === 5)).toBe(false);
     renderer.destroy();
   });
@@ -179,7 +197,7 @@ describe('BackgroundDecorationRenderer', () => {
     renderer.destroy();
   });
 
-  it('creates a quiet four-meteor shower with star heads and long gaps between passes', () => {
+  it('keeps meteors invisible before flight, uses a tiny dim trail, and flashes the star head before burn-out', () => {
     const harness = createHarness();
     const renderer = new BackgroundDecorationRenderer(harness.scene);
     renderer.render(definitions);
@@ -187,12 +205,97 @@ describe('BackgroundDecorationRenderer', () => {
     const meteorRoot = harness.roots.find((root) => root.depth === -50 && root.children.length === 4
       && root.children.every((child) => (child as FakeContainer).children.length === 2));
     expect(meteorRoot).toBeDefined();
-    expect((meteorRoot!.children[3] as FakeContainer).angle).toBe(-50);
-    const flightTweens = harness.tweenConfigs.filter((config) => config.repeatDelay === 22500 && config.yoyo === false);
+    expect(meteorRoot!.alpha).toBe(0.34);
+
+    const meteors = meteorRoot!.children as FakeContainer[];
+    expect(meteors.every((meteor) => meteor.alpha === 0)).toBe(true);
+    expect(meteors.every((meteor) => meteor.children.every((child) => (child as FakeContainer).alpha === 0))).toBe(true);
+
+    const flightTweens = harness.tweenConfigs.filter((config) => config.repeatDelay === 12500 && config.yoyo === false);
     expect(flightTweens).toHaveLength(4);
     expect(flightTweens.every((config) => typeof config.duration === 'number' && config.duration < 1800
-      && config.alpha === 0.24 && typeof config.onRepeat === 'function')).toBe(true);
+      && config.ease === 'Linear' && config.alpha === undefined
+      && typeof config.onUpdate === 'function' && typeof config.onRepeat === 'function')).toBe(true);
+    expect(flightTweens.every((config) => Number(config.delay) < 2800)).toBe(true);
     expect(new Set(flightTweens.map((config) => config.x)).size).toBeGreaterThan(1);
+
+    for (const config of flightTweens) {
+      const target = config.targets as FakeContainer;
+      expect(Number(config.y)).toBeGreaterThan(target.y);
+      expect(target.angle).toBe(0);
+    }
+
+    const firstFlight = flightTweens[0];
+    const firstMeteor = firstFlight.targets as FakeContainer;
+    const trail = firstMeteor.children[0] as { alpha: number; setAlpha(value: number): unknown };
+    const head = firstMeteor.children[1] as { alpha: number; scaleX: number; setAlpha(value: number): unknown; setScale(value: number): unknown };
+    const updateMeteor = firstFlight.onUpdate as () => void;
+    const initialY = firstMeteor.y;
+    const endY = Number(firstFlight.y);
+    const alphaAt = (progress: number): number => {
+      firstMeteor.setY(initialY + (endY - initialY) * progress);
+      updateMeteor();
+      return head.alpha;
+    };
+
+    // Even if Phaser invokes onUpdate while a delayed tween is waiting, the
+    // star and its trail must remain completely hidden at the start point.
+    alphaAt(0);
+    expect(firstMeteor.alpha).toBe(0);
+    expect(trail.alpha).toBe(0);
+    expect(head.alpha).toBe(0);
+
+    const earlyBrightness = alphaAt(0.2);
+    const laterBrightness = alphaAt(0.4);
+    expect(laterBrightness / earlyBrightness).toBeCloseTo(4, 1);
+    expect(trail.alpha).toBe(1);
+    const trailRecord = harness.graphicsRecords.find((record) => record.object === trail);
+    expect(trailRecord).toBeDefined();
+    const currentTrailCalls = (): FakeDrawCall[] => {
+      const lastClear = trailRecord!.calls.map((call) => call.name).lastIndexOf('clear');
+      return trailRecord!.calls.slice(lastClear + 1);
+    };
+    const firstTrailStyles = currentTrailCalls().filter((call) => call.name === 'lineStyle').map((call) => call.args);
+    expect(firstTrailStyles).toEqual([
+      [2.2, 0x9ebdca, 0.15],
+      [0.9, 0xd7e9ef, 0.09],
+    ]);
+    const firstTrailShape = currentTrailCalls().filter((call) => call.name === 'lineTo').map((call) => call.args);
+    expect(firstTrailShape).toHaveLength(6);
+    const trailEndPoints = firstTrailShape.map((point) => point as number[]);
+    expect(Math.max(...trailEndPoints.map(([x]) => x)) - Math.min(...trailEndPoints.map(([x]) => x)))
+      .toBeLessThan(13);
+
+    harness.sceneTime.now = 420;
+    alphaAt(0.4);
+    const secondTrailShape = currentTrailCalls().filter((call) => call.name === 'lineTo').map((call) => call.args);
+    expect(secondTrailShape).not.toEqual(firstTrailShape);
+    expect(currentTrailCalls().filter((call) => call.name === 'lineStyle').map((call) => call.args))
+      .toEqual(firstTrailStyles);
+
+    const preFlashBrightness = alphaAt(0.92);
+    const flashBrightness = alphaAt(0.94);
+    expect(flashBrightness).toBe(1);
+    expect(preFlashBrightness).toBeGreaterThan(0.9);
+    expect(head.scaleX).toBe(1.35);
+    const burnOutBrightness = alphaAt(0.99);
+    expect(burnOutBrightness).toBeLessThan(0.2);
+    expect(burnOutBrightness).toBeLessThan(flashBrightness);
+    alphaAt(1);
+    expect(firstMeteor.alpha).toBe(0);
+    expect(trail.alpha).toBe(0);
+    expect(head.alpha).toBe(0);
+    expect(head.scaleX).toBe(1);
+
+    const onRepeat = firstFlight.onRepeat as () => void;
+    firstMeteor.setAlpha(1);
+    trail.setAlpha(1);
+    head.setAlpha(1);
+    onRepeat();
+    expect(firstMeteor.alpha).toBe(0);
+    expect(trail.alpha).toBe(0);
+    expect(head.alpha).toBe(0);
+    expect(head.scaleX).toBe(1);
     renderer.destroy();
   });
 
