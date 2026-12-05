@@ -1,5 +1,6 @@
 import type { MatterBodyLike } from './MatterPhysicsBody';
 import type { PatrolGeometry, PhysicsEvent, Vector2 } from './PhysicsTypes';
+import { isMeaningfulInclinedSurfaceImpact } from './InclinedSurfaceBounce';
 
 export interface CollisionPairLike {
   bodyA: MatterBodyLike;
@@ -8,6 +9,9 @@ export interface CollisionPairLike {
 }
 
 export interface CollisionEventLike { pairs: CollisionPairLike[]; }
+
+const MIN_INCLINED_SURFACE_NORMAL_X = 0.001;
+const MIN_UPWARD_SLOPE_NORMAL_Y = -0.05;
 
 export interface PhysicsBodyMetadata {
   kind: 'ball' | 'terrain' | 'trigger' | 'spike' | 'movable' | 'rollingObject' | 'bot' | 'bomb' | 'bird' | 'vomitEnemy' | 'demon' | 'radiationEnemy' | 'radiationFragment' | 'artilleryCannon' | 'cannonball' | 'lever' | 'statue' | 'rescueCage' | 'collectible' | 'rocketButton';
@@ -234,15 +238,22 @@ export class MatterCollisionMapper {
         });
       }
 
-      // Keep the dedicated wall event for the existing bounce and dust effect.
-      // Breakable walls still use the ordinary bounce if their energy is below
-      // the level-defined threshold; a successful break replaces it with a
-      // breakthrough using the original incoming velocity.
+      // A sloped support is normally a rolling surface, not a wall. Only emit
+      // a slope rebound for a meaningful velocity component into its normal;
+      // tiny solver/gravity corrections during rolling must not kick the ball
+      // into repeated micro-hops. Near-vertical walls retain the original
+      // low-speed wall response.
+      const isUpwardIncline = supportNormal.y < MIN_UPWARD_SLOPE_NORMAL_Y
+        && Math.abs(supportNormal.x) >= MIN_INCLINED_SURFACE_NORMAL_X;
+      const isNearVerticalWall = !isUpwardIncline && Math.abs(supportNormal.x) >= 0.72;
+      const isMeaningfulSlopeImpact = isUpwardIncline
+        && isMeaningfulInclinedSurfaceImpact(normalImpactSpeed, incomingVelocity);
       const movableImpactAccepted = otherMeta.kind === 'movable'
         && Math.abs(supportNormal.x) >= 0.72
         && normalImpactSpeed > 0.1
         && 0.5 * (ballMeta.mass ?? 1) * normalImpactSpeed ** 2 >= (otherMeta.minimumImpactEnergy ?? Number.POSITIVE_INFINITY);
-      if (!springCanActivate && !movableImpactAccepted && Math.abs(supportNormal.x) >= 0.88 && normalImpactSpeed > 0.1) {
+      if (!springCanActivate && !movableImpactAccepted
+        && (isNearVerticalWall && normalImpactSpeed > 0.1 || isMeaningfulSlopeImpact)) {
         events.push({
           type: 'BALL_WALL_IMPACT',
           terrainId: otherMeta.id,
@@ -252,6 +263,7 @@ export class MatterCollisionMapper {
           impactSpeed: normalImpactSpeed,
           penetrationDepth: Math.max(0, pair.collision.depth ?? 0),
           breakable: Boolean(otherMeta.breakable),
+          ...(isUpwardIncline ? { reboundKind: 'incline' as const } : {}),
         });
       }
       return events;

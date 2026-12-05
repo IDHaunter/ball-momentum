@@ -219,6 +219,88 @@ describe('MatterCollisionMapper wall impacts', () => {
   });
 
 
+  it('emits a normal rebound for shallow, steep, and near-vertical inclined surfaces', () => {
+    const angles = [0.25, 3, 10, 40, 55.71, 70, 84];
+
+    for (const angleDegrees of angles) {
+      const radians = angleDegrees * Math.PI / 180;
+      const normal = { x: -Math.sin(radians), y: -Math.cos(radians) };
+      const ball = body(100, 100);
+      const ramp = body(130, 130);
+      const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+        [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+        [ramp, { kind: 'terrain', id: `ramp-${angleDegrees}` }],
+      ]));
+      const incomingVelocity = { x: -normal.x * 500, y: -normal.y * 500 };
+      const events = mapper.mapPair({
+        bodyA: ball,
+        bodyB: ramp,
+        collision: { normal },
+      }, 'start', incomingVelocity);
+      const impact = events.find((event) => event.type === 'BALL_WALL_IMPACT');
+
+      expect(impact, `${angleDegrees}-degree slope should rebound`).toBeDefined();
+      if (impact?.type === 'BALL_WALL_IMPACT') {
+        expect(impact.normal.x).toBeCloseTo(normal.x, 5);
+        expect(impact.normal.y).toBeCloseTo(normal.y, 5);
+        expect(impact.impactSpeed).toBeCloseTo(500, 5);
+        expect(impact.reboundKind).toBe('incline');
+      }
+    }
+  });
+
+  it('does not turn tangential rolling contact into repeated slope rebounds', () => {
+    const angles = [8, 35, 70, 84];
+
+    for (const angleDegrees of angles) {
+      const radians = angleDegrees * Math.PI / 180;
+      const normal = { x: -Math.sin(radians), y: -Math.cos(radians) };
+      const tangent = { x: -normal.y, y: normal.x };
+      const ball = body(100, 100);
+      const ramp = body(130, 130);
+      const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+        [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+        [ramp, { kind: 'terrain', id: `rolling-ramp-${angleDegrees}` }],
+      ]));
+      // Fast movement along the ramp with a small inward normal correction,
+      // representative of gravity/solver noise during rolling contact.
+      const incomingVelocity = {
+        x: tangent.x * 700 - normal.x * 4,
+        y: tangent.y * 700 - normal.y * 4,
+      };
+      const pair: CollisionPairLike = {
+        bodyA: ball,
+        bodyB: ramp,
+        collision: { normal },
+      };
+
+      for (const phase of ['start', 'active'] as const) {
+        const events = mapper.mapPair(pair, phase, incomingVelocity);
+        expect(events.some((event) => event.type === 'BALL_WALL_IMPACT')).toBe(false);
+      }
+    }
+  });
+
+  it('still rebounds from a genuine high-speed impact on a shallow incline', () => {
+    const angle = 3 * Math.PI / 180;
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+    const ball = body(100, 100);
+    const ramp = body(130, 130);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [ramp, { kind: 'terrain', id: 'shallow-ramp' }],
+    ]));
+    const incomingVelocity = { x: -normal.x * 300, y: -normal.y * 300 };
+    const events = mapper.mapPair({ bodyA: ball, bodyB: ramp, collision: { normal } }, 'start', incomingVelocity);
+    const impact = events.find((event) => event.type === 'BALL_WALL_IMPACT');
+
+    expect(impact).toEqual(expect.objectContaining({
+      type: 'BALL_WALL_IMPACT',
+      reboundKind: 'incline',
+      impactSpeed: 300,
+    }));
+  });
+
   it('reports normal impact speed for an angled polygon surface', () => {
     const ball = body(100, 100);
     const ramp = body(130, 130);

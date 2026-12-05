@@ -29,6 +29,47 @@ describe('JumpController', () => {
     expect(state.airBoostAvailable).toBe(true);
   });
 
+  it('launches perpendicular to steep slopes and weakens the jump as the slope gets steeper', () => {
+    const launchAtAngle = (angleDegrees: number) => {
+      const state = createBallState();
+      state.grounded = true;
+      const controller = new JumpController(PHYSICS_DEFAULTS, state);
+      const body = new FakeBody();
+      const radians = angleDegrees * Math.PI / 180;
+      const normal = { x: -Math.sin(radians), y: -Math.cos(radians) };
+      controller.requestJump(1, 100, normal);
+      expect(controller.updateBeforePhysics(160, body)).toBe(true);
+      return { velocity: body.velocity, normal };
+    };
+
+    const moderate = launchAtAngle(50);
+    const steep = launchAtAngle(80);
+    const moderateSpeed = Math.hypot(moderate.velocity.x, moderate.velocity.y);
+    const steepSpeed = Math.hypot(steep.velocity.x, steep.velocity.y);
+
+    expect(moderate.velocity.x).toBeLessThan(0);
+    expect(moderate.velocity.y).toBeLessThan(0);
+    expect(moderate.velocity.x * moderate.normal.y - moderate.velocity.y * moderate.normal.x).toBeCloseTo(0, 5);
+    expect(steep.velocity.x * steep.normal.y - steep.velocity.y * steep.normal.x).toBeCloseTo(0, 5);
+    expect(steepSpeed).toBeLessThan(moderateSpeed);
+    expect(steepSpeed).toBeGreaterThan(0);
+  });
+
+  it('uses the landing slope normal for an early buffered jump', () => {
+    const state = createBallState();
+    const controller = new JumpController(PHYSICS_DEFAULTS, state);
+    const body = new FakeBody();
+    const angle = 68 * Math.PI / 180;
+    const normal = { x: Math.sin(angle), y: -Math.cos(angle) };
+
+    controller.requestJump(1, 100);
+    controller.onLanding(180, normal);
+    expect(controller.updateBeforePhysics(240, body)).toBe(true);
+    expect(body.velocity.x).toBeGreaterThan(0);
+    expect(body.velocity.y).toBeLessThan(0);
+    expect(body.velocity.x * normal.y - body.velocity.y * normal.x).toBeCloseTo(0, 5);
+  });
+
   it('accepts a jump during coyote time', () => {
     const state = createBallState();
     state.lastGroundedAtMs = 1000;

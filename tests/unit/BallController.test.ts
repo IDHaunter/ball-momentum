@@ -34,6 +34,7 @@ class FakeWorld implements IPhysicsWorld {
   createStaticBox(_definition: StaticBoxOptions): void {}
   createStaticPolygon(_definition: StaticPolygonOptions): void {}
   createStatue(_definition: Parameters<IPhysicsWorld['createStatue']>[0]): void {}
+  createRescueCage(_definition: Parameters<IPhysicsWorld['createRescueCage']>[0]): void {}
   createRocket(_definition: Parameters<IPhysicsWorld['createRocket']>[0]): void {}
   launchRocket(_id: string): void {}
   removeRocket(_id: string): void {}
@@ -345,6 +346,307 @@ describe('BallController', () => {
     expect(result.landed).toBe(true);
     expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeGreaterThan(0);
     expect(outgoing.y).toBeLessThan(0);
+    ball.dispose();
+  });
+
+  it('rebounds from a steep incline without retaining a grounded contact', () => {
+    const world = new FakeWorld();
+    const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
+    const angle = 72 * Math.PI / 180;
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+    const incomingVelocity = { x: -normal.x * 520, y: -normal.y * 520 };
+    ball.currentBody.setVelocity(incomingVelocity);
+
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'steep-ramp',
+      supportNormal: normal,
+      impactSpeed: 520,
+    });
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'steep-ramp',
+      normal,
+      incomingVelocity,
+      contactPoint: { x: 20, y: 20 },
+      impactSpeed: 520,
+      penetrationDepth: 2,
+    });
+    const result = ball.stepAfterPhysics();
+    const outgoing = ball.snapshot.velocity;
+
+    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeGreaterThan(0);
+    expect(result.grounded).toBe(false);
+    expect(ball.state.grounded).toBe(false);
+    ball.dispose();
+  });
+
+  it('keeps rolling motion and spin during a low-normal-speed slope contact', () => {
+    const world = new FakeWorld();
+    const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
+    const angle = 68 * Math.PI / 180;
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+    const tangent = { x: -normal.y, y: normal.x };
+    const incomingVelocity = {
+      x: tangent.x * 700 - normal.x * 4,
+      y: tangent.y * 700 - normal.y * 4,
+    };
+    ball.currentBody.setVelocity(incomingVelocity);
+    ball.currentBody.setAngularVelocity(2.4);
+
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'rolling-ramp',
+      supportNormal: normal,
+      impactSpeed: 700,
+    });
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'rolling-ramp',
+      normal,
+      incomingVelocity,
+      contactPoint: { x: 20, y: 20 },
+      impactSpeed: 4,
+      penetrationDepth: 0.2,
+      reboundKind: 'incline',
+    });
+
+    const result = ball.stepAfterPhysics();
+    expect(result.grounded).toBe(true);
+    expect(ball.snapshot.velocity.x).toBeCloseTo(incomingVelocity.x);
+    expect(ball.snapshot.velocity.y).toBeCloseTo(incomingVelocity.y);
+    expect(ball.snapshot.angularVelocity).toBeCloseTo(2.4);
+    ball.dispose();
+  });
+
+  it('rebounds from a genuine slope impact without reversing the rolling spin', () => {
+    const world = new FakeWorld();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, new GameClock(), { x: 20, y: 20 });
+    const angle = 65 * Math.PI / 180;
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+    const tangent = { x: -normal.y, y: normal.x };
+    const incomingVelocity = {
+      x: tangent.x * 220 - normal.x * 80,
+      y: tangent.y * 220 - normal.y * 80,
+    };
+    ball.currentBody.setVelocity(incomingVelocity);
+    ball.currentBody.setAngularVelocity(3.1);
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'steep-ramp',
+      supportNormal: normal,
+      impactSpeed: 390,
+    });
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'steep-ramp',
+      normal,
+      incomingVelocity,
+      contactPoint: { x: 20, y: 20 },
+      impactSpeed: 80,
+      penetrationDepth: 2,
+      reboundKind: 'incline',
+    });
+
+    ball.stepAfterPhysics();
+    const outgoing = ball.snapshot.velocity;
+    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeCloseTo(
+      80 * config.wallBounce.restitution,
+      5,
+    );
+    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeLessThan(config.wallBounce.minimumOutgoingSpeed);
+    expect(ball.snapshot.angularVelocity).toBeCloseTo(3.1);
+    ball.dispose();
+  });
+
+
+  it('rolls onto a steep uphill ramp from grounded terrain without rebounding and can jump from it', () => {
+    const world = new FakeWorld();
+    const clock = new GameClock();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, clock, { x: 20, y: 20 });
+    const angle = 60 * Math.PI / 180;
+    // The ramp rises to the right, so its outward normal points up-left.
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+    const incomingVelocity = { x: 320, y: 0 };
+
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'approach-floor',
+      supportNormal: { x: 0, y: -1 },
+      impactSpeed: 0,
+    });
+    ball.stepAfterPhysics();
+    expect(ball.state.grounded).toBe(true);
+    // The ball has left the flat approach floor and is now acquiring the ramp.
+    world.emit({ type: 'BALL_TERRAIN_CONTACT_ENDED', terrainId: 'approach-floor' });
+
+    ball.currentBody.setVelocity(incomingVelocity);
+    ball.currentBody.setAngularVelocity(4.2);
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'steep-ramp',
+      supportNormal: normal,
+      impactSpeed: 0,
+    });
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'steep-ramp',
+      normal,
+      incomingVelocity,
+      contactPoint: { x: 100, y: 100 },
+      impactSpeed: -(incomingVelocity.x * normal.x),
+      penetrationDepth: 2,
+      reboundKind: 'incline',
+    });
+
+    const rampContact = ball.stepAfterPhysics();
+    expect(rampContact.grounded).toBe(true);
+    expect(ball.snapshot.velocity).toEqual(incomingVelocity);
+    expect(ball.snapshot.angularVelocity).toBe(4.2);
+
+    ball.stepBeforePhysics([{ type: 'JUMP', strength: 1, source: 'keyboard', timestamp: 0 }]);
+    clock.advance(config.jump.anticipationMs);
+    expect(ball.stepBeforePhysics([])).toBe(true);
+    const jumpVelocity = ball.snapshot.velocity;
+    expect(Math.abs(jumpVelocity.x * normal.y - jumpVelocity.y * normal.x)).toBeLessThan(1);
+    expect(jumpVelocity.x * normal.x + jumpVelocity.y * normal.y).toBeGreaterThan(0);
+    expect(ball.state.airBoostAvailable).toBe(true);
+    ball.dispose();
+  });
+
+  it('does not suppress a genuine incline impact immediately after jumping away from support', () => {
+    const world = new FakeWorld();
+    const clock = new GameClock();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, clock, { x: 20, y: 20 });
+    const angle = 60 * Math.PI / 180;
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'takeoff-floor',
+      supportNormal: { x: 0, y: -1 },
+      impactSpeed: 0,
+    });
+    ball.stepAfterPhysics();
+    ball.stepBeforePhysics([{ type: 'JUMP', strength: 1, source: 'keyboard', timestamp: 0 }]);
+    clock.advance(config.jump.anticipationMs);
+    expect(ball.stepBeforePhysics([])).toBe(true);
+    expect(ball.state.takeoffAtMs).not.toBeNull();
+
+    const incomingVelocity = { x: -normal.x * 500, y: -normal.y * 500 };
+    ball.currentBody.setVelocity(incomingVelocity);
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'airborne-after-takeoff-ramp',
+      normal,
+      incomingVelocity,
+      contactPoint: { x: 100, y: 100 },
+      impactSpeed: 500,
+      penetrationDepth: 2,
+      reboundKind: 'incline',
+    });
+    ball.stepAfterPhysics();
+
+    const outgoing = ball.snapshot.velocity;
+    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeGreaterThan(0);
+    expect(ball.state.grounded).toBe(false);
+    ball.dispose();
+  });
+
+  it('uses the ramp tangent for horizontal input so steep uphill control stays responsive in either direction', () => {
+    const angle = 60 * Math.PI / 180;
+    const cases = [
+      {
+        terrainId: 'ramp-rising-right',
+        normal: { x: -Math.sin(angle), y: -Math.cos(angle) },
+        uphillTangent: { x: Math.cos(angle), y: -Math.sin(angle) },
+        action: action('MOVE_RIGHT', 1),
+      },
+      {
+        terrainId: 'ramp-rising-left',
+        normal: { x: Math.sin(angle), y: -Math.cos(angle) },
+        uphillTangent: { x: -Math.cos(angle), y: -Math.sin(angle) },
+        action: action('MOVE_LEFT', 1),
+      },
+    ];
+
+    for (const ramp of cases) {
+      const world = new FakeWorld();
+      const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
+      world.emit({
+        type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+        terrainId: ramp.terrainId,
+        supportNormal: ramp.normal,
+        impactSpeed: 0,
+      });
+      ball.stepAfterPhysics();
+      ball.currentBody.setVelocity({ x: 0, y: 0 });
+
+      ball.stepBeforePhysics([ramp.action]);
+      const velocity = ball.snapshot.velocity;
+      const uphillDrive = velocity.x * ramp.uphillTangent.x + velocity.y * ramp.uphillTangent.y;
+      expect(uphillDrive).toBeGreaterThan(180);
+      expect(velocity.x * Math.sign(ramp.action.type === 'MOVE_RIGHT' ? 1 : -1)).toBeGreaterThan(0);
+      expect(velocity.y).toBeLessThan(0);
+      ball.dispose();
+    }
+  });
+
+  it('keeps a genuine airborne impact against an incline as a rebound', () => {
+    const world = new FakeWorld();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, new GameClock(), { x: 20, y: 20 });
+    const angle = 60 * Math.PI / 180;
+    const normal = { x: -Math.sin(angle), y: -Math.cos(angle) };
+    const incomingVelocity = { x: 0, y: 520 };
+    ball.currentBody.setVelocity(incomingVelocity);
+
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'airborne-ramp-impact',
+      normal,
+      incomingVelocity,
+      contactPoint: { x: 100, y: 100 },
+      impactSpeed: -(incomingVelocity.x * normal.x + incomingVelocity.y * normal.y),
+      penetrationDepth: 2,
+      reboundKind: 'incline',
+    });
+    ball.stepAfterPhysics();
+
+    const outgoing = ball.snapshot.velocity;
+    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeGreaterThan(0);
+    expect(ball.state.grounded).toBe(false);
+    ball.dispose();
+  });
+
+  it('passes the current steep support normal into the manual jump', () => {
+    const world = new FakeWorld();
+    const clock = new GameClock();
+    const config = createPhysicsConfig();
+    config.drag.airHorizontalDragPerSecond = 0;
+    const ball = new BallController(world, config, clock, { x: 20, y: 20 });
+    const angle = 70 * Math.PI / 180;
+    const normal = { x: Math.sin(angle), y: -Math.cos(angle) };
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'steep-ramp',
+      supportNormal: normal,
+      impactSpeed: 0,
+    });
+    ball.stepAfterPhysics();
+
+    const jump: PlayerAction = { type: 'JUMP', strength: 1, source: 'keyboard', timestamp: 0 };
+    ball.stepBeforePhysics([jump]);
+    clock.advance(config.jump.anticipationMs);
+    expect(ball.stepBeforePhysics([])).toBe(true);
+
+    const velocity = ball.snapshot.velocity;
+    expect(velocity.x * normal.y - velocity.y * normal.x).toBeCloseTo(0, 4);
+    expect(velocity.x).toBeGreaterThan(0);
+    expect(velocity.y).toBeLessThan(0);
     ball.dispose();
   });
 

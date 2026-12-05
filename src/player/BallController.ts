@@ -5,6 +5,7 @@ import type { IPhysicsBody } from '../physics/IPhysicsBody';
 import type { IPhysicsWorld } from '../physics/IPhysicsWorld';
 import type { PhysicsEvent } from '../physics/PhysicsTypes';
 import { GroundContactTracker } from '../physics/GroundContactTracker';
+import { getUphillSurfaceTangent, isGroundedUphillRampApproach, isMeaningfulInclinedSurfaceImpact } from '../physics/InclinedSurfaceBounce';
 import { clamp, exponentialDecay, isFiniteVector, lerp } from '../utils/MathUtils';
 import { FIXED_STEP_SECONDS } from '../utils/TimeUtils';
 import { AirBoostController } from './AirBoostController';
@@ -24,6 +25,7 @@ export class BallController {
   private prePhysicsVelocity: { x: number; y: number } | null = null;
   private landingBouncesRemaining = 0;
   private lastHorizontalDirection: -1 | 1 = 1;
+  private lastSupportNormal: { x: number; y: number } | null = null;
   private spawnPaused = false;
   private readonly unsubscribePhysicsEvents: () => void;
 
@@ -40,11 +42,28 @@ export class BallController {
       if (event.type === 'BALL_SPRING_IMPACT') {
         if (!this.pendingSpringImpact || event.impulse > this.pendingSpringImpact.impulse) this.pendingSpringImpact = event;
       }
-      if (event.type === 'BALL_WALL_IMPACT'
-        && !this.wallBounceContacts.has(event.terrainId)
-        && event.impactSpeed >= this.config.wallBounce.minimumImpactSpeed) {
-        this.pendingWallImpact = event;
-        this.wallBounceContacts.add(event.terrainId);
+      if (event.type === 'BALL_WALL_IMPACT') {
+        const hasRecentGroundSupport = this.state.takeoffAtMs === null
+          && (this.lastGrounded
+            || this.state.grounded
+            || this.clock.nowMs - this.state.lastGroundedAtMs <= this.config.jump.coyoteTimeMs);
+        const isClimbingOntoRamp = event.reboundKind === 'incline'
+          && isGroundedUphillRampApproach(event.normal, event.incomingVelocity, hasRecentGroundSupport);
+
+        // Preserve the rolling transition when the player drives uphill from
+        // an existing support surface. Matter resolves the inward normal
+        // velocity and keeps the tangential motion; a custom rebound here
+        // would launch the ball back down the ramp and make jumping impossible.
+        if (isClimbingOntoRamp) {
+          if (this.pendingWallImpact?.terrainId === event.terrainId) this.pendingWallImpact = null;
+          this.wallBounceContacts.delete(event.terrainId);
+        } else if (!this.wallBounceContacts.has(event.terrainId)
+          && (event.reboundKind === 'incline'
+            ? isMeaningfulInclinedSurfaceImpact(event.impactSpeed, event.incomingVelocity)
+            : event.impactSpeed >= this.config.wallBounce.minimumImpactSpeed)) {
+          this.pendingWallImpact = event;
+          this.wallBounceContacts.add(event.terrainId);
+        }
       }
     });
     this.jump = new JumpController(config, this.state);
@@ -65,6 +84,7 @@ export class BallController {
       this.body.setAngularVelocity(0);
       this.body.setStatic?.(true);
       this.contacts.clear();
+      this.lastSupportNormal = null;
       this.prePhysicsVelocity = null;
       this.lastGrounded = false;
       this.state.grounded = false;
@@ -81,13 +101,16 @@ export class BallController {
     const now = this.clock.nowMs;
     for (const action of actions) {
       if (action.type === 'MOVE_LEFT' || action.type === 'MOVE_RIGHT') this.applyHorizontal(action, now);
-      else if (action.type === 'JUMP') this.jump.requestJump(action.strength, now);
+      else if (action.type === 'JUMP') {
+        this.jump.requestJump(action.strength, now, this.contacts.getSupportNormal(now) ?? this.lastSupportNormal);
+      }
       else if (action.type === 'AIR_BOOST') this.airBoost.apply(action.strength, now, this.body);
     }
 
     const launched = this.jump.updateBeforePhysics(now, this.body);
     if (launched) {
       this.contacts.clear();
+      this.lastSupportNormal = null;
       this.landingBouncesRemaining = 0;
     }
 
@@ -113,7 +136,11 @@ export class BallController {
     if (this.spawnPaused) return { landed: false, grounded: false };
     const springApplied = this.applyPendingSpringImpulse();
     if (springApplied) this.pendingWallImpact = null;
-    else this.applyPendingWallBounce();
+    const wallBounceApplied = !springApplied && this.applyPendingWallBounce();
+    if (wallBounceApplied) {
+      this.contacts.clear();
+      this.lastSupportNormal = null;
+    }
     const now = this.clock.nowMs;
     const contactGrounded = this.contacts.isGrounded(now);
     const supportNormal = contactGrounded ? this.contacts.getSupportNormal(now) : null;
@@ -139,14 +166,16 @@ export class BallController {
       if (bounced) {
         this.landingBouncesRemaining -= 1;
         this.contacts.clear();
+        this.lastSupportNormal = null;
         grounded = false;
       } else {
         this.landingBouncesRemaining = 0;
       }
-      this.jump.onLanding(now);
+      this.jump.onLanding(now, supportNormal);
     } else if (grounded) {
       this.state.lastGroundedAtMs = now;
     }
+    if (grounded && supportNormal) this.lastSupportNormal = { ...supportNormal };
 
     this.state.grounded = grounded;
     if (!grounded && this.state.pendingJumpUntilMs !== null && this.state.pendingJumpUntilMs < now) {
@@ -231,6 +260,7 @@ export class BallController {
     // Treat this as a real takeoff so ground contacts and air-boost state do
     // not remain latched from the frame in which the popper was collected.
     this.contacts.clear();
+    this.lastSupportNormal = null;
     this.lastGrounded = false;
     this.state.grounded = false;
     this.state.lastGroundedAtMs = -Infinity;
@@ -267,6 +297,7 @@ export class BallController {
     });
     this.body.setAwake();
     this.contacts.clear();
+    this.lastSupportNormal = null;
     this.lastGrounded = false;
     this.state.grounded = false;
   }
@@ -277,6 +308,7 @@ export class BallController {
     this.body.setAngularVelocity(0);
     this.body.setAwake();
     this.contacts.clear();
+    this.lastSupportNormal = null;
     this.pendingWallImpact = null;
     this.pendingSpringImpact = null;
     this.wallBounceContacts.clear();
@@ -339,6 +371,7 @@ export class BallController {
 
     this.body.setAwake();
     this.contacts.clear();
+    this.lastSupportNormal = null;
     this.lastGrounded = false;
     this.state.grounded = false;
     this.state.lastGroundedAtMs = -Infinity;
@@ -350,24 +383,32 @@ export class BallController {
     return true;
   }
 
-  private applyPendingWallBounce(): void {
+  private applyPendingWallBounce(): boolean {
     const impact = this.pendingWallImpact;
     this.pendingWallImpact = null;
-    if (!impact || impact.impactSpeed < this.config.wallBounce.minimumImpactSpeed) return;
+    if (!impact) return false;
+    if (impact.reboundKind === 'incline'
+      ? !isMeaningfulInclinedSurfaceImpact(impact.impactSpeed, impact.incomingVelocity)
+      : impact.impactSpeed < this.config.wallBounce.minimumImpactSpeed) return false;
 
     const { x: nx, y: ny } = impact.normal;
     const incoming = impact.incomingVelocity;
     const normalVelocity = incoming.x * nx + incoming.y * ny;
-    if (normalVelocity >= 0) return;
+    if (normalVelocity >= 0) return false;
 
     const normalX = normalVelocity * nx;
     const normalY = normalVelocity * ny;
     const tangentX = incoming.x - normalX;
     const tangentY = incoming.y - normalY;
-    const outgoingNormalSpeed = Math.max(
-      impact.impactSpeed * this.config.wallBounce.restitution,
-      this.config.wallBounce.minimumOutgoingSpeed,
-    );
+    // A genuine slope collision rebounds only with the speed that arrived
+    // along the normal. Do not apply the wall's minimum kick: it would turn
+    // tiny rolling-contact corrections into conspicuous hops.
+    const outgoingNormalSpeed = impact.reboundKind === 'incline'
+      ? impact.impactSpeed * this.config.wallBounce.restitution
+      : Math.max(
+        impact.impactSpeed * this.config.wallBounce.restitution,
+        this.config.wallBounce.minimumOutgoingSpeed,
+      );
 
     // Move a few pixels away from the contact manifold. Without this small
     // separation, Matter can keep the ball in the same active pair and its
@@ -382,12 +423,18 @@ export class BallController {
       x: tangentX * this.config.wallBounce.tangentRetention + nx * outgoingNormalSpeed,
       y: tangentY * this.config.wallBounce.tangentRetention + ny * outgoingNormalSpeed,
     });
-    // A wall collision reverses the ball's spin as well as its travel
-    // direction, preventing the old rolling spin from driving it back into
-    // the wall after the next ground contact.
-    const angularVelocity = this.body.getSnapshot().angularVelocity;
-    this.body.setAngularVelocity(-angularVelocity * this.config.wallBounce.spinRetention);
+    // True wall impacts reverse the spin. A rebound from an inclined running
+    // surface preserves the current roll so the ball does not lose its rolling
+    // motion when it briefly leaves the slope.
+    if (impact.reboundKind !== 'incline') {
+      const angularVelocity = this.body.getSnapshot().angularVelocity;
+      this.body.setAngularVelocity(-angularVelocity * this.config.wallBounce.spinRetention);
+    }
     this.body.setAwake();
+    this.lastGrounded = false;
+    this.state.grounded = false;
+    this.state.lastGroundedAtMs = -Infinity;
+    return true;
   }
 
   private applyLandingBounce(normal: { x: number; y: number }): boolean {
@@ -427,12 +474,42 @@ export class BallController {
     const direction = action.type === 'MOVE_RIGHT' ? 1 : -1;
     this.lastHorizontalDirection = direction;
     const current = this.body.getSnapshot().velocity;
+    const supportNormal = this.state.grounded
+      ? this.contacts.getSupportNormal(nowMs) ?? this.lastSupportNormal
+      : null;
+    const uphillTangent = supportNormal ? getUphillSurfaceTangent(supportNormal) : null;
+    let deltaX = direction * amount * airMultiplier;
+    let deltaY = 0;
+
+    if (uphillTangent && supportNormal) {
+      // Directional input follows the ramp tangent while grounded. On a steep
+      // ramp a purely horizontal velocity delta is mostly removed by the
+      // collision solver, which makes uphill control feel unresponsive. Apply
+      // the intended drive along the surface instead, in either direction.
+      const tangent = uphillTangent.x * direction >= 0
+        ? uphillTangent
+        : { x: -uphillTangent.x, y: -uphillTangent.y };
+      const supportNormalLength = Math.hypot(supportNormal.x, supportNormal.y) || 1;
+      const slopeAngleDegrees = Math.acos(
+        clamp(-supportNormal.y / supportNormalLength, -1, 1),
+      ) * 180 / Math.PI;
+      const slopeDriveMultiplier = 1 + clamp((slopeAngleDegrees - 20) / 65, 0, 1) * 0.2;
+      const tangentDelta = amount * airMultiplier * slopeDriveMultiplier;
+      deltaX = tangent.x * tangentDelta;
+      deltaY = tangent.y * tangentDelta;
+    }
+
     const nextX = clamp(
-      current.x + direction * amount * airMultiplier,
+      current.x + deltaX,
       -this.config.horizontalControl.maxHorizontalSpeed,
       this.config.horizontalControl.maxHorizontalSpeed,
     );
-    this.body.setVelocity({ x: nextX, y: current.y });
+    const nextY = clamp(
+      current.y + deltaY,
+      -this.config.limits.maxUpwardSpeed,
+      this.config.limits.maxDownwardSpeed,
+    );
+    this.body.setVelocity({ x: nextX, y: nextY });
     this.body.setAwake();
     this.state.horizontalActionReadyAtMs = nowMs + this.config.horizontalControl.actionCooldownMs;
   }

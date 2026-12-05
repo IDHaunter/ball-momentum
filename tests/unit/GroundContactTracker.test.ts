@@ -47,6 +47,27 @@ describe('GroundContactTracker', () => {
     expect(tracker.isGrounded(136)).toBe(false);
   });
 
+  it('keeps steep upward-facing ramps jumpable while excluding vertical walls', () => {
+    const tracker = new GroundContactTracker(createPhysicsConfig());
+    const steepSlopeAngle = 82 * Math.PI / 180;
+    tracker.handle({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'steep-ramp',
+      supportNormal: { x: -Math.sin(steepSlopeAngle), y: -Math.cos(steepSlopeAngle) },
+      impactSpeed: 0,
+    }, 100);
+    expect(tracker.isGrounded(100)).toBe(true);
+
+    const wallTracker = new GroundContactTracker(createPhysicsConfig());
+    wallTracker.handle({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'vertical-wall',
+      supportNormal: { x: -1, y: 0 },
+      impactSpeed: 0,
+    }, 100);
+    expect(wallTracker.isGrounded(100)).toBe(false);
+  });
+
   it('recognizes both sloped faces of the first-level stone triangle as ground support', () => {
     // Geometry from public/levels/level-01.json. Each side is approximately
     // 55.71 degrees, slightly steeper than the previous 55-degree limit.
