@@ -535,7 +535,7 @@ Levels can define optional vector props in a top-level `foregroundDecorations` a
 
 The library currently includes:
 
-- `fossilBall` — a solid ivory fossil skull with two oversized empty eye sockets, a separate jaw and teeth, plus comically tiny arm and leg bones.
+- `fossilBall` — a solid ivory fossil skull with two oversized empty eye sockets, a separate jaw and teeth, comically tiny arm and leg bones, and a small knight's sword tucked into one hand.
 - `fossilDragon` — a solid bone-white prehistoric dragon skeleton: individual vertebrae, short paired ribs, tiny stick-bone legs, a two-socket skull, and open skeletal wings.
 - `hazardSign` — a crooked roadside warning sign with a chunky exclamation mark and weathered details.
 
@@ -544,14 +544,14 @@ Example:
 ```json
 {
   "foregroundDecorations": [
-    { "id": "fossil-ball-below-ground", "type": "fossilBall", "x": 455, "y": 1055, "scale": 0.92, "opacity": 1 },
-    { "id": "ancient-dragon-below-pyramid", "type": "fossilDragon", "x": 2380, "y": 1120, "scale": 0.92, "opacity": 1 },
+    { "id": "fossil-ball-below-ground", "type": "fossilBall", "x": 2100, "y": 985, "scale": 0.35, "opacity": 0.7 },
+    { "id": "ancient-dragon-below-pyramid", "type": "fossilDragon", "x": 2380, "y": 1020, "scale": 0.92, "opacity": 0.7 },
     { "id": "crooked-hazard-sign", "type": "hazardSign", "x": 3100, "y": 880, "scale": 0.4, "opacity": 0.93, "rotation": -9 }
   ]
 }
 ```
 
-Coordinates are world pixels. Fossil objects use their visual centre as the anchor; `hazardSign` uses its pole base as the anchor. `scale` is uniform (0.25–3, default 1), `opacity` is configurable from 0.08 to 1 (fossils default to solid ivory at 1; the warning sign defaults to 0.94), and `rotation` is an optional visual tilt in degrees. Place the solid fossils within the ground thickness so they read as exposed archaeological finds; place signs on the road as needed. The Physics Sandbox contains a large round ball skull, a winged segmented dragon skeleton, and a crooked warning sign reduced to less than half its former size.
+Coordinates are world pixels. Fossil objects use their visual centre as the anchor; `hazardSign` uses its pole base as the anchor. `scale` is uniform (0.25–3, default 1), `opacity` is configurable from 0.08 to 1 (fossils default to solid ivory at 1; the warning sign defaults to 0.94), and `rotation` is an optional visual tilt in degrees. Place the fossils within the ground thickness so they read as exposed archaeological finds; place signs on the road as needed. The Physics Sandbox places the smaller ball skull at x=2100/y=985, the winged dragon skeleton beneath the brick pyramid at x=2380/y=1020, and a crooked warning sign at x=3100/y=880. The dragon wings sweep backward and upward, clear of its head; its separate lower jaw is spaced below the cranium and muzzle.
 
 ## Napoleonic artillery cannons
 

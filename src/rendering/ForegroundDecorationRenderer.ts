@@ -84,6 +84,25 @@ export class ForegroundDecorationRenderer {
       .lineBetween(5, 27, 5, 35)
       .lineBetween(15, 24, 15, 32);
 
+    // A little knight's sword is tucked into the right hand. The blade points
+    // diagonally upward, while the grip finishes exactly at the bony hand.
+    // Draw it before the arm so the hand and forearm sit naturally over the hilt.
+    skull.fillStyle(0x9aa6ad, 1).fillTriangle(87, -24, 60, 10, 69, 16);
+    skull.lineStyle(2.5, 0x4c5860, 1)
+      .lineBetween(87, -24, 60, 10)
+      .lineBetween(87, -24, 69, 16);
+    skull.lineStyle(1.5, 0xe4e8e7, 0.96).lineBetween(82, -18, 64, 9);
+
+    // A short bronze crossguard separates the blade from the wrapped grip.
+    skull.lineStyle(6.6, 0x705235, 1).lineBetween(57, 10, 72, 19);
+    skull.lineStyle(2.1, 0xd5b47a, 1).lineBetween(58, 9, 72, 18);
+    skull.lineStyle(5.4, 0x59402f, 1).lineBetween(63, 15, 55, 29);
+    skull.lineStyle(1.4, 0xc49a65, 1)
+      .lineBetween(61, 18, 66, 21)
+      .lineBetween(58, 23, 63, 26);
+    skull.fillStyle(0x987344, 1).fillCircle(54, 30, 4.7);
+    skull.fillStyle(0xe0c18a, 1).fillCircle(53, 29, 1.7);
+
     // Tiny, comically undersized arm bones grow directly from the skull.
     this.drawBone(skull, -36, 8, -49, 18, 5.5);
     this.drawBone(skull, -49, 18, -52, 29, 4.5);
@@ -111,22 +130,28 @@ export class ForegroundDecorationRenderer {
   }
 
   private drawFossilDragon(root: Phaser.GameObjects.Container): void {
-    // Open skeletal wings: only bones and joints, with no translucent membrane.
+    // Both wings sweep backward and upward, safely behind the dragon's head.
+    // The nearer wing trails low; the far wing rises more vertically above the spine.
     const wings = this.scene.add.graphics();
-    this.drawBone(wings, -48, -1, -82, -31, 8);
-    this.drawBone(wings, -82, -31, -123, -70, 6.5);
-    this.drawBone(wings, -123, -70, -163, -62, 5.5);
-    this.drawBone(wings, -123, -70, -155, -24, 5.2);
-    this.drawBone(wings, -155, -24, -119, 8, 4.8);
-    this.drawBone(wings, -82, -31, -91, 13, 5.2);
-    this.drawBone(wings, -91, 13, -119, 8, 4.5);
-    this.drawBone(wings, 48, -1, 82, -31, 8);
-    this.drawBone(wings, 82, -31, 123, -70, 6.5);
-    this.drawBone(wings, 123, -70, 163, -62, 5.5);
-    this.drawBone(wings, 123, -70, 155, -24, 5.2);
-    this.drawBone(wings, 155, -24, 119, 8, 4.8);
-    this.drawBone(wings, 82, -31, 91, 13, 5.2);
-    this.drawBone(wings, 91, 13, 119, 8, 4.5);
+
+    // Rear/near wing: a long backward sweep with a slightly ragged fossil outline.
+    this.drawBone(wings, -48, -2, -78, -37, 7.6);
+    this.drawBone(wings, -78, -37, -119, -91, 6.1);
+    this.drawBone(wings, -119, -91, -165, -108, 5.0);
+    this.drawBone(wings, -119, -91, -157, -64, 4.8);
+    this.drawBone(wings, -157, -64, -126, -19, 4.4);
+    this.drawBone(wings, -78, -37, -88, -78, 4.7);
+    this.drawBone(wings, -88, -78, -126, -95, 4.1);
+
+    // Far wing: lifted higher and tucked behind the middle of the backbone.
+    // All wing tips stay to the left of the skull, leaving its face unobstructed.
+    this.drawBone(wings, 12, -5, -2, -49, 6.8);
+    this.drawBone(wings, -2, -49, -19, -104, 5.7);
+    this.drawBone(wings, -19, -104, -55, -127, 4.7);
+    this.drawBone(wings, -19, -104, -63, -88, 4.3);
+    this.drawBone(wings, -63, -88, -45, -48, 3.9);
+    this.drawBone(wings, -2, -49, -38, -81, 4.1);
+    this.drawBone(wings, -38, -81, -45, -48, 3.7);
     root.add(wings);
 
     // A caterpillar-like backbone made from separate, substantial vertebrae.
@@ -174,27 +199,48 @@ export class ForegroundDecorationRenderer {
     }
     root.add(spine);
 
-    // A large, unmistakable dragon skull with two eye sockets, nostrils, teeth,
-    // and a pair of small fossil horns.
+    // Dragon head facing right. The cranium and upper muzzle meet edge-to-edge,
+    // while the lower mandible is drawn separately below with a visible gap.
     const skull = this.scene.add.graphics();
-    skull.fillStyle(BONE, 1).fillEllipse(95, -14, 49, 39);
-    skull.fillStyle(BONE, 1).fillEllipse(119, -4, 25, 18);
-    skull.lineStyle(3.8, BONE_SHADE, 1)
-      .strokeEllipse(95, -14, 49, 39)
-      .strokeEllipse(119, -4, 25, 18);
-    skull.fillStyle(SOCKET, 1).fillEllipse(87, -20, 12, 15).fillEllipse(105, -18, 10, 13);
+    skull.fillStyle(BONE, 1).fillEllipse(88, -20, 44, 38);
+    skull.lineStyle(3.8, BONE_SHADE, 1).strokeEllipse(88, -20, 44, 38);
+
+    // Compact upper muzzle is separated from the cranium; two slim bone bridges
+    // connect the pieces without stacking their thick outlines on top of each other.
+    skull.fillStyle(BONE, 1).fillEllipse(127, -14, 22, 12);
+    skull.lineStyle(3.2, BONE_SHADE, 1).strokeEllipse(127, -14, 22, 12);
+    this.drawBone(skull, 107, -17, 116, -17, 2.7);
+    this.drawBone(skull, 108, -12, 116, -12, 2.4);
+
+    // Two clear eye sockets sit fully inside the round cranium.
+    skull.fillStyle(SOCKET, 1).fillEllipse(80, -23, 10, 14).fillEllipse(96, -22, 9, 13);
     skull.lineStyle(2.1, BONE_LIGHT, 1)
-      .strokeEllipse(87, -20, 14, 17)
-      .strokeEllipse(105, -18, 12, 15);
-    skull.fillStyle(SOCKET, 1).fillTriangle(123, -8, 132, -7, 128, -1);
-    this.drawBone(skull, 80, -31, 70, -45, 4.8);
-    this.drawBone(skull, 70, -45, 63, -45, 3.6);
-    this.drawBone(skull, 101, -32, 106, -47, 4.8);
-    this.drawBone(skull, 106, -47, 113, -50, 3.6);
-    skull.lineStyle(2.4, BONE_LIGHT, 1)
-      .lineBetween(111, 1, 111, 8)
-      .lineBetween(119, 2, 119, 9)
-      .lineBetween(127, 2, 127, 8);
+      .strokeEllipse(80, -23, 12, 16)
+      .strokeEllipse(96, -22, 11, 15);
+    skull.fillStyle(SOCKET, 1)
+      .fillCircle(132, -17, 1.8)
+      .fillCircle(132, -11, 1.6);
+
+    // Small paired horns grow upward from the rear of the skull.
+    this.drawBone(skull, 76, -36, 68, -49, 4.6);
+    this.drawBone(skull, 68, -49, 62, -49, 3.5);
+    this.drawBone(skull, 98, -36, 103, -49, 4.6);
+    this.drawBone(skull, 103, -49, 110, -52, 3.5);
+
+    // Tiny upper teeth point into the open mouth; they do not touch the mandible.
+    skull.lineStyle(2.2, BONE_LIGHT, 1)
+      .lineBetween(120, -8, 120, -4)
+      .lineBetween(128, -8, 128, -4)
+      .lineBetween(135, -8, 135, -5);
+
+    // Separate U-shaped lower jaw. Its first point sits beyond the cranium edge,
+    // and the whole jaw stays below the muzzle instead of crossing the face.
+    this.drawBone(skull, 116, 0, 120, 6, 3.8);
+    this.drawBone(skull, 120, 6, 135, 6, 3.8);
+    this.drawBone(skull, 135, 6, 140, 0, 3.8);
+    skull.lineStyle(2, BONE_LIGHT, 1)
+      .lineBetween(123, 6, 123, 3)
+      .lineBetween(132, 6, 132, 3);
     root.add(skull);
   }
 

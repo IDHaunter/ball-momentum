@@ -60,8 +60,8 @@ function createHarness() {
 }
 
 const definitions: ForegroundDecorationDefinition[] = [
-  { id: 'fossil-ball', type: 'fossilBall', x: 455, y: 1055, scale: 0.92, opacity: 1, rotation: -9 },
-  { id: 'fossil-dragon', type: 'fossilDragon', x: 2380, y: 1120, scale: 0.92, opacity: 1, rotation: -3 },
+  { id: 'fossil-ball', type: 'fossilBall', x: 2100, y: 985, scale: 0.35, opacity: 0.7, rotation: -9 },
+  { id: 'fossil-dragon', type: 'fossilDragon', x: 2380, y: 1020, scale: 0.92, opacity: 0.7, rotation: -3 },
   { id: 'hazard-sign', type: 'hazardSign', x: 3100, y: 880, scale: 0.4, opacity: 0.93, rotation: -9 },
 ];
 
@@ -89,6 +89,21 @@ describe('ForegroundDecorationRenderer', () => {
     expect(harness.roots.every((root) => root.destroyed)).toBe(true);
   });
 
+  it('places a small knight sword into the fossil ball skeleton’s right hand', () => {
+    const harness = createHarness();
+    const renderer = new ForegroundDecorationRenderer(harness.scene);
+    renderer.render([{ id: 'armed-fossil', type: 'fossilBall', x: 200, y: 400 }]);
+
+    const calls = harness.graphicsCalls[0];
+    expect(calls.some((call) => call.name === 'fillTriangle' &&
+      JSON.stringify(call.args) === JSON.stringify([87, -24, 60, 10, 69, 16]))).toBe(true);
+    expect(calls.some((call) => call.name === 'lineBetween' &&
+      JSON.stringify(call.args) === JSON.stringify([63, 15, 55, 29]))).toBe(true);
+    expect(calls.some((call) => call.name === 'lineBetween' &&
+      JSON.stringify(call.args) === JSON.stringify([57, 10, 72, 19]))).toBe(true);
+    renderer.destroy();
+  });
+
   it('renders fossils as solid bones by default and supports a reduced sign size', () => {
     const harness = createHarness();
     const renderer = new ForegroundDecorationRenderer(harness.scene);
@@ -99,6 +114,54 @@ describe('ForegroundDecorationRenderer', () => {
 
     expect(harness.roots[0].alpha).toBe(1);
     expect(harness.roots[1].scale).toBe(0.4);
+    renderer.destroy();
+  });
+
+
+  it('keeps both dragon wings swept backward and above the head', () => {
+    const harness = createHarness();
+    const renderer = new ForegroundDecorationRenderer(harness.scene);
+    renderer.render([{ id: 'dragon', type: 'fossilDragon', x: 0, y: 0 }]);
+
+    const wingSegments = harness.graphicsCalls[0].filter((call) => call.name === 'lineBetween');
+    expect(wingSegments.length).toBeGreaterThanOrEqual(14);
+    for (const segment of wingSegments) {
+      const [x1, , x2] = segment.args as [number, number, number, number];
+      expect(Math.max(x1, x2)).toBeLessThanOrEqual(12);
+    }
+    expect(wingSegments.some((segment) => Math.min(
+      (segment.args as [number, number, number, number])[1],
+      (segment.args as [number, number, number, number])[3],
+    ) <= -120)).toBe(true);
+    renderer.destroy();
+  });
+
+  it('separates the dragon mandible from the cranium and upper muzzle', () => {
+    const harness = createHarness();
+    const renderer = new ForegroundDecorationRenderer(harness.scene);
+    renderer.render([{ id: 'dragon', type: 'fossilDragon', x: 0, y: 0 }]);
+
+    const headCalls = harness.graphicsCalls[2];
+    const ellipses = headCalls.filter((call) => call.name === 'fillEllipse');
+    const [, , craniumWidth] = ellipses[0].args as [number, number, number, number];
+    const [muzzleX, muzzleY, muzzleWidth, muzzleHeight] = ellipses[1].args as [number, number, number, number];
+    const craniumRight = 88 + craniumWidth / 2;
+    const muzzleLeft = muzzleX - muzzleWidth / 2;
+    expect(muzzleLeft - craniumRight).toBeGreaterThanOrEqual(6);
+    const muzzleBottom = muzzleY + muzzleHeight / 2;
+
+    const mandibleSegments = headCalls
+      .filter((call) => call.name === 'lineBetween')
+      .filter((call) => {
+        const [x1, y1, x2, y2] = call.args as [number, number, number, number];
+        return x1 >= 116 && x2 >= 116 && y1 >= 0 && y2 >= 0;
+      });
+    expect(mandibleSegments.length).toBeGreaterThanOrEqual(3);
+    const mandibleTop = Math.min(...mandibleSegments.flatMap((segment) => {
+      const [, y1, , y2] = segment.args as [number, number, number, number];
+      return [y1, y2];
+    }));
+    expect(mandibleTop).toBeGreaterThan(muzzleBottom);
     renderer.destroy();
   });
 
