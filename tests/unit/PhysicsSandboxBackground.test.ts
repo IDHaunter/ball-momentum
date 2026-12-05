@@ -15,11 +15,14 @@ describe('Physics sandbox background', () => {
     expect(level.decorations?.some((item) => item.id === 'sandbox-switch-pit-backdrop')).toBe(false);
     expect(level.backgroundDecorations?.length).toBeGreaterThanOrEqual(12);
     expect(new Set(level.backgroundDecorations?.map((item) => item.type))).toEqual(new Set([
-      'pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower',
+      'pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower', 'snowman',
     ]));
     expect(level.backgroundDecorations?.every((item) => (item.opacity ?? 0.32) <= 0.7)).toBe(true);
     expect(level.backgroundDecorations?.find((item) => item.id === 'sky-meteor-shower-gallery')).toMatchObject({
       type: 'meteorShower', x: 6450, y: 245, opacity: 0.16,
+    });
+    expect(level.backgroundDecorations?.find((item) => item.id === 'ice-snowman')).toMatchObject({
+      type: 'snowman', x: 1405, y: 880, scale: 0.78, opacity: 0.36,
     });
   });
 });

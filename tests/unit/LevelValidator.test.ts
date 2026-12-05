@@ -56,12 +56,14 @@ describe('LevelValidator', () => {
         { id: 'planet-a', type: 'planet', x: 720, y: 120, palette: 'alien' },
         { id: 'stars-a', type: 'starCluster', x: 900, y: 120 },
         { id: 'meteor-shower-a', type: 'meteorShower', x: 650, y: 150, scale: 0.6, opacity: 0.16 },
+        { id: 'snowman-a', type: 'snowman', x: 180, y: 190, scale: 0.8, opacity: 0.36 },
       ],
     };
     const validated = validator.validate(level);
-    expect(validated.backgroundDecorations).toHaveLength(6);
+    expect(validated.backgroundDecorations).toHaveLength(7);
     expect(validated.backgroundDecorations?.[1]).toMatchObject({ type: 'leafyTree', palette: 'autumn' });
     expect(validated.backgroundDecorations?.[5]).toMatchObject({ type: 'meteorShower', opacity: 0.16 });
+    expect(validated.backgroundDecorations?.[6]).toMatchObject({ type: 'snowman', scale: 0.8, opacity: 0.36 });
     expect(() => validator.validate({
       ...level,
       backgroundDecorations: [{ ...level.backgroundDecorations[0], id: 'floor' }],
@@ -77,6 +79,10 @@ describe('LevelValidator', () => {
     expect(() => validator.validate({
       ...level,
       backgroundDecorations: [{ id: 'meteor-shower-edge', type: 'meteorShower', x: 900, y: 160 }],
+    })).toThrow(/complete visual must stay inside world bounds/);
+    expect(() => validator.validate({
+      ...level,
+      backgroundDecorations: [{ id: 'snowman-edge', type: 'snowman', x: 20, y: 190 }],
     })).toThrow(/complete visual must stay inside world bounds/);
   });
 

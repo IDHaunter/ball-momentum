@@ -270,6 +270,7 @@ export class GameplayScene extends Phaser.Scene {
       const snapshot = this.ball.snapshot;
       const speedPxPerSecond = Math.hypot(snapshot.velocity.x, snapshot.velocity.y);
       this.ballVisual?.update(delta / 1000, snapshot.position.x, snapshot.position.y, snapshot.angle, speedPxPerSecond);
+      this.levelBuilder?.updateBackgroundDecorationPlayerPosition(snapshot.position, delta);
       this.cameraController.update(snapshot.position.x, snapshot.position.y);
     }
     this.debugRenderer.update(this.gameRegistry.flow.state, this.currentLevelId, this.ball, stepMs, this.lastSubsteps);

@@ -1573,12 +1573,12 @@
       "palette": "autumn"
     },
     {
-      "id": "forest-pine-slope",
-      "type": "pineTree",
-      "x": 1490,
+      "id": "ice-snowman",
+      "type": "snowman",
+      "x": 1405,
       "y": 880,
-      "scale": 0.74,
-      "opacity": 0.32
+      "scale": 0.78,
+      "opacity": 0.36
     },
     {
       "id": "forest-leafy-step",

@@ -298,7 +298,7 @@ const decorationSchema = z.object({
 
 const backgroundDecorationSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower']),
+  type: z.enum(['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower', 'snowman']),
   x: z.number().finite(),
   y: z.number().finite(),
   scale: z.number().finite().min(0.25).max(3).optional(),

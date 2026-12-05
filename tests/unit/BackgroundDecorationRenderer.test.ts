@@ -83,6 +83,7 @@ const definitions: BackgroundDecorationDefinition[] = [
   { id: 'planet', type: 'planet', x: 540, y: 110, palette: 'alien' },
   { id: 'stars', type: 'starCluster', x: 720, y: 100 },
   { id: 'meteor-shower', type: 'meteorShower', x: 860, y: 150, opacity: 0.16 },
+  { id: 'snowman', type: 'snowman', x: 940, y: 280, scale: 0.8, opacity: 0.36 },
 ];
 
 describe('BackgroundDecorationRenderer', () => {
@@ -93,8 +94,8 @@ describe('BackgroundDecorationRenderer', () => {
     renderer.render(definitions);
 
     const backgroundRoots = harness.roots.filter((root) => root.depth !== undefined);
-    expect(backgroundRoots).toHaveLength(6);
-    expect(backgroundRoots.map((root) => root.depth)).toEqual([-50, -50, -50, -50, -50, -50]);
+    expect(backgroundRoots).toHaveLength(7);
+    expect(backgroundRoots.map((root) => root.depth)).toEqual([-50, -50, -50, -50, -50, -50, -50]);
     expect(backgroundRoots.every((root) => root.children.length > 0)).toBe(true);
     expect(harness.tweenConfigs.length).toBeGreaterThanOrEqual(12);
     expect(harness.tweenConfigs.filter((config) => config.yoyo === false
@@ -192,6 +193,100 @@ describe('BackgroundDecorationRenderer', () => {
     expect(flightTweens.every((config) => typeof config.duration === 'number' && config.duration < 1800
       && config.alpha === 0.24 && typeof config.onRepeat === 'function')).toBe(true);
     expect(new Set(flightTweens.map((config) => config.x)).size).toBeGreaterThan(1);
+    renderer.destroy();
+  });
+
+  it('draws a goofy snowman with twig arms, a carrot nose, scarf, hat, and subtle idle motion', () => {
+    const harness = createHarness();
+    const renderer = new BackgroundDecorationRenderer(harness.scene);
+    renderer.render(definitions);
+
+    const snowmanRoot = harness.roots.find((root) => root.depth === -50 && root.x === 940);
+    expect(snowmanRoot).toBeDefined();
+    expect(snowmanRoot!.children.length).toBeGreaterThanOrEqual(6);
+
+    const snowmanGraphics = snowmanRoot!.children
+      .map((child) => harness.graphicsRecords.find((record) => record.object === child))
+      .filter((record): record is FakeGraphicsRecord => record !== undefined);
+    expect(snowmanGraphics.some((record) => record.calls.some((call) => call.name === 'fillCircle'
+      && call.args[0] === 0 && call.args[1] === -29 && call.args[2] === 25.5))).toBe(true);
+    const bodyGraphics = snowmanGraphics.find((record) => record.calls.some((call) => call.name === 'fillCircle'
+      && call.args[0] === 0 && call.args[1] === -29));
+    expect(bodyGraphics).toBeDefined();
+    const snowballCircles = bodyGraphics!.calls.filter((call) => call.name === 'fillCircle').slice(0, 3);
+    expect(snowballCircles).toHaveLength(3);
+    for (let index = 0; index < snowballCircles.length - 1; index += 1) {
+      const first = snowballCircles[index].args.map(Number);
+      const second = snowballCircles[index + 1].args.map(Number);
+      expect(Math.hypot(first[0] - second[0], first[1] - second[1]))
+        .toBeGreaterThanOrEqual(first[2] + second[2]);
+    }
+    expect(snowmanGraphics.some((record) => record.calls.some((call) => call.name === 'lineTo'
+      && call.args[0] === 35 && call.args[1] === -111))).toBe(true);
+    expect(snowmanGraphics.every((record) => !record.calls.some((call) => call.name === 'fillCircle'
+      && [-59, -43, -27].includes(Number(call.args[1]))))).toBe(true);
+
+    const eyeContainers = snowmanRoot!.children.filter((child) => {
+      const container = child as FakeContainer;
+      return (container.x === -7 && container.y === -123) || (container.x === 7 && container.y === -121);
+    }) as FakeContainer[];
+    expect(eyeContainers).toHaveLength(2);
+    expect(eyeContainers.every((eye) => eye.children.length === 2)).toBe(true);
+    expect(snowmanRoot!.children.some((child) => (child as FakeContainer).children.length > 0)).toBe(true);
+    const scarfRoot = harness.roots.find((item) => item.x === 0 && item.y === -96);
+    expect(scarfRoot).toBeDefined();
+    const scarfBandGraphics = harness.graphicsRecords.find((record) => record.object === scarfRoot!.children[0]);
+    expect(scarfBandGraphics?.calls).toContainEqual({ name: 'fillRoundedRect', args: [-14, -3.5, 28, 7, 3.5] });
+    expect(harness.tweenConfigs.some((config) => config.duration === 3000 && config.angle === 3.2)).toBe(true);
+    expect(harness.tweenConfigs.some((config) => config.duration === 3600 && config.angle === -9.5)).toBe(true);
+
+    const leftPupil = eyeContainers[0].children[1] as FakeContainer;
+    const rightPupil = eyeContainers[1].children[1] as FakeContainer;
+    renderer.updatePlayerPosition(1500, 280, 16);
+    expect(leftPupil.x).toBeGreaterThan(0);
+    expect(leftPupil.x).toBeLessThan(2.1);
+    for (let frame = 0; frame < 20; frame += 1) renderer.updatePlayerPosition(1500, 280, 16);
+    expect(leftPupil.x).toBeGreaterThan(1.9);
+    expect(rightPupil.x).toBeGreaterThan(1.9);
+    expect(Math.hypot(leftPupil.x, leftPupil.y)).toBeLessThanOrEqual(2.1);
+    expect(Math.hypot(rightPupil.x, rightPupil.y)).toBeLessThanOrEqual(2.1);
+
+    renderer.setReducedMotion(true);
+    expect(leftPupil.x).toBe(0);
+    expect(leftPupil.y).toBe(0);
+    expect(rightPupil.x).toBe(0);
+    expect(rightPupil.y).toBe(0);
+    renderer.updatePlayerPosition(100, 280, 1000);
+    expect(leftPupil.x).toBe(0);
+    expect(rightPupil.x).toBe(0);
+    renderer.destroy();
+  });
+
+
+  it('makes the snowman pupils smoothly follow the player without leaving the eyes', () => {
+    const harness = createHarness();
+    const renderer = new BackgroundDecorationRenderer(harness.scene);
+    renderer.render(definitions);
+
+    const snowmanRoot = harness.roots.find((root) => root.depth === -50 && root.x === 940);
+    expect(snowmanRoot).toBeDefined();
+    const eyes = snowmanRoot!.children.filter((child) => {
+      const eye = child as FakeContainer;
+      return eye.y < -115 && eye.y > -130 && Math.abs(eye.x) < 10 && eye.children.length === 2;
+    }) as FakeContainer[];
+    const pupils = eyes.map((eye) => eye.children[1] as FakeContainer);
+    expect(pupils).toHaveLength(2);
+
+    renderer.updatePlayerPosition(100, 0, 16);
+    expect(pupils.every((pupil) => pupil.x < 0)).toBe(true);
+    expect(pupils.every((pupil) => pupil.x > -2.1)).toBe(true);
+    for (let frame = 0; frame < 20; frame += 1) renderer.updatePlayerPosition(100, 0, 16);
+    expect(pupils.every((pupil) => pupil.x < -1.9)).toBe(true);
+    expect(pupils.every((pupil) => Math.hypot(pupil.x, pupil.y) <= 2.1)).toBe(true);
+
+    renderer.updatePlayerPosition(1500, 0, 250);
+    expect(pupils.every((pupil) => pupil.x > 0)).toBe(true);
+    expect(pupils.every((pupil) => Math.hypot(pupil.x, pupil.y) <= 2.1)).toBe(true);
     renderer.destroy();
   });
 

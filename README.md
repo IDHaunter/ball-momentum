@@ -174,6 +174,7 @@ The built-in library contains:
 - `planet` — a softly glowing planet with a correctly layered, centred ring and a gently drifting moon. The ring has only a subtle breathing shimmer.
 - `starCluster` — small stars that gently twinkle.
 - `meteorShower` — a quiet sky zone with four small star-headed meteors. They cross briefly in occasional groups, then remain absent for long, staggered intervals.
+- `snowman` — a lopsided, slightly silly snowman with separated snowballs, twig arms, oversized googly eyes that smoothly follow the player, a long carrot nose, a crooked hat, and a compact softly fluttering scarf. Body buttons are intentionally omitted so they cannot be mistaken for facial features.
 
 Example:
 
@@ -184,12 +185,13 @@ Example:
     { "id": "odd-house", "type": "weirdHouse", "x": 820, "y": 700, "palette": "autumn" },
     { "id": "planet", "type": "planet", "x": 1450, "y": 230, "scale": 0.8, "palette": "alien" },
     { "id": "stars", "type": "starCluster", "x": 1710, "y": 260 },
-    { "id": "meteor-shower", "type": "meteorShower", "x": 2050, "y": 190, "scale": 0.8, "opacity": 0.18 }
+    { "id": "meteor-shower", "type": "meteorShower", "x": 2050, "y": 190, "scale": 0.8, "opacity": 0.18 },
+    { "id": "snowman", "type": "snowman", "x": 2280, "y": 700, "scale": 0.8, "opacity": 0.36 }
   ]
 }
 ```
 
-`x`/`y` are world pixels. Trees and houses use a bottom-centre ground anchor; planets, star clusters, and meteor shower zones use their visual centre. A meteor shower zone spans roughly 560 × 340 px at scale 1; four small star-headed meteors use separate diagonal paths and long staggered repeat delays, so the sky stays quiet between brief groups. Keep zones in open sky and use low opacity (around 0.18). `scale` is uniform (0.25–3, default 1), `opacity` is capped at 0.7 (default 0.32) to keep scenery subdued, `rotation` is an optional visual tilt in degrees, and `palette` can be `forest`, `autumn`, or `alien`. The gentle idle animation respects the game's Reduced Motion preference. The Physics Sandbox contains examples of all six library items across its course. Existing `decorations` remain available for foreground labels and simple generic markers; use `backgroundDecorations` for atmospheric scenery.
+`x`/`y` are world pixels. Trees, houses, and snowmen use a bottom-centre ground anchor; planets, star clusters, and meteor shower zones use their visual centre. A meteor shower zone spans roughly 560 × 340 px at scale 1; four small star-headed meteors use separate diagonal paths and long staggered repeat delays, so the sky stays quiet between brief groups. Keep zones in open sky and use low opacity (around 0.18). `scale` is uniform (0.25–3, default 1), `opacity` is capped at 0.7 (default 0.32) to keep scenery subdued, `rotation` is an optional visual tilt in degrees, and `palette` can be `forest`, `autumn`, or `alien`. The gentle idle animation and player-following eye motion respect the game's Reduced Motion preference. The Physics Sandbox contains examples of all seven library items across its course. Existing `decorations` remain available for foreground labels and simple generic markers; use `backgroundDecorations` for atmospheric scenery.
 
 ## Editing levels
 

@@ -38,6 +38,8 @@ interface AnimationSpec {
 interface DecorationRecord {
   root: Phaser.GameObjects.Container;
   animations: AnimationSpec[];
+  lookAtPlayer?: (playerX: number, playerY: number, deltaMs: number) => void;
+  resetPlayerLook?: () => void;
 }
 
 const PALETTES: Record<PaletteName, DecorationPalette> = {
@@ -99,6 +101,11 @@ export class BackgroundDecorationRenderer {
     else for (const record of this.records) this.startAnimations(record);
   }
 
+  updatePlayerPosition(playerX: number, playerY: number, deltaMs: number): void {
+    if (this.reducedMotion) return;
+    for (const record of this.records) record.lookAtPlayer?.(playerX, playerY, deltaMs);
+  }
+
   clear(): void {
     for (const record of this.records) {
       for (const animation of record.animations) this.scene.tweens.killTweensOf(animation.target);
@@ -127,6 +134,7 @@ export class BackgroundDecorationRenderer {
       case 'planet': this.drawPlanet(root, record, palette, definition.id); break;
       case 'starCluster': this.drawStarCluster(root, record, definition.id); break;
       case 'meteorShower': this.drawMeteorShower(root, record, definition.id); break;
+      case 'snowman': this.drawSnowman(root, record, definition.id); break;
     }
 
     if (!this.reducedMotion) this.startAnimations(record);
@@ -443,6 +451,189 @@ export class BackgroundDecorationRenderer {
     }
   }
 
+  private drawSnowman(root: Phaser.GameObjects.Container, record: DecorationRecord, id: string): void {
+    const shadow = this.scene.add.graphics();
+    shadow.fillStyle(0x9bb7c8, 0.26);
+    shadow.fillEllipse(0, -8, 82, 12);
+    root.add(shadow);
+
+    // Thin, uneven twig arms sit behind the snowballs so the mascot remains
+    // readable without looking like a gameplay obstacle.
+    const arms = this.scene.add.graphics();
+    arms.lineStyle(5, 0x665848, 0.78);
+    arms.beginPath();
+    arms.moveTo(-17, -78);
+    arms.lineTo(-43, -91);
+    arms.lineTo(-54, -106);
+    arms.moveTo(-43, -91);
+    arms.lineTo(-59, -89);
+    arms.moveTo(18, -80);
+    arms.lineTo(43, -87);
+    arms.lineTo(55, -101);
+    arms.moveTo(43, -87);
+    arms.lineTo(59, -84);
+    arms.strokePath();
+    root.add(arms);
+
+    const body = this.scene.add.graphics();
+    body.fillStyle(0xa9c5d3, 0.38);
+    // Keep the three snowballs visually separate. Their edges nearly touch,
+    // but no translucent fills overlap and create a darker waist band.
+    body.fillCircle(0, -29, 25.5);
+    body.fillCircle(-2, -78, 21.5);
+    body.fillCircle(3, -118, 17.5);
+    body.fillStyle(0xe4f0f3, 0.9);
+    body.fillCircle(-3, -31, 23.5);
+    body.fillCircle(-5, -79, 19.3);
+    body.fillCircle(1, -118, 15.7);
+    body.fillStyle(0xffffff, 0.42);
+    body.fillEllipse(-12, -42, 17, 8.5);
+    body.fillEllipse(-12, -87, 12, 6.5);
+    body.fillEllipse(-5, -128, 8, 4);
+    body.lineStyle(1.5, 0x9fb8c5, 0.5);
+    body.strokeCircle(0, -29, 25.5);
+    body.strokeCircle(-2, -78, 21.5);
+    body.strokeCircle(3, -118, 17.5);
+    root.add(body);
+
+    // A compact neck band and a short, recognizable scarf tail. The band is
+    // deliberately narrow so it does not read as a large patch on the torso.
+    const scarf = this.scene.add.container(0, -96);
+    const scarfBand = this.scene.add.graphics();
+    scarfBand.fillStyle(0x9d675f, 0.82);
+    scarfBand.fillRoundedRect(-14, -3.5, 28, 7, 3.5);
+    scarfBand.lineStyle(1, 0xe4c6a9, 0.38);
+    scarfBand.strokeRoundedRect(-14, -3.5, 28, 7, 3.5);
+    scarf.add(scarfBand);
+    const scarfTail = this.scene.add.container(9, 2);
+    const tailGraphics = this.scene.add.graphics();
+    tailGraphics.fillStyle(0x9d675f, 0.82);
+    tailGraphics.beginPath();
+    tailGraphics.moveTo(-1, -2);
+    tailGraphics.lineTo(8, 0);
+    tailGraphics.lineTo(12, 14);
+    tailGraphics.lineTo(5, 10);
+    tailGraphics.closePath();
+    tailGraphics.fillPath();
+    tailGraphics.lineStyle(1, 0xe4c6a9, 0.35);
+    tailGraphics.beginPath();
+    tailGraphics.moveTo(4, 3);
+    tailGraphics.lineTo(7, 10);
+    tailGraphics.strokePath();
+    scarfTail.add(tailGraphics);
+    scarf.add(scarfTail);
+    root.add(scarf);
+    this.addAnimation(record, scarfTail, `${id}-scarf`, { angleTo: 3.2, duration: 3000 });
+
+    // Oversized, slightly mismatched googly eyes make the snowman look a bit
+    // daft. Pupils are separate containers so they can follow the player.
+    const createEye = (x: number, y: number, radius: number, pupilRadius: number) => {
+      const eye = this.scene.add.container(x, y);
+      const sclera = this.scene.add.graphics();
+      sclera.fillStyle(0xf7fbf8, 0.96);
+      sclera.fillCircle(0, 0, radius);
+      sclera.lineStyle(1.1, 0x8ea7b3, 0.66);
+      sclera.strokeCircle(0, 0, radius);
+      sclera.fillStyle(0xffffff, 0.82);
+      sclera.fillCircle(-radius * 0.32, -radius * 0.36, radius * 0.2);
+      eye.add(sclera);
+
+      const pupil = this.scene.add.container(0, 0);
+      const pupilGraphics = this.scene.add.graphics();
+      pupilGraphics.fillStyle(0x263640, 0.98);
+      pupilGraphics.fillCircle(0, 0, pupilRadius);
+      pupilGraphics.fillStyle(0xffffff, 0.9);
+      pupilGraphics.fillCircle(-pupilRadius * 0.34, -pupilRadius * 0.4, Math.max(0.7, pupilRadius * 0.28));
+      pupil.add(pupilGraphics);
+      eye.add(pupil);
+      root.add(eye);
+      return pupil;
+    };
+
+    const leftPupil = createEye(-7, -123, 6.1, 2.8);
+    const rightPupil = createEye(7, -121, 5.7, 2.6);
+    let leftOffsetX = 0;
+    let leftOffsetY = 0;
+    let rightOffsetX = 0;
+    let rightOffsetY = 0;
+    const maxPupilTravel = 2.1;
+
+    record.lookAtPlayer = (playerX, playerY, deltaMs) => {
+      const smoothing = 1 - Math.exp(-Math.max(0, deltaMs) / 75);
+      const getTargetOffset = (eyeX: number, eyeY: number): { x: number; y: number } => {
+        const dx = playerX - (root.x + eyeX);
+        const dy = playerY - (root.y + eyeY);
+        const distance = Math.hypot(dx, dy);
+        if (distance < 0.001) return { x: 0, y: 0 };
+        const strength = Math.min(1, distance / 90);
+        return {
+          x: (dx / distance) * maxPupilTravel * strength,
+          y: (dy / distance) * maxPupilTravel * strength,
+        };
+      };
+
+      const leftTarget = getTargetOffset(-7, -123);
+      leftOffsetX += (leftTarget.x - leftOffsetX) * smoothing;
+      leftOffsetY += (leftTarget.y - leftOffsetY) * smoothing;
+      leftPupil.setX(leftOffsetX);
+      leftPupil.setY(leftOffsetY);
+
+      const rightTarget = getTargetOffset(7, -121);
+      rightOffsetX += (rightTarget.x - rightOffsetX) * smoothing;
+      rightOffsetY += (rightTarget.y - rightOffsetY) * smoothing;
+      rightPupil.setX(rightOffsetX);
+      rightPupil.setY(rightOffsetY);
+    };
+    record.resetPlayerLook = () => {
+      leftOffsetX = 0;
+      leftOffsetY = 0;
+      rightOffsetX = 0;
+      rightOffsetY = 0;
+      leftPupil.setX(0);
+      leftPupil.setY(0);
+      rightPupil.setX(0);
+      rightPupil.setY(0);
+    };
+
+    const face = this.scene.add.graphics();
+    // The carrot is deliberately too long and the crooked smile stays subtle.
+    face.fillStyle(0xf0a15e, 0.92);
+    face.beginPath();
+    face.moveTo(14, -116);
+    face.lineTo(35, -111);
+    face.lineTo(14, -111);
+    face.closePath();
+    face.fillPath();
+    face.lineStyle(2, 0x48525a, 0.8);
+    face.beginPath();
+    face.moveTo(-5, -108);
+    face.lineTo(0, -105);
+    face.lineTo(7, -107);
+    face.strokePath();
+    root.add(face);
+
+    const hat = this.scene.add.container(-1, -132).setAngle(-7);
+    const hatGraphics = this.scene.add.graphics();
+    hatGraphics.fillStyle(0x465b68, 0.88);
+    hatGraphics.fillRoundedRect(-19, -5, 38, 6, 3);
+    hatGraphics.fillRoundedRect(-12, -25, 23, 21, 4);
+    hatGraphics.fillStyle(0xd2a46f, 0.82);
+    hatGraphics.fillRoundedRect(-12, -10, 23, 4, 2);
+    hatGraphics.lineStyle(1.2, 0xdce9ec, 0.42);
+    hatGraphics.strokeRoundedRect(-19, -5, 38, 6, 3);
+    hat.add(hatGraphics);
+    root.add(hat);
+    this.addAnimation(record, hat, `${id}-hat`, { angleTo: -9.5, duration: 3600 });
+
+    const details = this.scene.add.graphics();
+    details.fillStyle(0x8cb1c2, 0.42);
+    details.fillCircle(-25, -19, 3);
+    details.fillCircle(22, -35, 2.5);
+    details.fillStyle(0xffffff, 0.46);
+    details.fillCircle(-33, -55, 2);
+    root.add(details);
+  }
+
   private addAnimation(
     record: DecorationRecord,
     target: Phaser.GameObjects.Container,
@@ -498,6 +689,7 @@ export class BackgroundDecorationRenderer {
         animation.target.setY(animation.baseY);
         animation.target.setAlpha(animation.baseAlpha);
       }
+      record.resetPlayerLook?.();
     }
   }
 }

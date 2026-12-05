@@ -318,10 +318,13 @@ export class LevelValidator {
     for (const decoration of level.backgroundDecorations ?? []) {
       addId(decoration.id, `backgroundDecorations.${decoration.id}`);
       const scale = decoration.scale ?? 1;
-      const halfWidth = decoration.type === 'meteorShower' ? 280 : decoration.type === 'planet' ? 100 : decoration.type === 'starCluster' ? 80 : 72;
+      const halfWidth = decoration.type === 'meteorShower' ? 280 : decoration.type === 'planet' ? 100
+        : decoration.type === 'starCluster' ? 80 : decoration.type === 'snowman' ? 62 : 72;
       const height = decoration.type === 'pineTree' ? 155 : decoration.type === 'leafyTree' ? 165
-        : decoration.type === 'weirdHouse' ? 190 : decoration.type === 'planet' ? 200 : decoration.type === 'meteorShower' ? 340 : 100;
-      const isGroundAnchored = decoration.type === 'pineTree' || decoration.type === 'leafyTree' || decoration.type === 'weirdHouse';
+        : decoration.type === 'weirdHouse' ? 190 : decoration.type === 'snowman' ? 158
+          : decoration.type === 'planet' ? 200 : decoration.type === 'meteorShower' ? 340 : 100;
+      const isGroundAnchored = decoration.type === 'pineTree' || decoration.type === 'leafyTree'
+        || decoration.type === 'weirdHouse' || decoration.type === 'snowman';
       const top = isGroundAnchored ? decoration.y - height * scale : decoration.y - (height * scale) / 2;
       const bottom = isGroundAnchored ? decoration.y : decoration.y + (height * scale) / 2;
       if (decoration.x - halfWidth * scale < 0 || decoration.x + halfWidth * scale > level.world.width

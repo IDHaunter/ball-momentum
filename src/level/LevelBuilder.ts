@@ -253,6 +253,10 @@ export class LevelBuilder {
     this.rocketRenderer.setPassengerBallAppearance(skin, radiusPx);
   }
 
+  updateBackgroundDecorationPlayerPosition(position: Vector2, deltaMs: number): void {
+    this.backgroundDecorationRenderer.updatePlayerPosition(position.x, position.y, deltaMs);
+  }
+
   setReducedMotion(enabled: boolean): void {
     this.poopPickupRenderer.setReducedMotion(enabled);
     this.partyPopperRenderer.setReducedMotion(enabled);
