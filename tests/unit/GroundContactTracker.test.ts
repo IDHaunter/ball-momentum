@@ -36,6 +36,34 @@ describe('GroundContactTracker', () => {
     expect(normal?.y).toBeCloseTo(-0.9367496998, 5);
   });
 
+  it('tracks the velocity of a moving rolling-object support', () => {
+    const tracker = new GroundContactTracker(createPhysicsConfig());
+    tracker.handle({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'rolling-stone',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 125, y: 18 },
+      impactSpeed: 0,
+    }, 100);
+
+    expect(tracker.isGrounded(100)).toBe(true);
+    expect(tracker.getSupportVelocity(100)).toEqual({ x: 125, y: 18 });
+  });
+
+  it('identifies an active rolling-object support', () => {
+    const tracker = new GroundContactTracker(createPhysicsConfig());
+    tracker.handle({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'rolling-stone',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 45, y: 0 },
+      impactSpeed: 0,
+    }, 100);
+
+    expect(tracker.getRollingObjectSupportId(100)).toBe('rolling-stone');
+    expect(tracker.hasRollingObjectSupport(100)).toBe(true);
+  });
+
   it('retains support only for the configured grace interval', () => {
     const tracker = new GroundContactTracker(createPhysicsConfig());
     tracker.handle({

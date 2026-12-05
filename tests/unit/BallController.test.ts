@@ -381,6 +381,128 @@ describe('BallController', () => {
     ball.dispose();
   });
 
+  it('bounces away from a moving rolling stone using the stone velocity as the reference frame', () => {
+    const world = new FakeWorld();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, new GameClock(), { x: 20, y: 20 });
+    ball.currentBody.setVelocity({ x: 0, y: 0 });
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_STARTED',
+      terrainId: 'rolling-stone',
+      supportNormal: { x: -1, y: 0 },
+      surfaceVelocity: { x: -220, y: 0 },
+      impactSpeed: 220,
+    });
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'rolling-stone',
+      normal: { x: -1, y: 0 },
+      incomingVelocity: { x: 0, y: 0 },
+      surfaceVelocity: { x: -220, y: 0 },
+      contactPoint: { x: 20, y: 20 },
+      impactSpeed: 220,
+      penetrationDepth: 2,
+      reboundKind: 'rollingObject',
+    });
+
+    ball.stepAfterPhysics();
+    expect(ball.snapshot.velocity.x).toBeLessThan(-220);
+    expect(ball.state.grounded).toBe(false);
+    ball.dispose();
+  });
+
+  it('gives a light side impact against a rolling stone a visible rebound', () => {
+    const world = new FakeWorld();
+    const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
+    ball.currentBody.setVelocity({ x: 0, y: 0 });
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'rolling-stone',
+      normal: { x: -1, y: 0 },
+      incomingVelocity: { x: 0, y: 0 },
+      surfaceVelocity: { x: -8, y: 0 },
+      contactPoint: { x: 20, y: 20 },
+      impactSpeed: 8,
+      penetrationDepth: 1,
+      reboundKind: 'rollingObject',
+    });
+
+    ball.stepAfterPhysics();
+    expect(ball.snapshot.velocity.x).toBeLessThan(-30);
+    expect(ball.state.grounded).toBe(false);
+    ball.dispose();
+  });
+
+  it('gives a hard landing on a rolling stone a single controlled hop', () => {
+    const world = new FakeWorld();
+    const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
+    ball.currentBody.setVelocity({ x: 0, y: 100 });
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_STARTED',
+      terrainId: 'rolling-stone',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 0, y: 0 },
+      impactSpeed: 100,
+    });
+
+    const result = ball.stepAfterPhysics();
+    expect(result.landed).toBe(true);
+    expect(result.grounded).toBe(false);
+    expect(ball.snapshot.velocity.y).toBeLessThan(-20);
+    ball.dispose();
+  });
+
+  it('remains jumpable after a gentle landing on the top of a rolling stone', () => {
+    const world = new FakeWorld();
+    const clock = new GameClock();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, clock, { x: 20, y: 20 });
+    ball.currentBody.setVelocity({ x: 0, y: 10 });
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'rolling-stone',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 0, y: 0 },
+      impactSpeed: 10,
+    });
+
+    expect(ball.stepAfterPhysics().grounded).toBe(true);
+    ball.stepBeforePhysics([{ type: 'JUMP', strength: 1, source: 'keyboard', timestamp: 0 }]);
+    clock.advance(config.jump.anticipationMs);
+    ball.stepBeforePhysics([]);
+    expect(ball.snapshot.velocity.y).toBeLessThan(-config.jump.baseVelocity);
+    ball.dispose();
+  });
+
+  it('can jump from the top of a moving rolling stone and inherits its surface velocity', () => {
+    const world = new FakeWorld();
+    const clock = new GameClock();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, clock, { x: 20, y: 20 });
+    const surfaceVelocity = { x: 90, y: 12 };
+    // Simulate Matter transferring the rock's motion during collision
+    // resolution: the pre-step player velocity differs from the resolved one.
+    ball.currentBody.setVelocity({ x: 0, y: 0 });
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'rolling-stone',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity,
+      impactSpeed: 0,
+    });
+    ball.stepBeforePhysics([]);
+    ball.currentBody.setVelocity(surfaceVelocity);
+
+    expect(ball.stepAfterPhysics().grounded).toBe(true);
+    ball.stepBeforePhysics([{ type: 'JUMP', strength: 1, source: 'keyboard', timestamp: 0 }]);
+    clock.advance(config.jump.anticipationMs);
+    expect(ball.stepBeforePhysics([])).toBe(true);
+    expect(Math.abs(ball.snapshot.velocity.x - surfaceVelocity.x)).toBeLessThan(3);
+    expect(ball.snapshot.velocity.y).toBeLessThan(-config.jump.baseVelocity);
+    expect(ball.state.grounded).toBe(false);
+    ball.dispose();
+  });
+
   it('keeps rolling motion and spin during a low-normal-speed slope contact', () => {
     const world = new FakeWorld();
     const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });

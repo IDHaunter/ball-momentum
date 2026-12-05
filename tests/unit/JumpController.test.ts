@@ -70,6 +70,23 @@ describe('JumpController', () => {
     expect(body.velocity.x * normal.y - body.velocity.y * normal.x).toBeCloseTo(0, 5);
   });
 
+  it('inherits the velocity of a moving support when jumping from a rolling stone', () => {
+    const state = createBallState();
+    state.grounded = true;
+    const controller = new JumpController(PHYSICS_DEFAULTS, state);
+    const body = new FakeBody();
+    const surfaceVelocity = { x: 125, y: 18 };
+    body.setVelocity(surfaceVelocity);
+
+    controller.requestJump(1, 100, { x: 0, y: -1 }, surfaceVelocity);
+    expect(controller.updateBeforePhysics(160, body)).toBe(true);
+    expect(body.velocity.x).toBeCloseTo(surfaceVelocity.x, 5);
+    expect(body.velocity.y).toBeCloseTo(
+      surfaceVelocity.y - PHYSICS_DEFAULTS.jump.baseVelocity * PHYSICS_DEFAULTS.jump.maxStrengthMultiplier,
+      5,
+    );
+  });
+
   it('accepts a jump during coyote time', () => {
     const state = createBallState();
     state.lastGroundedAtMs = 1000;

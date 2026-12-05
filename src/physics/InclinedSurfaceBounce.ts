@@ -57,3 +57,25 @@ export function isGroundedUphillRampApproach(
   const minimumUphillSpeed = Math.max(18, incomingSpeed * 0.05);
   return Number.isFinite(uphillSpeed) && uphillSpeed >= minimumUphillSpeed;
 }
+
+/**
+ * Rolling stones need a lighter contact threshold than static walls. Their
+ * curved surface and angular motion can spread an impact over several frames,
+ * so use the velocity relative to the stone and avoid requiring a hard wall hit.
+ */
+export const MIN_ROLLING_OBJECT_IMPACT_SPEED = 7;
+export const ROLLING_OBJECT_IMPACT_SPEED_RATIO = 0.02;
+export const MIN_ROLLING_OBJECT_LANDING_IMPACT_SPEED = 24;
+export const MIN_ROLLING_OBJECT_LANDING_REBOUND_SPEED = 20;
+
+export function isMeaningfulRollingObjectImpact(
+  normalImpactSpeed: number,
+  relativeVelocity: { x: number; y: number },
+): boolean {
+  const relativeSpeed = Math.hypot(relativeVelocity.x, relativeVelocity.y);
+  const threshold = Math.max(
+    MIN_ROLLING_OBJECT_IMPACT_SPEED,
+    relativeSpeed * ROLLING_OBJECT_IMPACT_SPEED_RATIO,
+  );
+  return Number.isFinite(normalImpactSpeed) && normalImpactSpeed >= threshold;
+}

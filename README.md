@@ -63,7 +63,7 @@ Example level definition:
 
 ## Rolling objects
 
-Levels can define passive dynamic round bodies in a top-level `rollingObjects` array. They are active immediately, respond to gravity, roll with angular motion, and collide with terrain, the player, movable crates, bombs, enemies, and other rolling objects. `appearance` currently supports `stone` and `snow`; it changes only the canvas texture, while the same circular Matter body and physics parameters are used for both. A sufficiently energetic impact against breakable glass uses the rolling object's own mass and incoming speed along the collision normal, then removes the glass and lets the object continue with the configured velocity retention.
+Levels can define passive dynamic round bodies in a top-level `rollingObjects` array. They are active immediately, respond to gravity, roll with angular motion, and collide with terrain, the player, movable crates, bombs, enemies, and other rolling objects. Player contacts use the rolling body's linear and angular velocity at the contact point: side impacts rebound relative to the moving stone, while its upper arc acts as a jumpable support and can produce one controlled hop on a firm landing. `appearance` currently supports `stone` and `snow`; it changes only the canvas texture, while the same circular Matter body and physics parameters are used for both. A sufficiently energetic impact against breakable glass uses the rolling object's own mass and incoming speed along the collision normal, then removes the glass and lets the object continue with the configured velocity retention.
 
 ```json
 {

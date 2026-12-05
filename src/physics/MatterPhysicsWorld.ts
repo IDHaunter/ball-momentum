@@ -389,6 +389,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   private readonly factory: MatterFactoryLike;
   private preStepBallVelocity: Vector2 | null = null;
   private readonly preStepVelocities = new Map<MatterBodyLike, Vector2>();
+  private readonly preStepAngularVelocities = new Map<MatterBodyLike, number>();
 
   constructor(private readonly scene: object) {
     const matter = (scene as unknown as MatterSceneLike).matter;
@@ -411,9 +412,11 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     this.updatePlatformSwitchesBeforeStep(fixedStepMs);
     this.updateBotsBeforeStep();
     this.preStepVelocities.clear();
+    this.preStepAngularVelocities.clear();
     for (const [body, meta] of this.metadata.entries()) {
       if (meta.kind === 'ball' || meta.kind === 'bot' || meta.kind === 'bird' || meta.kind === 'movable' || meta.kind === 'rollingObject' || meta.kind === 'bomb' || meta.kind === 'vomitEnemy' || meta.kind === 'demon' || meta.kind === 'radiationEnemy' || meta.kind === 'radiationFragment' || meta.kind === 'artilleryCannon' || meta.kind === 'cannonball') {
         this.preStepVelocities.set(body, PhysicsAdapter.fromMatterVelocity(body.velocity));
+        this.preStepAngularVelocities.set(body, body.angularVelocity);
       }
     }
     const velocity = this.ballObject?.body.velocity;
@@ -423,6 +426,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     } finally {
       this.preStepBallVelocity = null;
       this.preStepVelocities.clear();
+      this.preStepAngularVelocities.clear();
     }
     // Let Matter resolve the contact first so the shell transfers its impact
     // impulse before it is removed from the world.
@@ -1751,7 +1755,9 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       this.handleBotCollision(pair, phase);
       this.handleRollingObjectCollision(pair, phase);
       this.handleCollectibleCollision(pair, phase);
-      const mapped = this.mapper.mapPair(pair, phase, this.preStepBallVelocity, this.preStepVelocities);
+      const mapped = this.mapper.mapPair(
+        pair, phase, this.preStepBallVelocity, this.preStepVelocities, this.preStepAngularVelocities,
+      );
       for (const item of mapped) {
         if (item.type === 'SPIKE_ENTITY_HIT') {
           const victimKey = `${item.entityKind}:${item.entityId}`;

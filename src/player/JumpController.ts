@@ -12,14 +12,20 @@ export class JumpController {
   private launchAtMs: number | null = null;
   private launchStrength = 0.5;
   private launchSupportNormal: Vector2 | null = null;
+  private launchSupportVelocity: Vector2 | null = null;
 
   constructor(private readonly config: PhysicsConfig, private readonly state: BallState) {}
 
-  requestJump(strength: number, nowMs: number, supportNormal: Vector2 | null = null): void {
+  requestJump(
+    strength: number,
+    nowMs: number,
+    supportNormal: Vector2 | null = null,
+    supportVelocity: Vector2 | null = null,
+  ): void {
     if (this.launchAtMs !== null) return;
     const withinCoyote = nowMs - this.state.lastGroundedAtMs <= this.config.jump.coyoteTimeMs;
     if (this.state.grounded || withinCoyote) {
-      this.scheduleLaunch(strength, nowMs, supportNormal);
+      this.scheduleLaunch(strength, nowMs, supportNormal, supportVelocity);
       return;
     }
     this.state.pendingJumpUntilMs = nowMs + this.config.jump.bufferTimeMs;
@@ -34,8 +40,17 @@ export class JumpController {
       clamp(this.launchStrength, 0, 1),
     );
     const current = body.getSnapshot().velocity;
+    const supportVelocity = this.launchSupportVelocity ?? { x: 0, y: 0 };
+    const relativeCurrent = {
+      x: current.x - supportVelocity.x,
+      y: current.y - supportVelocity.y,
+    };
     const launchSpeed = this.config.jump.baseVelocity * multiplier;
-    body.setVelocity(this.getLaunchVelocity(launchSpeed, current));
+    const relativeLaunch = this.getLaunchVelocity(launchSpeed, relativeCurrent);
+    body.setVelocity({
+      x: relativeLaunch.x + supportVelocity.x,
+      y: relativeLaunch.y + supportVelocity.y,
+    });
     body.setAwake();
     this.state.grounded = false;
     this.state.takeoffAtMs = nowMs;
@@ -44,16 +59,21 @@ export class JumpController {
     this.state.pendingJumpUntilMs = null;
     this.launchAtMs = null;
     this.launchSupportNormal = null;
+    this.launchSupportVelocity = null;
     return true;
   }
 
-  onLanding(nowMs: number, supportNormal: Vector2 | null = null): void {
+  onLanding(
+    nowMs: number,
+    supportNormal: Vector2 | null = null,
+    supportVelocity: Vector2 | null = null,
+  ): void {
     this.state.lastGroundedAtMs = nowMs;
     this.state.airBoostAvailable = false;
     this.state.airBoostUsed = false;
     this.state.takeoffAtMs = null;
     if (this.state.pendingJumpUntilMs !== null && this.state.pendingJumpUntilMs >= nowMs) {
-      this.scheduleLaunch(this.state.pendingJumpStrength, nowMs, supportNormal);
+      this.scheduleLaunch(this.state.pendingJumpStrength, nowMs, supportNormal, supportVelocity);
       this.state.pendingJumpUntilMs = null;
       this.state.pendingJumpStrength = 0.5;
     } else if (this.state.pendingJumpUntilMs !== null) {
@@ -66,6 +86,7 @@ export class JumpController {
     this.launchAtMs = null;
     this.launchStrength = 0.5;
     this.launchSupportNormal = null;
+    this.launchSupportVelocity = null;
     this.state.pendingJumpUntilMs = null;
     this.state.pendingJumpStrength = 0.5;
     this.state.takeoffAtMs = null;
@@ -73,9 +94,15 @@ export class JumpController {
     this.state.airBoostUsed = false;
   }
 
-  private scheduleLaunch(strength: number, nowMs: number, supportNormal: Vector2 | null): void {
+  private scheduleLaunch(
+    strength: number,
+    nowMs: number,
+    supportNormal: Vector2 | null,
+    supportVelocity: Vector2 | null,
+  ): void {
     this.launchStrength = clamp(strength, 0, 1);
     this.launchSupportNormal = supportNormal ? { ...supportNormal } : null;
+    this.launchSupportVelocity = supportVelocity ? { ...supportVelocity } : null;
     this.launchAtMs = nowMs + this.config.jump.anticipationMs;
   }
 

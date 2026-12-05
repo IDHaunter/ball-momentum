@@ -1,6 +1,6 @@
 import type { MatterBodyLike } from './MatterPhysicsBody';
 import type { PatrolGeometry, PhysicsEvent, Vector2 } from './PhysicsTypes';
-import { isMeaningfulInclinedSurfaceImpact } from './InclinedSurfaceBounce';
+import { isMeaningfulInclinedSurfaceImpact, isMeaningfulRollingObjectImpact } from './InclinedSurfaceBounce';
 
 export interface CollisionPairLike {
   bodyA: MatterBodyLike;
@@ -36,6 +36,7 @@ export class MatterCollisionMapper {
     phase: 'start' | 'active' | 'end',
     preStepBallVelocity?: Vector2 | null,
     preStepVelocities?: ReadonlyMap<MatterBodyLike, Vector2>,
+    preStepAngularVelocities?: ReadonlyMap<MatterBodyLike, number>,
   ): PhysicsEvent[] {
     const bodyA = pair.bodyA.parent && pair.bodyA.parent !== pair.bodyA ? pair.bodyA.parent : pair.bodyA;
     const bodyB = pair.bodyB.parent && pair.bodyB.parent !== pair.bodyB ? pair.bodyB.parent : pair.bodyB;
@@ -126,7 +127,7 @@ export class MatterCollisionMapper {
       return [{ type: 'BALL_ENEMY_IMPACT', enemyKind: otherMeta.kind, enemyId: otherMeta.id, normal, contactPoint, impactSpeed }];
     }
 
-    if (otherMeta.kind === 'terrain' || otherMeta.kind === 'movable' || otherMeta.kind === 'statue' || otherMeta.kind === 'rescueCage' || otherMeta.kind === 'rocketButton') {
+    if (otherMeta.kind === 'terrain' || otherMeta.kind === 'movable' || otherMeta.kind === 'statue' || otherMeta.kind === 'rescueCage' || otherMeta.kind === 'rocketButton' || otherMeta.kind === 'rollingObject') {
       if (phase === 'end') return [{ type: 'BALL_TERRAIN_CONTACT_ENDED', terrainId: otherMeta.id }];
       const n = pair.collision.normal;
       // Convert Matter's pair normal to the outward normal for the ball.
@@ -145,27 +146,60 @@ export class MatterCollisionMapper {
         normalY *= -1;
       }
       const supportNormal = { x: normalX || 0, y: normalY || 0 };
+      const supports = pair.collision.supports ?? [];
+      const activeSupports = supports.slice(0, pair.collision.supportCount ?? supports.length);
+      const contactPoint = activeSupports.length > 0
+        ? activeSupports.reduce((sum, point) => ({
+          x: sum.x + point.x / activeSupports.length,
+          y: sum.y + point.y / activeSupports.length,
+        }), { x: 0, y: 0 })
+        : {
+          x: ballBody.position.x - supportNormal.x * (ballBody.circleRadius ?? 0),
+          y: ballBody.position.y - supportNormal.y * (ballBody.circleRadius ?? 0),
+        };
       // Phaser/Matter body.velocity is the velocity at the start of the
       // current fixed step, before the solver can cancel the wall-directed
       // component. During a sustained contact, collisionActive needs this
       // pre-step sample too; reading velocity from the resolved contact would
       // incorrectly report zero and suppress the bounce.
-      const incomingVelocity = preStepBallVelocity ? { ...preStepBallVelocity } : {
-        x: ballBody.velocity.x * 60,
-        y: ballBody.velocity.y * 60,
+      const incomingVelocity = preStepVelocities?.get(ballBody)
+        ?? preStepBallVelocity
+        ?? { x: ballBody.velocity.x * 60, y: ballBody.velocity.y * 60 };
+      // A rolling stone is a moving support, not static terrain. Include both
+      // its centre velocity and the angular velocity at the actual contact
+      // point so the player inherits the surface motion of the rotating rock.
+      const surfaceCenterVelocity = otherMeta.kind === 'rollingObject'
+        ? preStepVelocities?.get(terrainBody) ?? {
+          x: terrainBody.velocity.x * 60,
+          y: terrainBody.velocity.y * 60,
+        }
+        : { x: 0, y: 0 };
+      const angularVelocity = otherMeta.kind === 'rollingObject'
+        ? (preStepAngularVelocities?.get(terrainBody) ?? terrainBody.angularVelocity) * 60
+        : 0;
+      const contactOffsetX = contactPoint.x - terrainBody.position.x;
+      const contactOffsetY = contactPoint.y - terrainBody.position.y;
+      const surfaceVelocity = {
+        x: surfaceCenterVelocity.x - angularVelocity * contactOffsetY,
+        y: surfaceCenterVelocity.y + angularVelocity * contactOffsetX,
       };
-      const speed = Math.hypot(incomingVelocity.x, incomingVelocity.y);
+      const relativeVelocity = {
+        x: incomingVelocity.x - surfaceVelocity.x,
+        y: incomingVelocity.y - surfaceVelocity.y,
+      };
+      const speed = Math.hypot(relativeVelocity.x, relativeVelocity.y);
       const events: PhysicsEvent[] = [{
         type: phase === 'start' ? 'BALL_TERRAIN_CONTACT_STARTED' : 'BALL_TERRAIN_CONTACT_ACTIVE',
         terrainId: otherMeta.id,
         supportNormal,
         impactSpeed: speed,
+        ...(otherMeta.kind === 'rollingObject' ? { surfaceVelocity: { ...surfaceVelocity } } : {}),
       }];
 
       // Movable blocks are only released by side impacts. A ball landing on
       // their top remains a normal support contact and can roll or jump from it.
       const normalImpactSpeed = -(
-        incomingVelocity.x * supportNormal.x + incomingVelocity.y * supportNormal.y
+        relativeVelocity.x * supportNormal.x + relativeVelocity.y * supportNormal.y
       );
       if (otherMeta.kind === 'movable') {
         const ballMass = ballMeta.mass ?? 1;
@@ -187,17 +221,6 @@ export class MatterCollisionMapper {
 
       // Impact energy is based on velocity along the contact normal. This
       // naturally makes glancing hits weaker than perpendicular hits.
-      const supports = pair.collision.supports ?? [];
-      const activeSupports = supports.slice(0, pair.collision.supportCount ?? supports.length);
-      const contactPoint = activeSupports.length > 0
-        ? activeSupports.reduce((sum, point) => ({
-          x: sum.x + point.x / activeSupports.length,
-          y: sum.y + point.y / activeSupports.length,
-        }), { x: 0, y: 0 })
-        : {
-          x: ballBody.position.x - supportNormal.x * (ballBody.circleRadius ?? 0),
-          y: ballBody.position.y - supportNormal.y * (ballBody.circleRadius ?? 0),
-        };
       const matchedSpring = (otherMeta.springSurfaces ?? [])
         .map((surface) => ({ surface, alignment: surface.normal.x * supportNormal.x + surface.normal.y * supportNormal.y }))
         .filter((entry) => entry.alignment >= 0.94)
@@ -247,23 +270,36 @@ export class MatterCollisionMapper {
         && Math.abs(supportNormal.x) >= MIN_INCLINED_SURFACE_NORMAL_X;
       const isNearVerticalWall = !isUpwardIncline && Math.abs(supportNormal.x) >= 0.72;
       const isMeaningfulSlopeImpact = isUpwardIncline
-        && isMeaningfulInclinedSurfaceImpact(normalImpactSpeed, incomingVelocity);
+        && isMeaningfulInclinedSurfaceImpact(normalImpactSpeed, relativeVelocity);
+      // The upper arc of a rolling stone is a support surface: landing there
+      // should establish grounded state rather than being treated as a wall hit.
+      // Side/lower-arc contacts are impacts and receive a rebound relative to the
+      // stone's actual point velocity.
+      const isRollingObjectSupport = otherMeta.kind === 'rollingObject'
+        && supportNormal.y <= -Math.cos(85 * Math.PI / 180);
+      const isRollingObjectSideImpact = otherMeta.kind === 'rollingObject'
+        && !isRollingObjectSupport
+        && isMeaningfulRollingObjectImpact(normalImpactSpeed, relativeVelocity);
       const movableImpactAccepted = otherMeta.kind === 'movable'
         && Math.abs(supportNormal.x) >= 0.72
         && normalImpactSpeed > 0.1
         && 0.5 * (ballMeta.mass ?? 1) * normalImpactSpeed ** 2 >= (otherMeta.minimumImpactEnergy ?? Number.POSITIVE_INFINITY);
       if (!springCanActivate && !movableImpactAccepted
-        && (isNearVerticalWall && normalImpactSpeed > 0.1 || isMeaningfulSlopeImpact)) {
+        && (isNearVerticalWall && normalImpactSpeed > 0.1
+          || isMeaningfulSlopeImpact || isRollingObjectSideImpact)) {
         events.push({
           type: 'BALL_WALL_IMPACT',
           terrainId: otherMeta.id,
           normal: supportNormal,
           incomingVelocity,
+          ...(otherMeta.kind === 'rollingObject' ? { surfaceVelocity: { ...surfaceVelocity } } : {}),
           contactPoint,
           impactSpeed: normalImpactSpeed,
           penetrationDepth: Math.max(0, pair.collision.depth ?? 0),
           breakable: Boolean(otherMeta.breakable),
-          ...(isUpwardIncline ? { reboundKind: 'incline' as const } : {}),
+          ...(otherMeta.kind === 'rollingObject'
+            ? { reboundKind: 'rollingObject' as const }
+            : isUpwardIncline ? { reboundKind: 'incline' as const } : {}),
         });
       }
       return events;

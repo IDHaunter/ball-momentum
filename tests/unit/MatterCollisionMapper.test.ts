@@ -706,3 +706,135 @@ describe('MatterCollisionMapper artillery cannon contacts', () => {
     })]);
   });
 });
+
+
+describe('MatterCollisionMapper rolling-object contacts', () => {
+  it('reports a rolling stone as a jumpable support and includes its local surface velocity', () => {
+    const ball = body(100, 70);
+    const stone = body(100, 120);
+    stone.angularVelocity = 1 / 60;
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [stone, { kind: 'rollingObject', id: 'sandbox-rolling-stone', mass: 10 }],
+    ]));
+    const pair: CollisionPairLike = {
+      bodyA: ball,
+      bodyB: stone,
+      collision: { normal: { x: 0, y: -1 }, supports: [{ x: 100, y: 88 }], supportCount: 1 },
+    };
+    const preStepVelocities = new Map<MatterBodyLike, Vector2>([
+      [ball, { x: 102, y: 20 }],
+      [stone, { x: 70, y: 20 }],
+    ]);
+    const preStepAngularVelocities = new Map<MatterBodyLike, number>([[stone, 1 / 60]]);
+
+    const events = mapper.mapPair(pair, 'start', null, preStepVelocities, preStepAngularVelocities);
+    const support = events.find((event) => event.type === 'BALL_TERRAIN_CONTACT_STARTED');
+
+    expect(support).toEqual(expect.objectContaining({
+      type: 'BALL_TERRAIN_CONTACT_STARTED',
+      terrainId: 'sandbox-rolling-stone',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 102, y: 20 },
+      impactSpeed: 0,
+    }));
+    expect(events.some((event) => event.type === 'BALL_WALL_IMPACT')).toBe(false);
+  });
+
+  it('emits a relative-velocity rebound when a moving stone strikes the player', () => {
+    const ball = body(100, 100);
+    const stone = body(130, 100);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [stone, { kind: 'rollingObject', id: 'sandbox-rolling-stone', mass: 10 }],
+    ]));
+    const pair: CollisionPairLike = {
+      bodyA: ball,
+      bodyB: stone,
+      collision: { normal: { x: -1, y: 0 }, supports: [{ x: 116, y: 100 }], supportCount: 1, depth: 2 },
+    };
+    const preStepVelocities = new Map<MatterBodyLike, Vector2>([
+      [ball, { x: 0, y: 0 }],
+      [stone, { x: -220, y: 0 }],
+    ]);
+
+    const events = mapper.mapPair(pair, 'start', null, preStepVelocities);
+    const impact = events.find((event) => event.type === 'BALL_WALL_IMPACT');
+
+    expect(impact).toEqual(expect.objectContaining({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'sandbox-rolling-stone',
+      normal: { x: -1, y: 0 },
+      incomingVelocity: { x: 0, y: 0 },
+      surfaceVelocity: { x: -220, y: 0 },
+      impactSpeed: 220,
+      reboundKind: 'rollingObject',
+    }));
+  });
+
+  it('does not bounce on tangential contact with a rolling stone', () => {
+    const ball = body(100, 70);
+    const stone = body(100, 120);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [stone, { kind: 'rollingObject', id: 'rolling-stone', mass: 10 }],
+    ]));
+    const pair: CollisionPairLike = {
+      bodyA: ball,
+      bodyB: stone,
+      collision: { normal: { x: 0, y: -1 }, supports: [{ x: 100, y: 88 }], supportCount: 1 },
+    };
+    const preStepVelocities = new Map<MatterBodyLike, Vector2>([
+      [ball, { x: 420, y: 12 }],
+      [stone, { x: 420, y: 12 }],
+    ]);
+
+    const events = mapper.mapPair(pair, 'active', null, preStepVelocities);
+    expect(events.some((event) => event.type === 'BALL_TERRAIN_CONTACT_ACTIVE')).toBe(true);
+    expect(events.some((event) => event.type === 'BALL_WALL_IMPACT')).toBe(false);
+  });
+
+  it('keeps a top landing on a rolling stone as support instead of a wall rebound', () => {
+    const ball = body(100, 70);
+    const stone = body(100, 120);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [stone, { kind: 'rollingObject', id: 'rolling-stone', mass: 10 }],
+    ]));
+    const events = mapper.mapPair({
+      bodyA: ball,
+      bodyB: stone,
+      collision: { normal: { x: 0, y: -1 }, supports: [{ x: 100, y: 88 }], supportCount: 1 },
+    }, 'start', null, new Map<MatterBodyLike, Vector2>([
+      [ball, { x: 0, y: 120 }],
+      [stone, { x: 0, y: 0 }],
+    ]));
+
+    expect(events.some((event) => event.type === 'BALL_TERRAIN_CONTACT_STARTED')).toBe(true);
+    expect(events.some((event) => event.type === 'BALL_WALL_IMPACT')).toBe(false);
+  });
+
+  it('detects a light but real side impact against a moving rolling stone', () => {
+    const ball = body(100, 100);
+    const stone = body(130, 100);
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [stone, { kind: 'rollingObject', id: 'rolling-stone', mass: 10 }],
+    ]));
+    const events = mapper.mapPair({
+      bodyA: ball,
+      bodyB: stone,
+      collision: { normal: { x: -1, y: 0 }, supports: [{ x: 116, y: 100 }], supportCount: 1, depth: 1 },
+    }, 'start', null, new Map<MatterBodyLike, Vector2>([
+      [ball, { x: 0, y: 0 }],
+      [stone, { x: -8, y: 0 }],
+    ]));
+
+    expect(events).toEqual(expect.arrayContaining([expect.objectContaining({
+      type: 'BALL_WALL_IMPACT',
+      reboundKind: 'rollingObject',
+      impactSpeed: 8,
+    })]));
+  });
+
+});
