@@ -11,20 +11,25 @@ type TestBody = MatterBodyLike & {
   destroyed?: boolean;
   mass?: number;
   options?: Record<string, unknown>;
-  collisionFilter?: { category: number; mask: number };
+  collisionFilter?: { category: number; mask: number; group?: number };
 };
 
 function createHarness() {
   const handlers = new Map<string, (event: CollisionEventLike) => void>();
   const bodies: TestBody[] = [];
+  const graphicsRecords: Array<{ depth: number | null; fillCircleCount: number; strokeCircleCount: number }> = [];
   let pendingCollision: CollisionEventLike | null = null;
   let afterCollisionHook: (() => void) | null = null;
 
   const makeGraphics = (): CannonGraphicsLike => {
+    const record = { depth: null as number | null, fillCircleCount: 0, strokeCircleCount: 0 };
+    graphicsRecords.push(record);
     const api: CannonGraphicsLike = {
-      clear() { return this; }, setDepth() { return this; }, setScale() { return this; },
+      clear() { record.fillCircleCount = 0; record.strokeCircleCount = 0; return this; },
+      setDepth(value) { record.depth = value; return this; }, setScale() { return this; },
       fillStyle() { return this; }, lineStyle() { return this; },
-      fillCircle() { return this; }, strokeCircle() { return this; },
+      fillCircle() { record.fillCircleCount += 1; return this; },
+      strokeCircle() { record.strokeCircleCount += 1; return this; },
       fillRoundedRect() { return this; }, strokeRoundedRect() { return this; },
       lineBetween() { return this; }, beginPath() { return this; },
       moveTo() { return this; }, lineTo() { return this; }, closePath() { return this; },
@@ -39,7 +44,7 @@ function createHarness() {
       label, isStatic: Boolean(options.isStatic), destroyed: false,
       mass: typeof options.mass === 'number' ? options.mass : 1,
       options,
-      collisionFilter: options.collisionFilter as { category: number; mask: number } | undefined,
+      collisionFilter: options.collisionFilter as { category: number; mask: number; group?: number } | undefined,
     };
     bodies.push(body);
     return body;
@@ -106,7 +111,7 @@ function createHarness() {
   const world = new MatterPhysicsWorld(scene as never);
   const queueCollision = (pair: CollisionPairLike) => { pendingCollision = { pairs: [pair] }; };
   const setAfterCollisionHook = (hook: (() => void) | null) => { afterCollisionHook = hook; };
-  return { world, bodies, queueCollision, setAfterCollisionHook };
+  return { world, bodies, graphicsRecords, queueCollision, setAfterCollisionHook };
 }
 
 const cannonDefinition: ArtilleryCannonPhysicsOptions = {
@@ -168,7 +173,17 @@ describe('MatterPhysicsWorld Napoleonic artillery cannon', () => {
     expect(cannonball).toBeDefined();
     if (!cannonball) throw new Error('Expected the cannon to fire');
     expect(cannonball.collisionFilter?.category).toBe(COLLISION_CATEGORIES.BOMB);
-    expect(cannonball.collisionFilter?.mask).toBe(COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN);
+    expect(cannonball.collisionFilter?.mask).toBe(
+      COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE
+        | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD
+        | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY
+        | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT
+        | COLLISION_CATEGORIES.COLLECTIBLE,
+    );
+    const cannon = findBody(harness, 'ARTILLERY_CANNON:napoleonic-cannon');
+    expect(cannonball.collisionFilter?.mask & COLLISION_CATEGORIES.MOVABLE).toBeTruthy();
+    expect(cannonball.collisionFilter?.group).toBe(cannon.collisionFilter?.group);
+    expect(cannon.collisionFilter?.group).toBeLessThan(0);
     const launchVelocity = { ...cannonball.velocity };
 
     const player = findBody(harness, 'BALL');
@@ -199,6 +214,38 @@ describe('MatterPhysicsWorld Napoleonic artillery cannon', () => {
 
     expect(shellSurvivedCollisionCallback).toBe(true);
     expect(cannonball.destroyed).toBe(true);
+    const impactGraphics = harness.graphicsRecords.find((record) => record.depth === 15);
+    expect(impactGraphics).toBeDefined();
+    expect(impactGraphics?.fillCircleCount).toBeGreaterThan(0);
+    expect(impactGraphics?.strokeCircleCount).toBeGreaterThan(0);
+    harness.world.dispose();
+  });
+
+  it('plays the impact burst when a cannonball strikes level geometry', () => {
+    const harness = createHarness();
+    harness.world.createBall({ x: 600, y: 260 }, ballOptions);
+    harness.world.createArtilleryCannon(cannonDefinition);
+    for (let frame = 0; frame < 60; frame += 1) harness.world.step(16);
+    const cannonball = harness.bodies.find((body) => body.label?.startsWith('CANNONBALL:'));
+    if (!cannonball) throw new Error('Expected the cannon to fire');
+
+    harness.world.createStaticBox({
+      id: 'impact-wall', x: 760, y: 160, width: 60, height: 90,
+      friction: 0.6, frictionStatic: 0.7, restitution: 0.1,
+    });
+    const wall = findBody(harness, 'impact-wall');
+    harness.queueCollision({
+      bodyA: cannonball,
+      bodyB: wall,
+      collision: { normal: { x: -1, y: 0 }, supports: [{ x: 756, y: 195 }, { x: 756, y: 205 }], supportCount: 2 },
+    });
+
+    harness.world.step(16);
+
+    const impactGraphics = harness.graphicsRecords.find((record) => record.depth === 15);
+    expect(cannonball.destroyed).toBe(true);
+    expect(impactGraphics?.fillCircleCount).toBeGreaterThan(0);
+    expect(impactGraphics?.strokeCircleCount).toBeGreaterThan(0);
     harness.world.dispose();
   });
 

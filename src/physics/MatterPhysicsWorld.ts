@@ -29,8 +29,9 @@ import { COLLECTIBLE_DEFAULTS, getStabilizedBalloonAngularVelocity } from '../co
 import { ROCKET_DEFAULTS } from '../config/rocket.defaults';
 import { createCollectibleWanderState, updateCollectibleWanderVelocity, type CollectibleWanderState } from './CollectibleWander';
 import { calculateBallisticIntercept, calculateBallisticLaunch, calculateBallisticLaunchAtAngle, calculateDirectFallbackVelocity, moveAngleTowards } from './ArtilleryBallistics';
-import { ArtilleryCannonRenderer, ARTILLERY_CANNON_RENDER_SCALE, type ArtilleryCannonSceneLike } from '../rendering/ArtilleryCannonRenderer';
+import { ArtilleryCannonRenderer, ARTILLERY_CANNON_MUZZLE_OFFSET, ARTILLERY_CANNON_RENDER_SCALE, type ArtilleryCannonSceneLike } from '../rendering/ArtilleryCannonRenderer';
 import { CannonballTrailRenderer } from '../rendering/CannonballTrailRenderer';
+import { CannonballImpactRenderer, type CannonballImpactSceneLike } from '../rendering/CannonballImpactRenderer';
 
 const DEMON_SPAWN_RETRY_MS = 250;
 const DEMON_ATTACK_RETRY_MS = 120;
@@ -195,6 +196,7 @@ interface ArtilleryCannonRecord {
   destructionImpactEnergy: number;
   killPlaneY: number;
   aimAngle: number;
+  collisionGroup: number;
 }
 
 interface CannonballRecord {
@@ -365,7 +367,9 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   private readonly cannonballs = new Map<string, CannonballRecord>();
   private readonly pendingCannonballRemovals = new Set<string>();
   private readonly cannonDebris: ArtilleryCannonRenderer[] = [];
+  private cannonballImpactRenderer: CannonballImpactRenderer | null = null;
   private cannonballSequence = 0;
+  private cannonCollisionGroupSequence = 0;
   private readonly pendingRadiationFragmentRemovals = new Map<string, { explode: boolean; position: Vector2 }>();
   private radiationFragmentRenderer: RadiationFragmentRenderer | null = null;
   private readonly demons = new Map<string, DemonRecord>();
@@ -746,7 +750,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       restitution: definition.restitution,
       collisionFilter: {
         category: COLLISION_CATEGORIES.BIRD,
-        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.TRIGGER | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY,
+        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.TRIGGER | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY | COLLISION_CATEGORIES.RADIATION_ENEMY,
       },
     });
     rawBody.label = `BIRD:${definition.id}`;
@@ -861,6 +865,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
 
   createArtilleryCannon(definition: ArtilleryCannonPhysicsOptions): void {
     const scene = this.scene as unknown as MatterSceneLike;
+    const collisionGroup = -(++this.cannonCollisionGroupSequence);
     const rawBody = this.factory.circle(definition.x, definition.y, 24, {
       label: `ARTILLERY_CANNON:${definition.id}`,
       isStatic: false,
@@ -874,6 +879,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         // existing solid, rolling stone, crate and character without changing
         // the masks of all those pre-existing bodies.
         category: COLLISION_CATEGORIES.MOVABLE,
+        group: collisionGroup,
         mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE
           | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD
           | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY
@@ -889,6 +895,11 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     const object = this.factory.gameObject(scene.add.zone(definition.x, definition.y, 1, 1), rawBody, true);
     object.body.label = `ARTILLERY_CANNON:${definition.id}`;
     this.registerLevelObject(object, { kind: 'artilleryCannon', id: definition.id, mass: definition.mass });
+    if (!this.cannonballImpactRenderer) {
+      this.cannonballImpactRenderer = new CannonballImpactRenderer(
+        this.scene as unknown as CannonballImpactSceneLike,
+      );
+    }
     this.artilleryCannons.set(definition.id, {
       id: definition.id,
       object,
@@ -905,6 +916,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       destructionImpactEnergy: definition.destructionImpactEnergy,
       killPlaneY: definition.killPlaneY,
       aimAngle: -0.12,
+      collisionGroup,
     });
   }
 
@@ -1110,7 +1122,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       restitution: definition.restitution,
       collisionFilter: {
         category: COLLISION_CATEGORIES.COLLECTIBLE,
-        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN
+        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.BOMB
           | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.COLLECTIBLE,
       },
     });
@@ -1572,6 +1584,8 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     this.artilleryCannons.clear();
     for (const cannonball of this.cannonballs.values()) cannonball.trailRenderer.dispose();
     this.cannonballs.clear();
+    this.cannonballImpactRenderer?.dispose();
+    this.cannonballImpactRenderer = null;
     this.pendingCannonballRemovals.clear();
     for (const renderer of this.cannonDebris) renderer.dispose();
     this.cannonDebris.length = 0;
@@ -2208,8 +2222,8 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       y: body.position.y + (5 * ARTILLERY_CANNON_RENDER_SCALE) * sin - (17 * ARTILLERY_CANNON_RENDER_SCALE) * cos,
     };
     const muzzleAt = (angle: number): Vector2 => ({
-      x: pivot.x + Math.cos(angle) * (53 * ARTILLERY_CANNON_RENDER_SCALE),
-      y: pivot.y + Math.sin(angle) * (53 * ARTILLERY_CANNON_RENDER_SCALE),
+      x: pivot.x + Math.cos(angle) * (ARTILLERY_CANNON_MUZZLE_OFFSET * ARTILLERY_CANNON_RENDER_SCALE),
+      y: pivot.y + Math.sin(angle) * (ARTILLERY_CANNON_MUZZLE_OFFSET * ARTILLERY_CANNON_RENDER_SCALE),
     });
     const initial = calculateBallisticLaunch(
       pivot, target, relativeTargetVelocity, gravityY, cannon.projectileSpeed, cannon.maximumFlightTimeSeconds,
@@ -2266,8 +2280,8 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       y: body.position.y + (5 * ARTILLERY_CANNON_RENDER_SCALE) * sin - (17 * ARTILLERY_CANNON_RENDER_SCALE) * cos,
     };
     const muzzle = {
-      x: pivot.x + Math.cos(angle) * (53 * ARTILLERY_CANNON_RENDER_SCALE),
-      y: pivot.y + Math.sin(angle) * (53 * ARTILLERY_CANNON_RENDER_SCALE),
+      x: pivot.x + Math.cos(angle) * (ARTILLERY_CANNON_MUZZLE_OFFSET * ARTILLERY_CANNON_RENDER_SCALE),
+      y: pivot.y + Math.sin(angle) * (ARTILLERY_CANNON_MUZZLE_OFFSET * ARTILLERY_CANNON_RENDER_SCALE),
     };
     const launch = calculateBallisticLaunchAtAngle(
       muzzle,
@@ -2314,9 +2328,14 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
       restitution: 0.12,
       collisionFilter: {
         category: COLLISION_CATEGORIES.BOMB,
-        // A shell strikes the player or level geometry, but is not caught by
-        // its own cannon carriage or other movable objects at the muzzle.
-        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN,
+        // Share a negative group with the firing carriage to avoid muzzle self-collision.
+        // Other objects still interact through the expanded category mask.
+        group: cannon.collisionGroup,
+        mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE
+        | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD
+        | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY
+        | COLLISION_CATEGORIES.RADIATION_ENEMY | COLLISION_CATEGORIES.RADIATION_FRAGMENT
+        | COLLISION_CATEGORIES.COLLECTIBLE,
       },
     });
     rawBody.label = `CANNONBALL:${id}`;
@@ -2354,6 +2373,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         PhysicsAdapter.fromMatterVelocity(cannonball.object.body.velocity),
       );
     }
+    this.cannonballImpactRenderer?.update(stepMs);
     for (let index = this.cannonDebris.length - 1; index >= 0; index -= 1) {
       const renderer = this.cannonDebris[index]!;
       if (!renderer.updateDebris(stepMs)) continue;
@@ -2407,8 +2427,54 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     const metaA = this.metadata.get(bodyA);
     const metaB = this.metadata.get(bodyB);
     if (!metaA || !metaB) return;
-    if (metaA.kind === 'cannonball' && metaB.kind !== 'cannonball') this.pendingCannonballRemovals.add(metaA.id);
-    else if (metaB.kind === 'cannonball' && metaA.kind !== 'cannonball') this.pendingCannonballRemovals.add(metaB.id);
+
+    const cannonballIsA = metaA.kind === 'cannonball';
+    const cannonballMeta = cannonballIsA ? metaA : metaB.kind === 'cannonball' ? metaB : null;
+    if (!cannonballMeta) return;
+    const cannonballBody = cannonballIsA ? bodyA : bodyB;
+    const targetBody = cannonballIsA ? bodyB : bodyA;
+    const targetMeta = cannonballIsA ? metaB : metaA;
+    if (targetMeta.kind === 'cannonball') return;
+
+    const supports = pair.collision.supports ?? [];
+    const activeSupports = supports.slice(0, pair.collision.supportCount ?? supports.length);
+    const towardTargetLength = Math.hypot(
+      targetBody.position.x - cannonballBody.position.x,
+      targetBody.position.y - cannonballBody.position.y,
+    ) || 1;
+    const towardTarget = {
+      x: (targetBody.position.x - cannonballBody.position.x) / towardTargetLength,
+      y: (targetBody.position.y - cannonballBody.position.y) / towardTargetLength,
+    };
+    const contactPoint = activeSupports.length > 0
+      ? activeSupports.reduce((sum, point) => ({
+        x: sum.x + point.x / activeSupports.length,
+        y: sum.y + point.y / activeSupports.length,
+      }), { x: 0, y: 0 })
+      : {
+        x: cannonballBody.position.x + towardTarget.x * (cannonballBody.circleRadius ?? 8),
+        y: cannonballBody.position.y + towardTarget.y * (cannonballBody.circleRadius ?? 8),
+      };
+
+    const shellVelocity = this.preStepVelocities.get(cannonballBody)
+      ?? PhysicsAdapter.fromMatterVelocity(cannonballBody.velocity);
+    const targetVelocity = this.preStepVelocities.get(targetBody)
+      ?? PhysicsAdapter.fromMatterVelocity(targetBody.velocity);
+    const relativeVelocity = {
+      x: shellVelocity.x - targetVelocity.x,
+      y: shellVelocity.y - targetVelocity.y,
+    };
+    const relativeSpeed = Math.hypot(relativeVelocity.x, relativeVelocity.y);
+    const outwardNormal = relativeSpeed > 1
+      ? { x: -relativeVelocity.x / relativeSpeed, y: -relativeVelocity.y / relativeSpeed }
+      : { x: -towardTarget.x, y: -towardTarget.y };
+
+    this.cannonballImpactRenderer?.burst(
+      contactPoint,
+      outwardNormal,
+      targetMeta.kind === 'ball' ? 'player' : 'object',
+    );
+    this.pendingCannonballRemovals.add(cannonballMeta.id);
   }
 
   private destroyArtilleryCannon(id: string): void {
@@ -3218,7 +3284,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         restitution: 0,
         collisionFilter: {
           category: COLLISION_CATEGORIES.RADIATION_FRAGMENT,
-          mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE,
+          mask: COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE | COLLISION_CATEGORIES.BOMB,
         },
       });
       rawBody.label = `RADIATION_FRAGMENT:${id}`;

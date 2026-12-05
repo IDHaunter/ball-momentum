@@ -37,6 +37,7 @@ export interface ArtilleryCannonSceneLike {
 }
 
 export const ARTILLERY_CANNON_RENDER_SCALE = 24 / 42;
+export const ARTILLERY_CANNON_MUZZLE_OFFSET = 72;
 
 interface SmokeParticle {
   x: number;
@@ -65,6 +66,7 @@ export class ArtilleryCannonRenderer {
   private readonly root: CannonContainerLike;
   private readonly barrelPivot: CannonContainerLike;
   private readonly wheelContainer: CannonContainerLike;
+  private readonly eyeRoot: CannonContainerLike;
   private readonly wheelGraphics: CannonGraphicsLike;
   private readonly mountGraphics: CannonGraphicsLike;
   private readonly barrelGraphics: CannonGraphicsLike;
@@ -97,8 +99,11 @@ export class ArtilleryCannonRenderer {
     this.root.add(this.mountGraphics);
     this.drawMount();
 
+    // The periscope has its own upright transform. The wheel may roll freely,
+    // while the eye behaves like a weighted matryoshka and stays above it.
+    this.eyeRoot = scene.add.container(x, y).setDepth(10).setScale(ARTILLERY_CANNON_RENDER_SCALE);
     this.eyeGraphics = scene.add.graphics().setScale(1.45);
-    this.root.add(this.eyeGraphics);
+    this.eyeRoot.add(this.eyeGraphics);
     this.effectGraphics = scene.add.graphics().setDepth(14);
     this.drawEyes();
   }
@@ -113,6 +118,7 @@ export class ArtilleryCannonRenderer {
     this.lastBodyAngle = bodyAngle;
 
     this.root.setPosition(position.x, position.y).setRotation(bodyAngle);
+    this.eyeRoot.setPosition(position.x, position.y).setRotation(0);
     this.barrelPivot.setPosition(5 - this.getRecoilOffset(), -17).setRotation(aimAngle - bodyAngle);
     // The single wheel follows the dynamic Matter body rotation.
     this.drawEyes();
@@ -146,6 +152,7 @@ export class ArtilleryCannonRenderer {
     if (this.disposed || this.broken) return;
     this.broken = true;
     this.root.destroy();
+    this.eyeRoot.destroy();
     this.smoke.length = 0;
     const pieces: Array<Pick<DebrisParticle, 'type' | 'vx' | 'vy' | 'spin' | 'lifeMs'>> = [
       { type: 'wheel', vx: 195, vy: -255, spin: 7.8, lifeMs: 1050 },
@@ -198,7 +205,10 @@ export class ArtilleryCannonRenderer {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    if (!this.broken) this.root.destroy();
+    if (!this.broken) {
+      this.root.destroy();
+      this.eyeRoot.destroy();
+    }
     this.effectGraphics.destroy();
     this.smoke.length = 0;
     this.debris.length = 0;
@@ -250,22 +260,41 @@ export class ArtilleryCannonRenderer {
   private drawBarrel(): void {
     const g = this.barrelGraphics;
     g.clear();
-    // Short, stout Napoleonic tube that appears to emerge from the round wheel body.
-    g.fillStyle(0x141b1d, 1).fillRoundedRect(-5, -10.5, 61, 21, 6);
-    g.fillStyle(0x3e554c, 1).fillRoundedRect(-1, -8.5, 52, 17, 4.5);
-    g.fillStyle(0x819487, 0.9).fillRoundedRect(3, -7, 34, 4.2, 2);
-    g.lineStyle(1.6, 0x17221e, 1).strokeRoundedRect(-1, -8.5, 52, 17, 4.5);
-    g.fillStyle(0xb88e50, 1).fillRoundedRect(6, -10.5, 5, 21, 2);
-    g.fillStyle(0xb88e50, 1).fillRoundedRect(42, -11.5, 6, 23, 2);
-    g.fillStyle(0x0d1215, 1).fillCircle(53, 0, 9.2);
-    g.lineStyle(2, 0xe2bc76, 1).strokeCircle(53, 0, 9.2);
-    g.fillStyle(0x030608, 1).fillCircle(54, 0, 5.8);
-    g.fillStyle(0xa6c0b3, 0.8).fillCircle(51, -3, 1.8);
+
+    // A longer, slightly tapered bronze-and-iron tube, based on a period field
+    // cannon. The muzzle is an open, narrow end rather than a round cap/ball.
+    g.fillStyle(0x151c1e, 1).beginPath()
+      .moveTo(-8, -10.8).lineTo(51, -8.2).lineTo(69, -9.5).lineTo(73, -7.5)
+      .lineTo(73, 7.5).lineTo(69, 9.5).lineTo(51, 8.2).lineTo(-8, 10.8)
+      .closePath().fillPath();
+    g.fillStyle(0x40584d, 1).beginPath()
+      .moveTo(-5, -8.1).lineTo(50, -6.4).lineTo(68, -7.3).lineTo(70, -5.8)
+      .lineTo(70, 5.8).lineTo(68, 7.3).lineTo(50, 6.4).lineTo(-5, 8.1)
+      .closePath().fillPath();
+    g.lineStyle(1.6, 0x17221e, 1).beginPath()
+      .moveTo(-5, -8.1).lineTo(50, -6.4).lineTo(68, -7.3).lineTo(70, -5.8)
+      .lineTo(70, 5.8).lineTo(68, 7.3).lineTo(50, 6.4).lineTo(-5, 8.1)
+      .closePath().strokePath();
+    g.fillStyle(0x82968a, 0.88).beginPath()
+      .moveTo(3, -6.4).lineTo(39, -5.2).lineTo(45, -5.1).lineTo(11, -4.1)
+      .closePath().fillPath();
+
+    // Reinforcing bronze rings around the breech and the muzzle are structural
+    // bands, not decorative spherical fittings.
+    g.fillStyle(0xb88e50, 1).fillRoundedRect(6, -10.4, 5, 20.8, 1.6);
+    g.fillStyle(0xd0a361, 1).fillRoundedRect(58, -9.9, 7, 19.8, 1.8);
+    g.lineStyle(1, 0x553b27, 0.9).lineBetween(60, -8.8, 60, 8.8);
+    g.lineStyle(1.6, 0xe2bc76, 0.95).lineBetween(67.5, -7.8, 67.5, 7.8);
+    // The bore is a slim dark opening at the very end of the tube. No ball-like
+    // muzzle ornament is drawn, so the barrel reads as an actual cannon barrel.
+    g.fillStyle(0x080d0f, 1).fillRoundedRect(70.2, -4.4, 2.4, 8.8, 1);
+    g.lineStyle(0.9, 0x26302d, 1).lineBetween(72.5, -5.4, 72.5, 5.4);
+
     if (this.flashMs > 0) {
       const pulse = 0.65 + 0.35 * Math.sin(this.elapsedMs * 0.08);
-      g.fillStyle(0xff9d36, 0.34 + pulse * 0.18).fillCircle(64, 0, 14 * pulse);
-      g.fillStyle(0xffe6a1, 0.92).fillCircle(62, 0, 7.5 * pulse);
-      g.fillStyle(0xffffff, 0.88).fillCircle(61, 0, 3.2);
+      g.fillStyle(0xff9d36, 0.34 + pulse * 0.18).fillCircle(82, 0, 14 * pulse);
+      g.fillStyle(0xffe6a1, 0.92).fillCircle(79, 0, 7.5 * pulse);
+      g.fillStyle(0xffffff, 0.88).fillCircle(77, 0, 3.2);
     }
   }
 
@@ -273,8 +302,8 @@ export class ArtilleryCannonRenderer {
   private drawEyes(): void {
     const g = this.eyeGraphics;
     g.clear();
-    const localAngle = this.lastAimAngle - this.lastBodyAngle;
-    const facing = Math.cos(localAngle) >= 0 ? 1 : -1;
+    // The eye remains world-upright, so its gaze follows the world-space aim angle.
+    const facing = Math.cos(this.lastAimAngle) >= 0 ? 1 : -1;
     const wave = Math.sin(this.elapsedMs * 0.0032);
     const bob = wave * 2.2;
     const eyeX = -13 + facing * (1.4 + Math.sin(this.elapsedMs * 0.002) * 1.7);
@@ -284,8 +313,8 @@ export class ArtilleryCannonRenderer {
     const blink = blinkPhase > 3440 && blinkPhase < 3560
       ? Math.sin(((blinkPhase - 3440) / 120) * Math.PI)
       : 0;
-    const pupilX = eyeX + Math.max(-4.2, Math.min(4.2, Math.cos(localAngle) * 4.2));
-    const pupilY = eyeY + Math.max(-2.8, Math.min(2.8, Math.sin(localAngle) * 2.8));
+    const pupilX = eyeX + Math.max(-4.2, Math.min(4.2, Math.cos(this.lastAimAngle) * 4.2));
+    const pupilY = eyeY + Math.max(-2.8, Math.min(2.8, Math.sin(this.lastAimAngle) * 2.8));
 
     // Two overlapping, thick tube sections make this read as a telescoping periscope,
     // rather than a thin stalk. The collars subtly suggest that it can extend/retract.
