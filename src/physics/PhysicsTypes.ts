@@ -75,6 +75,13 @@ export interface StatuePhysicsOptions {
   y: number;
 }
 
+export interface RescueCagePhysicsOptions {
+  id: string;
+  x: number;
+  y: number;
+  destructionImpactEnergy: number;
+}
+
 export interface RocketPhysicsOptions {
   id: string;
   x: number;
@@ -254,6 +261,7 @@ export type PhysicsEvent =
   | { type: 'RADIATION_ENEMY_EXPLODED'; enemyId: string; position: Vector2; radius: number; explosionEnergy: number; breakableIds: string[] }
   | { type: 'RADIATION_FRAGMENT_EXPLODED'; fragmentId: string; position: Vector2 }
   | { type: 'STATUE_ACTIVATED'; statueId: string }
+  | { type: 'RESCUE_CAGE_BROKEN'; cageId: string }
   | { type: 'ROCKET_BUTTON_PRESSED'; rocketId: string; position: Vector2 }
   | { type: 'COLLECTIBLE_GHOSTED'; collectibleId: string; collectibleType: 'like' | 'heliumBalloon'; position: Vector2; angle: number }
   | { type: 'BALL_ENTERED_TRIGGER'; triggerId: string; triggerType: 'hazard' | 'checkpoint' | 'goal' | 'poop' | 'partyPopper' }

@@ -2,7 +2,7 @@ import { COLLISION_CATEGORIES } from './CollisionCategories';
 import type { IPhysicsWorld } from './IPhysicsWorld';
 import { MatterCollisionMapper, type CollisionEventLike, type PhysicsBodyMetadata } from './MatterCollisionMapper';
 import { MatterPhysicsBody, type MatterBodyLike, type MatterGameObjectLike } from './MatterPhysicsBody';
-import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, RocketPhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, PartyPopperLaunchResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, ArtilleryCannonPhysicsOptions } from './PhysicsTypes';
+import type { BallPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, BotPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, StatuePhysicsOptions, RescueCagePhysicsOptions, RocketPhysicsOptions, MovableBoxOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, PatrolGeometry, PhysicsEvent, SensorOptions, SpikeEntityKind, SpikeSensorOptions, StaticBoxOptions, StaticPolygonOptions, Vector2, SpeedSpinBoostResult, PartyPopperLaunchResult, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, ArtilleryCannonPhysicsOptions } from './PhysicsTypes';
 import { polygonCentroid } from '../utils/GeometryUtils';
 import { PhysicsAdapter } from './PhysicsAdapter';
 import { calculateMovableBlockImpact } from './MovableBlockImpact';
@@ -208,6 +208,13 @@ interface CannonballRecord {
   killPlaneY: number;
 }
 
+interface RescueCageRecord {
+  /** Each visible wooden beam owns a real static rectangle collider. */
+  objects: MatterGameObjectLike[];
+  center: Vector2;
+  destructionImpactEnergy: number;
+}
+
 interface VomitEnemyRecord {
   object: MatterGameObjectLike;
   renderer: VomitEnemyRenderer;
@@ -359,6 +366,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
   private readonly birds = new Map<string, BirdRecord>();
   private readonly bombs = new Map<string, BombRecord>();
   private readonly statues = new Map<string, { activated: boolean }>();
+  private readonly rescueCages = new Map<string, RescueCageRecord>();
   private readonly rockets = new Map<string, RocketBodyRecord>();
   private readonly vomitEnemies = new Map<string, VomitEnemyRecord>();
   private readonly radiationEnemies = new Map<string, RadiationEnemyRecord>();
@@ -1225,6 +1233,56 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     this.statues.set(definition.id, { activated: false });
   }
 
+  createRescueCage(definition: RescueCagePhysicsOptions): void {
+    // Use independent world-aligned rectangle bodies for every visible beam.
+    // This avoids compound fromVertices recentering and keeps each collision
+    // surface exactly aligned with its wooden beam in the rendered cage.
+    const beams = [
+      // Outer frame: full-height side posts and full-width top/bottom rails.
+      { id: 'left-post', x: -48, y: -51.5, width: 13, height: 107 },
+      { id: 'right-post', x: 48, y: -51.5, width: 13, height: 107 },
+      { id: 'top-rail', x: 0, y: -99, width: 108, height: 13 },
+      { id: 'bottom-rail', x: 0, y: -4, width: 108, height: 13 },
+      // Front bars: the openings between the bars remain narrower than the
+      // player's 36px diameter, so the ball cannot squeeze through the cage.
+      { id: 'front-left-slat', x: -17, y: -51.5, width: 9, height: 87 },
+      { id: 'front-right-slat', x: 17, y: -51.5, width: 9, height: 87 },
+      // The visible upper crossbar also needs a matching physical collider.
+      { id: 'front-crossbar', x: 0, y: -80, width: 94, height: 7.5 },
+    ];
+    const objects: MatterGameObjectLike[] = [];
+    const scene = this.scene as unknown as MatterSceneLike;
+    for (const beam of beams) {
+      const x = definition.x + beam.x;
+      const y = definition.y + beam.y;
+      const rawBody = this.factory.rectangle(x, y, beam.width, beam.height, {
+        label: `RESCUE_CAGE:${definition.id}:${beam.id}`,
+        isStatic: true,
+        friction: 0.72,
+        frictionStatic: 0.86,
+        restitution: 0.24,
+        collisionFilter: {
+          category: COLLISION_CATEGORIES.TERRAIN,
+          mask: COLLISION_CATEGORIES.BALL,
+        },
+      });
+      rawBody.label = `RESCUE_CAGE:${definition.id}:${beam.id}`;
+      const object = this.factory.gameObject(
+        scene.add.zone(x, y, 1, 1),
+        rawBody,
+        true,
+      );
+      object.body.label = `RESCUE_CAGE:${definition.id}:${beam.id}`;
+      this.registerLevelObject(object, { kind: 'rescueCage', id: definition.id });
+      objects.push(object);
+    }
+    this.rescueCages.set(definition.id, {
+      objects,
+      center: { x: definition.x, y: definition.y },
+      destructionImpactEnergy: definition.destructionImpactEnergy,
+    });
+  }
+
   createRocket(definition: RocketPhysicsOptions): void {
     const collisionParts: Vector2[][] = [
       // Main tapered shell and rounded nose profile.
@@ -1601,6 +1659,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     for (const bomb of this.bombs.values()) this.destroyBombVisuals(bomb);
     this.bombs.clear();
     this.statues.clear();
+    this.rescueCages.clear();
     this.rockets.clear();
     for (const mechanism of this.platformSwitches.values()) mechanism.renderer.dispose();
     this.platformSwitches.clear();
@@ -1637,6 +1696,7 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     for (const pair of event.pairs ?? []) {
       this.handlePlatformSwitchCollision(pair, phase);
       this.handleStatueCollision(pair, phase);
+      this.handleRescueCageCollision(pair, phase);
       this.handleRocketButtonCollision(pair, phase);
       this.handleBirdCollision(pair, phase);
       this.handleDemonCollision(pair, phase);
@@ -1774,6 +1834,117 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
     if (!statue || statue.activated) return;
     statue.activated = true;
     for (const listener of this.listeners) listener({ type: 'STATUE_ACTIVATED', statueId: statueMeta.id });
+  }
+
+  private handleRescueCageCollision(pair: CollisionEventLike['pairs'][number], phase: 'start' | 'active' | 'end'): void {
+    if (phase === 'end') return;
+    const bodyA = pair.bodyA.parent && pair.bodyA.parent !== pair.bodyA ? pair.bodyA.parent : pair.bodyA;
+    const bodyB = pair.bodyB.parent && pair.bodyB.parent !== pair.bodyB ? pair.bodyB.parent : pair.bodyB;
+    const metaA = this.metadata.get(bodyA);
+    const metaB = this.metadata.get(bodyB);
+    if (!metaA || !metaB) return;
+
+    const cageIsA = metaA.kind === 'rescueCage';
+    const cageMeta = cageIsA ? metaA : metaB.kind === 'rescueCage' ? metaB : null;
+    const ballMeta = cageIsA ? metaB : metaA;
+    if (!cageMeta || ballMeta.kind !== 'ball') return;
+
+    const cage = this.rescueCages.get(cageMeta.id);
+    if (!cage) return;
+    const cageBody = cageIsA ? bodyA : bodyB;
+    const ballBody = cageIsA ? bodyB : bodyA;
+    const outwardNormal = this.getRescueCageImpactNormal(
+      ballBody.position,
+      cage.center,
+      pair.collision.normal,
+      cageIsA,
+    );
+
+    const ballVelocity = this.preStepVelocities.get(ballBody)
+      ?? (this.ballObject?.body === ballBody && this.preStepBallVelocity
+        ? this.preStepBallVelocity
+        : PhysicsAdapter.fromMatterVelocity(ballBody.velocity));
+    const cageVelocity = this.preStepVelocities.get(cageBody)
+      ?? PhysicsAdapter.fromMatterVelocity(cageBody.velocity);
+    const relativeVelocity = {
+      x: ballVelocity.x - cageVelocity.x,
+      y: ballVelocity.y - cageVelocity.y,
+    };
+    const normalImpactSpeed = Math.max(0, -(relativeVelocity.x * outwardNormal.x + relativeVelocity.y * outwardNormal.y));
+    const impactEnergy = 0.5 * (ballMeta.mass ?? 1) * normalImpactSpeed ** 2;
+    if (impactEnergy < cage.destructionImpactEnergy) return;
+
+    this.destroyRescueCage(cageMeta.id);
+  }
+
+  /**
+   * Finds the nearest cage beam instead of using the cage's centre-to-centre
+   * vector. This preserves the true impact direction for side posts, rails,
+   * front slats, and the upper crossbar.
+   */
+  private getRescueCageImpactNormal(
+    ballPosition: Vector2,
+    cagePosition: Vector2,
+    collisionNormal: Vector2,
+    cageIsA: boolean,
+  ): Vector2 {
+    const segments = [
+      { x1: -48, y1: -105, x2: -48, y2: 2 },
+      { x1: 48, y1: -105, x2: 48, y2: 2 },
+      { x1: -17, y1: -95, x2: -17, y2: -8 },
+      { x1: 17, y1: -95, x2: 17, y2: -8 },
+      { x1: -54, y1: -99, x2: 54, y2: -99 },
+      { x1: -54, y1: -4, x2: 54, y2: -4 },
+      { x1: -47, y1: -80, x2: 47, y2: -80 },
+    ];
+    let closestPoint: Vector2 | null = null;
+    let closestDistanceSquared = Number.POSITIVE_INFINITY;
+    for (const segment of segments) {
+      const dx = segment.x2 - segment.x1;
+      const dy = segment.y2 - segment.y1;
+      const lengthSquared = dx * dx + dy * dy || 1;
+      const projection = Math.max(0, Math.min(1,
+        ((ballPosition.x - (cagePosition.x + segment.x1)) * dx
+          + (ballPosition.y - (cagePosition.y + segment.y1)) * dy) / lengthSquared));
+      const point = {
+        x: cagePosition.x + segment.x1 + projection * dx,
+        y: cagePosition.y + segment.y1 + projection * dy,
+      };
+      const offsetX = ballPosition.x - point.x;
+      const offsetY = ballPosition.y - point.y;
+      const distanceSquared = offsetX * offsetX + offsetY * offsetY;
+      if (distanceSquared < closestDistanceSquared) {
+        closestDistanceSquared = distanceSquared;
+        closestPoint = point;
+      }
+    }
+
+    if (closestPoint && closestDistanceSquared > 1e-6) {
+      const normalX = ballPosition.x - closestPoint.x;
+      const normalY = ballPosition.y - closestPoint.y;
+      const length = Math.hypot(normalX, normalY) || 1;
+      return { x: normalX / length, y: normalY / length };
+    }
+
+    const sign = cageIsA ? -1 : 1;
+    const normalLength = Math.hypot(collisionNormal.x, collisionNormal.y) || 1;
+    return {
+      x: sign * collisionNormal.x / normalLength,
+      y: sign * collisionNormal.y / normalLength,
+    };
+  }
+
+  private destroyRescueCage(id: string): void {
+    const cage = this.rescueCages.get(id);
+    if (!cage) return;
+    this.rescueCages.delete(id);
+    for (const object of cage.objects) {
+      const index = this.levelObjects.findIndex((entry) => entry.body === object.body);
+      if (index >= 0) this.levelObjects.splice(index, 1);
+      this.metadata.delete(object.body);
+      object.destroy();
+    }
+    for (const listener of this.listeners) listener({ type: 'RESCUE_CAGE_BROKEN', cageId: id });
   }
 
   private handleRocketButtonCollision(pair: CollisionEventLike['pairs'][number], phase: 'start' | 'active' | 'end'): void {

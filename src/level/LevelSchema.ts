@@ -253,6 +253,13 @@ const statueSchema = z.object({
   y: z.number().finite(),
 });
 
+const rescueCageSchema = z.object({
+  id: z.string().min(1),
+  x: z.number().finite(),
+  y: z.number().finite(),
+  destructionImpactEnergy: z.number().finite().positive().max(5_000_000),
+});
+
 const rocketSchema = z.object({
   id: z.string().min(1),
   x: z.number().finite(),
@@ -325,6 +332,7 @@ export const LevelSchema = z.object({
   artilleryCannons: z.array(artilleryCannonSchema).max(12).optional(),
   bombs: z.array(bombSchema).max(24).optional(),
   statues: z.array(statueSchema).max(24).optional(),
+  rescueCages: z.array(rescueCageSchema).max(24).optional(),
   rockets: z.array(rocketSchema).max(12).optional(),
   rollingObjects: z.array(rollingObjectSchema).max(24).optional(),
   collectibles: z.array(resourceCollectibleSchema).max(96).optional(),

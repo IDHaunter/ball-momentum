@@ -129,7 +129,10 @@ export class GameplayScene extends Phaser.Scene {
     try {
       const level = await this.levelManager.load(id);
       this.level = level;
-      this.statueProgress = new StatueProgress((level.statues ?? []).map((statue) => statue.id));
+      this.statueProgress = new StatueProgress([
+        ...(level.statues ?? []).map((statue) => statue.id),
+        ...(level.rescueCages ?? []).map((cage) => cage.id),
+      ]);
       this.rocketProgress = new RocketProgress((level.rockets ?? []).map((rocket) => rocket.id));
       this.collectedLikes = 0;
       this.collectedHelium = 0;
@@ -380,9 +383,11 @@ export class GameplayScene extends Phaser.Scene {
     const events = this.physicsEvents;
     this.physicsEvents = [];
     for (const event of events) {
-      if (event.type === 'STATUE_ACTIVATED') {
-        if (this.gameRegistry.flow.state !== 'PLAYING' || !this.statueProgress.activate(event.statueId)) continue;
-        this.levelBuilder?.activateStatue(event.statueId);
+      if (event.type === 'STATUE_ACTIVATED' || event.type === 'RESCUE_CAGE_BROKEN') {
+        const objectiveId = event.type === 'STATUE_ACTIVATED' ? event.statueId : event.cageId;
+        if (this.gameRegistry.flow.state !== 'PLAYING' || !this.statueProgress.activate(objectiveId)) continue;
+        if (event.type === 'STATUE_ACTIVATED') this.levelBuilder?.activateStatue(objectiveId);
+        else this.levelBuilder?.activateRescueCage(objectiveId);
         const progress = this.statueProgress.snapshot;
         this.gameRegistry.events.emit('statuesChanged', progress);
         this.refreshBlockedGoalRequirements();

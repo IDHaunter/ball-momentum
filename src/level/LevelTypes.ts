@@ -71,6 +71,17 @@ export interface StatueDefinition {
   y: number;
 }
 
+/** Wooden rescue cage objective; it breaks when the player delivers the configured normal impact energy. */
+export interface RescueCageDefinition {
+  id: string;
+  /** Horizontal centre in world pixels. */
+  x: number;
+  /** Ground/base position in world pixels. */
+  y: number;
+  /** Required player-ball impact energy: 0.5 * ball mass * normal speed squared. */
+  destructionImpactEnergy: number;
+}
+
 /** A launchable level objective powered by the player's collected helium. */
 export interface RocketDefinition {
   id: string;
@@ -324,6 +335,7 @@ export interface LevelDefinition {
   artilleryCannons?: ArtilleryCannonDefinition[];
   bombs?: BombDefinition[];
   statues?: StatueDefinition[];
+  rescueCages?: RescueCageDefinition[];
   rockets?: RocketDefinition[];
   rollingObjects?: RollingObjectDefinition[];
   collectibles?: ResourceCollectibleDefinition[];

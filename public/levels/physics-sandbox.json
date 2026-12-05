@@ -1688,5 +1688,13 @@
       "opacity": 0.31,
       "palette": "alien"
     }
+  ],
+  "rescueCages": [
+    {
+      "id": "sandbox-nerd-rescue-cage",
+      "x": 2030,
+      "y": 880,
+      "destructionImpactEnergy": 36000
+    }
   ]
 }

@@ -15,6 +15,7 @@ import type { BreakableSolidDefinition, PoopPickupDefinition, PartyPopperDefinit
 import { PartyPopperFactory } from './PartyPopperFactory';
 import { getDemonSpawnPoints } from './DemonSpawnSelector';
 import { LibertyStatueRenderer } from '../rendering/LibertyStatueRenderer';
+import { RescueCageRenderer } from '../rendering/RescueCageRenderer';
 import { ResourceCollectibleRenderer } from '../rendering/ResourceCollectibleRenderer';
 import { ResourceCollectibleFactory } from './ResourceCollectibleFactory';
 import { RocketRenderer } from '../rendering/RocketRenderer';
@@ -30,6 +31,7 @@ export class LevelBuilder {
   private readonly backgroundRenderer: BackgroundRenderer;
   private readonly backgroundDecorationRenderer: BackgroundDecorationRenderer;
   private readonly statueRenderer: LibertyStatueRenderer;
+  private readonly rescueCageRenderer: RescueCageRenderer;
   private readonly resourceCollectibleRenderer: ResourceCollectibleRenderer;
   private readonly rocketRenderer: RocketRenderer;
   private readonly terrainFactory: TerrainFactory;
@@ -48,6 +50,7 @@ export class LevelBuilder {
     this.backgroundRenderer = new BackgroundRenderer(scene);
     this.backgroundDecorationRenderer = new BackgroundDecorationRenderer(scene);
     this.statueRenderer = new LibertyStatueRenderer(scene);
+    this.rescueCageRenderer = new RescueCageRenderer(scene);
     this.resourceCollectibleRenderer = new ResourceCollectibleRenderer(scene);
     this.rocketRenderer = new RocketRenderer(scene);
     this.terrainFactory = new TerrainFactory(world, this.terrainRenderer);
@@ -77,6 +80,12 @@ export class LevelBuilder {
     for (const statue of level.statues ?? []) {
       this.world.createStatue({ id: statue.id, x: statue.x, y: statue.y });
       this.statueRenderer.create(statue.id, statue.x, statue.y);
+    }
+    for (const cage of level.rescueCages ?? []) {
+      this.world.createRescueCage({
+        id: cage.id, x: cage.x, y: cage.y, destructionImpactEnergy: cage.destructionImpactEnergy,
+      });
+      this.rescueCageRenderer.create(cage.id, cage.x, cage.y);
     }
     for (const rollingObject of level.rollingObjects ?? []) {
       this.world.createRollingObject({
@@ -263,6 +272,7 @@ export class LevelBuilder {
     this.resourceCollectibleFactory.setReducedMotion(enabled);
     this.triggerRenderer.setReducedMotion(enabled);
     this.statueRenderer.setReducedMotion(enabled);
+    this.rescueCageRenderer.setReducedMotion(enabled);
     this.rocketRenderer.setReducedMotion(enabled);
     this.backgroundDecorationRenderer.setReducedMotion(enabled);
   }
@@ -287,6 +297,10 @@ export class LevelBuilder {
     this.statueRenderer.activate(id);
   }
 
+  activateRescueCage(id: string): void {
+    this.rescueCageRenderer.activate(id);
+  }
+
   launchRocket(id: string): void {
     this.world.launchRocket(id);
     this.rocketRenderer.launch(id);
@@ -300,6 +314,7 @@ export class LevelBuilder {
     this.resourceCollectibleFactory.update();
     this.triggerRenderer.update(deltaMs);
     this.statueRenderer.update(deltaMs);
+    this.rescueCageRenderer.update(deltaMs);
     this.rocketRenderer.update(deltaMs);
   }
 
@@ -320,6 +335,7 @@ export class LevelBuilder {
     this.backgroundRenderer.clear();
     this.backgroundDecorationRenderer.clear();
     this.statueRenderer.clear();
+    this.rescueCageRenderer.clear();
     this.rocketRenderer.clear();
     this.terrainRenderer.clear();
     this.triggerRenderer.render([]);
@@ -336,6 +352,7 @@ export class LevelBuilder {
     this.terrainRenderer.destroy();
     this.triggerRenderer.destroy();
     this.statueRenderer.destroy();
+    this.rescueCageRenderer.destroy();
     this.rocketRenderer.destroy();
     this.poopPickupRenderer.destroy();
     this.partyPopperRenderer.destroy();

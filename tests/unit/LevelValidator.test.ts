@@ -106,6 +106,22 @@ describe('LevelValidator', () => {
       .toThrow(/duplicate ID/);
   });
 
+  it('accepts impact-breakable rescue cages as additional statue-style objectives', () => {
+    const level = {
+      ...validLevel,
+      statues: [{ id: 'statue-a', x: 250, y: 300 }],
+      rescueCages: [{ id: 'cage-a', x: 520, y: 300, destructionImpactEnergy: 36000 }],
+    };
+    const validated = validator.validate(level);
+    expect(validated.rescueCages).toEqual([{ id: 'cage-a', x: 520, y: 300, destructionImpactEnergy: 36000 }]);
+    expect(() => validator.validate({ ...level, rescueCages: [{ ...level.rescueCages[0], id: 'floor' }] }))
+      .toThrow(/duplicate ID/);
+    expect(() => validator.validate({ ...level, rescueCages: [{ ...level.rescueCages[0], x: 10 }] }))
+      .toThrow(/cage and torch must stay inside world bounds/);
+    expect(() => validator.validate({ ...level, rescueCages: [{ ...level.rescueCages[0], destructionImpactEnergy: 0 }] }))
+      .toThrow(/destructionImpactEnergy/);
+  });
+
   it('accepts helium-powered rocket objectives and validates button placement and short denial messages', () => {
     const level = {
       ...validLevel,

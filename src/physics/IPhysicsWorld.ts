@@ -1,4 +1,4 @@
-import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, ArtilleryCannonPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, RocketPhysicsOptions, Vector2, PartyPopperLaunchResult } from './PhysicsTypes';
+import type { BallPhysicsOptions, PhysicsEvent, SensorOptions, StaticBoxOptions, StaticPolygonOptions, MovableBoxOptions, BotPhysicsOptions, BirdPhysicsOptions, BombPhysicsOptions, StatuePhysicsOptions, RescueCagePhysicsOptions, VomitEnemyPhysicsOptions, RadiationEnemyPhysicsOptions, ArtilleryCannonPhysicsOptions, DemonPhysicsOptions, PlatformSwitchPhysicsOptions, RollingObjectPhysicsOptions, ResourceCollectiblePhysicsOptions, CollectibleBodySnapshot, SpikeSensorOptions, RocketPhysicsOptions, Vector2, PartyPopperLaunchResult } from './PhysicsTypes';
 import type { IPhysicsBody } from './IPhysicsBody';
 
 export interface IPhysicsWorld {
@@ -12,6 +12,7 @@ export interface IPhysicsWorld {
   createBird(definition: BirdPhysicsOptions): void;
   createBomb(definition: BombPhysicsOptions): void;
   createStatue(definition: StatuePhysicsOptions): void;
+  createRescueCage(definition: RescueCagePhysicsOptions): void;
   createRocket(definition: RocketPhysicsOptions): void;
   launchRocket(id: string): void;
   removeRocket(id: string): void;

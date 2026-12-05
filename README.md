@@ -212,6 +212,18 @@ Levels can define stationary Liberty-inspired octopus mascots in a top-level `st
 
 `x` is the statue centre and `y` is the ground/base position, both in world pixels. A level with statues shows a compact `🗽 completed / total` HUD counter. The goal portal remains locked until every configured statue has been activated and every configured rocket has launched; entering it early displays all remaining requirements on the portal and in the HUD. Levels without statues or rockets retain their previous completion behavior. The Physics Sandbox contains two statues immediately before its final rocky section.
 
+The same statue-style progress counter also accepts optional `rescueCages` objectives. A rescue cage is seven independent static rectangle colliders that follow each visible frame beam, with a configurable `destructionImpactEnergy` threshold. Only a direct player-ball impact with sufficient normal energy breaks it; weak taps and glancing contacts leave it intact. The cage contains a non-physical sad smiley prisoner wearing round glasses, seated on the wooden floor, and a small torch beside it smokes until the cage breaks. Its collision outline uses separate static bodies for the complete outer frame, both front vertical slats, and the upper crossbar. The front openings are narrower than the player ball, preventing it from rolling through the cage into the captive. On release the torch lights, broken planks collapse into a small persistent pile beside it, and the captive changes to a happy expression, starts a little propeller, and climbs in a broad zigzag for about 2.75 seconds. It travels roughly 1320 world pixels upward, remains visible until it has passed above the world, then fades smoothly during the final part of the ascent. Breaking a cage counts exactly like touching an octopus statue, so both types contribute to the same `🗽 completed / total` counter and portal requirement.
+
+```json
+{
+  "rescueCages": [
+    { "id": "nerd-cage", "x": 8640, "y": 930, "destructionImpactEnergy": 36000 }
+  ]
+}
+```
+
+`x` is the cage centre and `y` is its ground/base position. `destructionImpactEnergy` uses the normal player-ball impact energy formula `0.5 * ballMass * normalImpactSpeed²`. The Physics Sandbox now contains two octopus statues and one rescue cage, for three total statue-style rescue objectives.
+
 ## Helium-powered rockets
 
 A level can add one or more launchable rockets through the optional top-level `rockets` array. Each rocket is a static physical obstacle with a separate rounded red mushroom button on a brushed-metal podium. Its helium cost is shown on an integrated badge on the rocket body and on a separate planted sign showing a balloon icon and `×N`; the sign can be positioned independently in JSON. A small balloon passenger is visible through the large translucent cockpit window. The player must land on the button from above with a deliberate downward impact; touching the rocket or the side of the button does not activate it.

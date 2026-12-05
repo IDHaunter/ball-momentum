@@ -160,6 +160,17 @@ export class LevelValidator {
       }
     }
 
+    for (const cage of level.rescueCages ?? []) {
+      addId(cage.id, `rescueCages.${cage.id}`);
+      if (cage.x < 96 || cage.x > level.world.width - 96
+        || cage.y < 120 || cage.y > level.world.height) {
+        errors.push(`rescueCages.${cage.id}: cage and torch must stay inside world bounds`);
+      }
+      if (cage.destructionImpactEnergy <= 0 || cage.destructionImpactEnergy > 5_000_000) {
+        errors.push(`rescueCages.${cage.id}.destructionImpactEnergy: impact energy must be positive and no greater than 5000000`);
+      }
+    }
+
     const rockets = level.rockets ?? [];
     for (const rocket of rockets) {
       addId(rocket.id, `rockets.${rocket.id}`);
