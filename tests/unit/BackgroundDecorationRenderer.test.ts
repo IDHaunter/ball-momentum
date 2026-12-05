@@ -103,7 +103,7 @@ describe('BackgroundDecorationRenderer', () => {
     renderer.destroy();
   });
 
-  it('draws the house roof in front of the translucent wall and keeps its window aperture faint', () => {
+  it('joins the roof and gabled wall edge-to-edge without translucent overlap', () => {
     const harness = createHarness();
     const renderer = new BackgroundDecorationRenderer(harness.scene);
     renderer.render(definitions);
@@ -113,19 +113,39 @@ describe('BackgroundDecorationRenderer', () => {
     const houseGraphics = houseRoot!.children
       .map((child) => harness.graphicsRecords.find((record) => record.object === child))
       .filter((record): record is FakeGraphicsRecord => record !== undefined);
-    const wallIndex = houseGraphics.findIndex((record) => record.calls.some((call) => call.name === 'fillRoundedRect'
-      && call.args[0] === -49 && call.args[1] === -77));
-    const roofIndex = houseGraphics.findIndex((record) => record.calls.some((call) => call.name === 'fillPath'));
-    const details = houseGraphics.find((record) => record.calls.some((call) => call.name === 'fillRoundedRect'
-      && call.args[0] === -35 && call.args[1] === -60));
+
+    const wallIndex = houseGraphics.findIndex((record) => record.calls.some((call) => call.name === 'moveTo'
+      && call.args[0] === -49 && call.args[1] === 0));
+    const roofIndex = houseGraphics.findIndex((record) => record.calls.some((call) => call.name === 'moveTo'
+      && call.args[0] === -61 && call.args[1] === -72));
     const detailsIndex = houseGraphics.findIndex((record) => record.calls.some((call) => call.name === 'fillRoundedRect'
       && call.args[0] === -35 && call.args[1] === -60));
-    expect(roofIndex).toBeGreaterThan(wallIndex);
+    const wall = houseGraphics[wallIndex];
+    const roof = houseGraphics[roofIndex];
+    const details = houseGraphics[detailsIndex];
+
+    expect(wallIndex).toBeGreaterThan(-1);
     expect(roofIndex).toBeGreaterThan(detailsIndex);
-    expect(details).toBeDefined();
-    const windowIndex = details!.calls.findIndex((call) => call.name === 'fillRoundedRect'
+    expect(roofIndex).toBeGreaterThan(wallIndex);
+    expect(wall.calls.some((call) => call.name === 'fillRoundedRect')).toBe(false);
+
+    // The facade's gable follows the roof's inner edge exactly.
+    const wallPoints = wall.calls
+      .filter((call) => call.name === 'moveTo' || call.name === 'lineTo')
+      .map((call) => call.args);
+    expect(wallPoints).toContainEqual([-48, -63]);
+    expect(wallPoints).toContainEqual([-4, -109]);
+    expect(wallPoints).toContainEqual([47, -63]);
+    expect(roof.calls.some((call) => call.name === 'lineTo'
+      && call.args[0] === 47 && call.args[1] === -63)).toBe(true);
+    expect(roof.calls.some((call) => call.name === 'lineTo'
+      && call.args[0] === -4 && call.args[1] === -109)).toBe(true);
+    expect(roof.calls.some((call) => call.name === 'lineTo'
+      && call.args[0] === -48 && call.args[1] === -63)).toBe(true);
+
+    const windowIndex = details.calls.findIndex((call) => call.name === 'fillRoundedRect'
       && call.args[0] === -35 && call.args[1] === -60);
-    expect(details!.calls[windowIndex - 1]).toMatchObject({ name: 'fillStyle', args: [0x20323b, 0.07] });
+    expect(details.calls[windowIndex - 1]).toMatchObject({ name: 'fillStyle', args: [0x20323b, 0.07] });
     renderer.destroy();
   });
 

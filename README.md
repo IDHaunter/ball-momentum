@@ -170,7 +170,7 @@ The built-in library contains:
 
 - `pineTree` — layered, softly swaying evergreen silhouette.
 - `leafyTree` — rounded canopy with a gentle wind sway.
-- `weirdHouse` — a crooked little house with slowly drifting chimney smoke.
+- `weirdHouse` — a crooked little house with a gabled facade that meets the roof edge-to-edge (no stacked translucent roof/wall fills) and slowly drifting chimney smoke.
 - `planet` — a softly glowing planet with a correctly layered, centred ring and a gently drifting moon. The ring has only a subtle breathing shimmer.
 - `starCluster` — small stars that gently twinkle.
 - `meteorShower` — a quiet sky zone with four small star-headed meteors. They cross briefly in occasional groups, then remain absent for long, staggered intervals.

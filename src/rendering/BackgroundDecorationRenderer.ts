@@ -226,19 +226,41 @@ export class BackgroundDecorationRenderer {
     shadow.fillEllipse(0, -2, 124, 17);
     root.add(shadow);
 
-    // Draw the chimney behind the roof so its base is naturally tucked underneath it.
+    // The chimney stops exactly at the outer roof slope. This keeps the two
+    // translucent shapes edge-to-edge instead of darkening their overlap.
     const chimney = this.scene.add.graphics();
     chimney.fillStyle(0x344452, 0.72);
-    chimney.fillRect(23, -129, 13, 30);
-    chimney.fillStyle(0xa6b1b8, 0.24);
-    chimney.fillRect(25, -126, 3, 23);
+    chimney.beginPath();
+    chimney.moveTo(23, -129);
+    chimney.lineTo(36, -129);
+    chimney.lineTo(36, -91.8);
+    chimney.lineTo(23, -103.2);
+    chimney.closePath();
+    chimney.fillPath();
+    chimney.lineStyle(3, 0xa6b1b8, 0.24);
+    chimney.beginPath();
+    chimney.moveTo(26, -126);
+    chimney.lineTo(26, -104);
+    chimney.strokePath();
     root.add(chimney);
 
+    // Shape the facade to the roof's inner edge. The wall and roof now share
+    // one exact seam, so their semi-transparent fills never stack on top of
+    // each other and create a darker band.
     const wall = this.scene.add.graphics();
     wall.fillStyle(palette.houseWall, 0.72);
-    wall.fillRoundedRect(-49, -77, 98, 77, 6);
+    wall.beginPath();
+    wall.moveTo(-49, 0);
+    wall.lineTo(-49, -62);
+    wall.lineTo(-48, -63);
+    wall.lineTo(-4, -109);
+    wall.lineTo(47, -63);
+    wall.lineTo(49, -62);
+    wall.lineTo(49, 0);
+    wall.closePath();
+    wall.fillPath();
     wall.lineStyle(2, 0xd9c49a, 0.25);
-    wall.strokeRoundedRect(-49, -77, 98, 77, 6);
+    wall.strokePath();
     root.add(wall);
 
     const details = this.scene.add.graphics();
@@ -253,8 +275,8 @@ export class BackgroundDecorationRenderer {
     details.fillCircle(26, -21, 2.3);
     root.add(details);
 
-    // Restore the original, chunkier roof silhouette, but draw it last so it
-    // visibly overlaps the translucent wall instead of looking tucked behind it.
+    // Keep the original chunky roof silhouette. Its inner edge matches the
+    // gabled wall outline exactly, avoiding any translucent overlap.
     const roof = this.scene.add.graphics();
     roof.fillStyle(palette.houseRoof, 0.86);
     roof.beginPath();
