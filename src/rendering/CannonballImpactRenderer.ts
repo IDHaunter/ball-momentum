@@ -107,8 +107,33 @@ export class CannonballImpactRenderer {
     const seconds = delta / 1000;
     this.graphics.clear();
 
+    // Advance the simulation before drawing so an effect that expires on this
+    // frame is removed without rendering one final transparent frame.
     for (const burst of this.bursts) {
       burst.ageMs += delta;
+
+      for (const particle of burst.particles) {
+        particle.ageMs += delta;
+        const age = Math.min(1, particle.ageMs / particle.lifeMs);
+        if (age >= 1) continue;
+
+        particle.x += particle.vx * seconds;
+        particle.y += particle.vy * seconds;
+        particle.vy += (particle.kind === 'chip' ? 310 : 105) * seconds;
+        particle.vx *= Math.max(0, 1 - seconds * (particle.kind === 'chip' ? 1.15 : 2.4));
+        particle.vy *= Math.max(0, 1 - seconds * 0.55);
+        particle.rotation += particle.spin * seconds;
+      }
+    }
+
+    for (let index = this.bursts.length - 1; index >= 0; index -= 1) {
+      const burst = this.bursts[index]!;
+      if (burst.ageMs >= burst.lifeMs && burst.particles.every((particle) => particle.ageMs >= particle.lifeMs)) {
+        this.bursts.splice(index, 1);
+      }
+    }
+
+    for (const burst of this.bursts) {
       const burstProgress = Math.min(1, burst.ageMs / burst.lifeMs);
       const ringAlpha = Math.pow(1 - burstProgress, 1.7);
       const ringRadius = 4 + burstProgress * 27;
@@ -116,15 +141,8 @@ export class CannonballImpactRenderer {
         .strokeCircle(burst.x, burst.y, ringRadius);
 
       for (const particle of burst.particles) {
-        particle.ageMs += delta;
         const age = Math.min(1, particle.ageMs / particle.lifeMs);
         if (age >= 1) continue;
-        particle.x += particle.vx * seconds;
-        particle.y += particle.vy * seconds;
-        particle.vy += (particle.kind === 'chip' ? 310 : 105) * seconds;
-        particle.vx *= Math.max(0, 1 - seconds * (particle.kind === 'chip' ? 1.15 : 2.4));
-        particle.vy *= Math.max(0, 1 - seconds * 0.55);
-        particle.rotation += particle.spin * seconds;
 
         const fade = Math.pow(1 - age, particle.kind === 'chip' ? 1.15 : 1.5);
         if (particle.kind === 'dust') {
@@ -147,13 +165,6 @@ export class CannonballImpactRenderer {
           this.graphics.lineStyle(0.8, 0x51483e, 0.48 * fade).beginPath()
             .moveTo(tip.x, tip.y).lineTo(left.x, left.y).lineTo(right.x, right.y).closePath().strokePath();
         }
-      }
-    }
-
-    for (let index = this.bursts.length - 1; index >= 0; index -= 1) {
-      const burst = this.bursts[index]!;
-      if (burst.ageMs >= burst.lifeMs && burst.particles.every((particle) => particle.ageMs >= particle.lifeMs)) {
-        this.bursts.splice(index, 1);
       }
     }
   }

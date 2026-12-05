@@ -173,7 +173,8 @@ describe('MatterPhysicsWorld Napoleonic artillery cannon', () => {
     expect(cannonball).toBeDefined();
     if (!cannonball) throw new Error('Expected the cannon to fire');
     expect(cannonball.collisionFilter?.category).toBe(COLLISION_CATEGORIES.BOMB);
-    expect(cannonball.collisionFilter?.mask).toBe(
+    const cannonballMask = cannonball.collisionFilter?.mask ?? 0;
+    expect(cannonballMask).toBe(
       COLLISION_CATEGORIES.BALL | COLLISION_CATEGORIES.TERRAIN | COLLISION_CATEGORIES.MOVABLE
         | COLLISION_CATEGORIES.BOT | COLLISION_CATEGORIES.BOMB | COLLISION_CATEGORIES.BIRD
         | COLLISION_CATEGORIES.VOMIT_ENEMY | COLLISION_CATEGORIES.DEMON_ENEMY
@@ -181,7 +182,7 @@ describe('MatterPhysicsWorld Napoleonic artillery cannon', () => {
         | COLLISION_CATEGORIES.COLLECTIBLE,
     );
     const cannon = findBody(harness, 'ARTILLERY_CANNON:napoleonic-cannon');
-    expect(cannonball.collisionFilter?.mask & COLLISION_CATEGORIES.MOVABLE).toBeTruthy();
+    expect(cannonballMask & COLLISION_CATEGORIES.MOVABLE).toBeTruthy();
     expect(cannonball.collisionFilter?.group).toBe(cannon.collisionFilter?.group);
     expect(cannon.collisionFilter?.group).toBeLessThan(0);
     const launchVelocity = { ...cannonball.velocity };

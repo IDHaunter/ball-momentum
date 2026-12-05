@@ -43,7 +43,7 @@ describe('Physics Sandbox Napoleonic cannon', () => {
     const cannon = level.artilleryCannons?.find((item) => item.id === 'sandbox-napoleonic-cannon');
 
     expect(cannon).toMatchObject({
-      x: 5455, y: 718, mass: 12, fireIntervalSeconds: 2.7, aimSpeedRadiansPerSecond: 0.82,
+      x: 5455, y: 736, mass: 12, fireIntervalSeconds: 2.7, aimSpeedRadiansPerSecond: 0.82,
       projectileSpeed: 1050, maximumRange: 980, destructionImpactEnergy: 270000,
     });
     expect(level.decorations?.some((item) => item.id === 'gallery-cannon-caption')).toBe(true);

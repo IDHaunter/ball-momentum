@@ -25,8 +25,18 @@ describe('CannonballImpactRenderer', () => {
     expect(calls.some((call) => call.name === 'fillCircle')).toBe(true);
     expect(calls.some((call) => call.name === 'strokeCircle')).toBe(true);
 
+    // Check only the current frame, not drawing calls accumulated from all
+    // previous frames. The debris particles expire first, while the shock ring
+    // remains until the complete impact burst reaches its lifetime.
+    for (let frame = 0; frame < 7; frame += 1) {
+      calls.length = 0;
+      renderer.update(80);
+    }
+    expect(calls.filter((call) => call.name === 'fillCircle')).toHaveLength(0);
+    expect(calls.filter((call) => call.name === 'strokeCircle').length).toBeGreaterThan(0);
+
     calls.length = 0;
-    for (let frame = 0; frame < 10; frame += 1) renderer.update(80);
+    renderer.update(80);
     expect(calls.filter((call) => call.name === 'fillCircle')).toHaveLength(0);
     expect(calls.filter((call) => call.name === 'strokeCircle')).toHaveLength(0);
 
