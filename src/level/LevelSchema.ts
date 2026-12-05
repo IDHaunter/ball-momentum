@@ -314,6 +314,16 @@ const backgroundDecorationSchema = z.object({
   palette: z.enum(['forest', 'autumn', 'alien']).optional(),
 });
 
+const foregroundDecorationSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(['fossilBall', 'fossilDragon', 'hazardSign']),
+  x: z.number().finite(),
+  y: z.number().finite(),
+  scale: z.number().finite().min(0.25).max(3).optional(),
+  opacity: z.number().finite().min(0.08).max(1).optional(),
+  rotation: z.number().finite().min(-180).max(180).optional(),
+});
+
 export const LevelSchema = z.object({
   schemaVersion: z.literal(1),
   id: z.string().min(1),
@@ -344,6 +354,7 @@ export const LevelSchema = z.object({
   materials: z.record(z.string(), materialSchema).optional(),
   decorations: z.array(decorationSchema).optional(),
   backgroundDecorations: z.array(backgroundDecorationSchema).max(160).optional(),
+  foregroundDecorations: z.array(foregroundDecorationSchema).max(80).optional(),
   camera: z.object({
     followOffsetX: z.number().min(0).max(1).optional(),
     smoothing: z.number().min(0).max(1).optional(),

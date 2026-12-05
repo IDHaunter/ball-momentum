@@ -86,6 +86,31 @@ describe('LevelValidator', () => {
     })).toThrow(/complete visual must stay inside world bounds/);
   });
 
+  it('accepts visual-only foreground fossils and a tilted hazard sign', () => {
+    const level = {
+      ...validLevel,
+      foregroundDecorations: [
+        { id: 'fossil-ball', type: 'fossilBall', x: 120, y: 520, scale: 0.9, opacity: 0.3 },
+        { id: 'fossil-dragon', type: 'fossilDragon', x: 520, y: 520, scale: 0.8, opacity: 0.28 },
+        { id: 'hazard-sign', type: 'hazardSign', x: 820, y: 700, rotation: -9 },
+      ],
+    };
+    const validated = validator.validate(level);
+    expect(validated.foregroundDecorations).toHaveLength(3);
+    expect(validated.foregroundDecorations?.[1]).toMatchObject({ type: 'fossilDragon', opacity: 0.28 });
+    expect(validated.foregroundDecorations?.[2]).toMatchObject({ type: 'hazardSign', rotation: -9 });
+  });
+
+  it('rejects foreground decorations outside world bounds and duplicate IDs', () => {
+    const fossil = { id: 'fossil-ball', type: 'fossilBall', x: 120, y: 520 };
+    expect(() => validator.validate({ ...validLevel, foregroundDecorations: [{ ...fossil, x: 10 }] }))
+      .toThrow(/foregroundDecorations.*complete visual must stay inside world bounds/);
+    expect(() => validator.validate({ ...validLevel, foregroundDecorations: [{ ...fossil, id: 'floor' }] }))
+      .toThrow(/duplicate ID/);
+    expect(() => validator.validate({ ...validLevel, foregroundDecorations: [{ ...fossil, opacity: 1.2 }] }))
+      .toThrow(/opacity/);
+  });
+
   it('rejects duplicate IDs', () => {
     const invalid = { ...validLevel, triggers: [{ ...validLevel.triggers[0], id: 'floor' }] };
     expect(() => validator.validate(invalid)).toThrow(/duplicate ID/);

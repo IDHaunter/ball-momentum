@@ -10,6 +10,7 @@ import { PoopPickupRenderer } from '../rendering/PoopPickupRenderer';
 import { PartyPopperRenderer } from '../rendering/PartyPopperRenderer';
 import { BackgroundRenderer } from '../rendering/BackgroundRenderer';
 import { BackgroundDecorationRenderer } from '../rendering/BackgroundDecorationRenderer';
+import { ForegroundDecorationRenderer } from '../rendering/ForegroundDecorationRenderer';
 import { BreakableTerrainManager } from './BreakableTerrainManager';
 import type { BreakableSolidDefinition, PoopPickupDefinition, PartyPopperDefinition } from './LevelTypes';
 import { PartyPopperFactory } from './PartyPopperFactory';
@@ -30,6 +31,7 @@ export class LevelBuilder {
   private readonly partyPopperRenderer: PartyPopperRenderer;
   private readonly backgroundRenderer: BackgroundRenderer;
   private readonly backgroundDecorationRenderer: BackgroundDecorationRenderer;
+  private readonly foregroundDecorationRenderer: ForegroundDecorationRenderer;
   private readonly statueRenderer: LibertyStatueRenderer;
   private readonly rescueCageRenderer: RescueCageRenderer;
   private readonly resourceCollectibleRenderer: ResourceCollectibleRenderer;
@@ -49,6 +51,7 @@ export class LevelBuilder {
     this.partyPopperRenderer = new PartyPopperRenderer(scene);
     this.backgroundRenderer = new BackgroundRenderer(scene);
     this.backgroundDecorationRenderer = new BackgroundDecorationRenderer(scene);
+    this.foregroundDecorationRenderer = new ForegroundDecorationRenderer(scene);
     this.statueRenderer = new LibertyStatueRenderer(scene);
     this.rescueCageRenderer = new RescueCageRenderer(scene);
     this.resourceCollectibleRenderer = new ResourceCollectibleRenderer(scene);
@@ -244,6 +247,9 @@ export class LevelBuilder {
         this.decorations.push(this.scene.add.text(item.x, item.y, item.text ?? '', { color, fontSize: '16px' }).setDepth(item.depth ?? 1));
       }
     }
+    // Created last and placed on a dedicated top world-space depth so these
+    // decals appear in front of gameplay objects without creating physics.
+    this.foregroundDecorationRenderer.render(level.foregroundDecorations ?? []);
   }
 
   collectPoopPickup(id: string): PoopPickupDefinition | null {
@@ -334,6 +340,7 @@ export class LevelBuilder {
   clear(): void {
     this.backgroundRenderer.clear();
     this.backgroundDecorationRenderer.clear();
+    this.foregroundDecorationRenderer.clear();
     this.statueRenderer.clear();
     this.rescueCageRenderer.clear();
     this.rocketRenderer.clear();
@@ -359,5 +366,6 @@ export class LevelBuilder {
     this.resourceCollectibleRenderer.destroy();
     this.backgroundRenderer.destroy();
     this.backgroundDecorationRenderer.destroy();
+    this.foregroundDecorationRenderer.destroy();
   }
 }

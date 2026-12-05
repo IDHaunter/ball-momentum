@@ -343,6 +343,19 @@ export class LevelValidator {
         errors.push(`backgroundDecorations.${decoration.id}: complete visual must stay inside world bounds`);
       }
     }
+    for (const decoration of level.foregroundDecorations ?? []) {
+      addId(decoration.id, `foregroundDecorations.${decoration.id}`);
+      const scale = decoration.scale ?? 1;
+      const halfWidth = decoration.type === 'fossilDragon' ? 195 : decoration.type === 'hazardSign' ? 70 : 72;
+      const height = decoration.type === 'fossilDragon' ? 190 : decoration.type === 'hazardSign' ? 190 : 125;
+      const isGroundAnchored = decoration.type === 'hazardSign';
+      const top = isGroundAnchored ? decoration.y - height * scale : decoration.y - (height * scale) / 2;
+      const bottom = isGroundAnchored ? decoration.y : decoration.y + (height * scale) / 2;
+      if (decoration.x - halfWidth * scale < 0 || decoration.x + halfWidth * scale > level.world.width
+        || top < 0 || bottom > level.world.height) {
+        errors.push(`foregroundDecorations.${decoration.id}: complete visual must stay inside world bounds`);
+      }
+    }
     if (goals === 0) errors.push('triggers: at least one goal trigger is required');
     if (errors.length) throw new ValidationErrors(`Invalid ${sourceName}: ${errors.join('; ')}`, errors);
     return level;

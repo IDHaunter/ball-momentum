@@ -320,6 +320,22 @@ export interface BackgroundDecorationDefinition {
   palette?: BackgroundDecorationPalette;
 }
 
+export type ForegroundDecorationType = 'fossilBall' | 'fossilDragon' | 'hazardSign';
+
+/** Decorative vector art rendered above the complete gameplay scene. It is never physical. */
+export interface ForegroundDecorationDefinition {
+  id: string;
+  type: ForegroundDecorationType;
+  x: number;
+  y: number;
+  /** Uniform visual scale. Defaults to 1. */
+  scale?: number;
+  /** Overall opacity. Fossils default to solid ivory (1); the warning sign defaults to 0.94. */
+  opacity?: number;
+  /** Optional visual tilt in degrees. */
+  rotation?: number;
+}
+
 export interface LevelDefinition {
   schemaVersion: 1;
   id: string;
@@ -347,5 +363,6 @@ export interface LevelDefinition {
   materials?: Record<string, TerrainMaterialDefinition>;
   decorations?: DecorationDefinition[];
   backgroundDecorations?: BackgroundDecorationDefinition[];
+  foregroundDecorations?: ForegroundDecorationDefinition[];
   camera?: { followOffsetX?: number; smoothing?: number; minX?: number; maxX?: number };
 }
