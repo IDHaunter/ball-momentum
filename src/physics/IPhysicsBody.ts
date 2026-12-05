@@ -7,5 +7,7 @@ export interface IPhysicsBody {
   addVelocityDelta(delta: Vector2): void;
   setAngularVelocity(value: number): void;
   setAwake(): void;
+  /** Temporarily freezes or resumes the body without removing it from the world. */
+  setStatic?(value: boolean): void;
   destroy(): void;
 }

@@ -14,6 +14,7 @@ class FakeBody implements IPhysicsBody {
   angle = 0;
   angularVelocity = 0;
   destroyed = false;
+  isStatic = false;
   constructor(position: Vector2) { this.position = { ...position }; }
   getSnapshot() { return { position: { ...this.position }, velocity: { ...this.velocity }, angle: this.angle, angularVelocity: this.angularVelocity }; }
   setPosition(value: Vector2): void { this.position = { ...value }; }
@@ -21,6 +22,7 @@ class FakeBody implements IPhysicsBody {
   addVelocityDelta(value: Vector2): void { this.velocity.x += value.x; this.velocity.y += value.y; }
   setAngularVelocity(value: number): void { this.angularVelocity = value; }
   setAwake(): void {}
+  setStatic(value: boolean): void { this.isStatic = value; }
   destroy(): void { this.destroyed = true; }
 }
 
@@ -64,6 +66,26 @@ const action = (type: 'MOVE_LEFT' | 'MOVE_RIGHT', strength: number): PlayerActio
 });
 
 describe('BallController', () => {
+  it('freezes the body and ignores input until the spawn reveal is complete', () => {
+    const world = new FakeWorld();
+    const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
+    const body = world.body!;
+
+    ball.setSpawnPaused(true);
+    ball.stepBeforePhysics([action('MOVE_RIGHT', 1)]);
+    ball.stepAfterPhysics();
+
+    expect(ball.isSpawnPaused).toBe(true);
+    expect(body.isStatic).toBe(true);
+    expect(ball.snapshot.velocity).toEqual({ x: 0, y: 0 });
+
+    ball.setSpawnPaused(false);
+    expect(ball.isSpawnPaused).toBe(false);
+    expect(body.isStatic).toBe(false);
+    expect(ball.snapshot.position).toEqual({ x: 20, y: 20 });
+    ball.dispose();
+  });
+
   it('converts direction changes into additive horizontal momentum', () => {
     const world = new FakeWorld();
     const clock = new GameClock();

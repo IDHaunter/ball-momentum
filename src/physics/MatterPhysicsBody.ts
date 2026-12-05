@@ -54,6 +54,7 @@ export class MatterPhysicsBody implements IPhysicsBody {
 
   setAngularVelocity(value: number): void { this.object.setAngularVelocity(value); }
   setAwake(): void { this.object.setAwake(); }
+  setStatic(value: boolean): void { this.object.setStatic(value); }
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;

@@ -24,6 +24,7 @@ export class BallController {
   private prePhysicsVelocity: { x: number; y: number } | null = null;
   private landingBouncesRemaining = 0;
   private lastHorizontalDirection: -1 | 1 = 1;
+  private spawnPaused = false;
   private readonly unsubscribePhysicsEvents: () => void;
 
   constructor(
@@ -53,8 +54,30 @@ export class BallController {
 
   get snapshot() { return this.body.getSnapshot(); }
   get currentBody(): IPhysicsBody { return this.body; }
+  get isSpawnPaused(): boolean { return this.spawnPaused; }
+
+  /** Freeze the player body during its materialisation animation. */
+  setSpawnPaused(paused: boolean): void {
+    if (this.spawnPaused === paused) return;
+    this.spawnPaused = paused;
+    if (paused) {
+      this.body.setVelocity({ x: 0, y: 0 });
+      this.body.setAngularVelocity(0);
+      this.body.setStatic?.(true);
+      this.contacts.clear();
+      this.prePhysicsVelocity = null;
+      this.lastGrounded = false;
+      this.state.grounded = false;
+      return;
+    }
+
+    const position = this.body.getSnapshot().position;
+    this.body.setStatic?.(false);
+    this.resetAt(position.x, position.y);
+  }
 
   stepBeforePhysics(actions: PlayerAction[]): boolean {
+    if (this.spawnPaused) return false;
     const now = this.clock.nowMs;
     for (const action of actions) {
       if (action.type === 'MOVE_LEFT' || action.type === 'MOVE_RIGHT') this.applyHorizontal(action, now);
@@ -87,6 +110,7 @@ export class BallController {
   }
 
   stepAfterPhysics(): { landed: boolean; grounded: boolean } {
+    if (this.spawnPaused) return { landed: false, grounded: false };
     const springApplied = this.applyPendingSpringImpulse();
     if (springApplied) this.pendingWallImpact = null;
     else this.applyPendingWallBounce();
@@ -269,6 +293,7 @@ export class BallController {
     const current = this.body.getSnapshot();
     this.body.destroy();
     this.body = this.createBody(current.position, radiusPx);
+    if (this.spawnPaused) this.body.setStatic?.(true);
     this.body.setVelocity(current.velocity);
     this.body.setAngularVelocity(current.angularVelocity);
   }

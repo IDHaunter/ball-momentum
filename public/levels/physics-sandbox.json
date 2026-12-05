@@ -10,7 +10,7 @@
     "backgroundColor": "#18212f"
   },
   "spawn": {
-    "x": 140,
+    "x": 160,
     "y": 682
   },
   "solids": [
@@ -848,6 +848,16 @@
     }
   ],
   "triggers": [
+    {
+      "id": "sandbox-start-checkpoint",
+      "type": "checkpoint",
+      "x": 75,
+      "y": 520,
+      "width": 70,
+      "height": 180,
+      "respawnX": 160,
+      "respawnY": 682
+    },
     {
       "id": "sandbox-checkpoint-switch-approach",
       "type": "checkpoint",

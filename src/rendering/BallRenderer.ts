@@ -42,6 +42,10 @@ export class BallRenderer {
   private smileySurprise = 0;
   private smileyMouthScaleX = 1;
   private smileyMouthScaleY = 1;
+  private baseScaleX = 1;
+  private baseScaleY = 1;
+  private spawnScale = 1;
+  private spawnAlpha = 1;
 
   constructor(scene: Phaser.Scene, radius: number, skin: BallSkin = DEFAULT_BALL_SKIN) {
     this.scene = scene;
@@ -76,7 +80,10 @@ export class BallRenderer {
   ): void {
     this.container.setPosition(x, y);
     this.container.setRotation(angle);
-    this.container.setScale(scaleX, scaleY);
+    this.baseScaleX = scaleX;
+    this.baseScaleY = scaleY;
+    this.container.setScale(scaleX * this.spawnScale, scaleY * this.spawnScale);
+    this.container.setAlpha(this.spawnAlpha);
     if (this.skin === 'smiley' && this.smileyRig && dtSeconds > 0) {
       this.smileyElapsedSeconds += Math.min(dtSeconds, 0.1);
       this.smileySurprise = Math.max(0, this.smileySurprise - Math.min(dtSeconds, 0.1) / 0.62);
@@ -92,6 +99,16 @@ export class BallRenderer {
   }
 
   setVisible(value: boolean): void { this.container.setVisible(value); }
+
+  /** Applies a brief scale-and-opacity reveal while the player materialises. */
+  setSpawnReveal(progress: number): void {
+    const normalized = Math.max(0, Math.min(1, progress));
+    const eased = 1 - (1 - normalized) ** 3;
+    this.spawnScale = 0.12 + eased * 0.88;
+    this.spawnAlpha = Math.min(1, normalized * 2.4);
+    this.container.setScale(this.baseScaleX * this.spawnScale, this.baseScaleY * this.spawnScale);
+    this.container.setAlpha(this.spawnAlpha);
+  }
   /** Reparents this ball so the same skin can be rendered inside another game object. */
   attachTo(parent: Phaser.GameObjects.Container, index: number): void { parent.addAt(this.container, index); }
   get radiusPx(): number { return this.radius; }

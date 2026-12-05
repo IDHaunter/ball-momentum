@@ -11,6 +11,7 @@ import { InputManager } from '../input/InputManager';
 import type { KeyboardShortcut } from '../input/KeyboardInputAdapter';
 import { BallController } from '../player/BallController';
 import { BallRenderer } from '../rendering/BallRenderer';
+import { PlayerSpawnRenderer } from '../rendering/PlayerSpawnRenderer';
 import type { BallSkin } from '../player/BallSkin';
 import { BallVisualController } from '../player/BallVisualController';
 import { EffectsRenderer } from '../rendering/EffectsRenderer';
@@ -21,7 +22,7 @@ import { LevelManager } from '../level/LevelManager';
 import type { LevelDefinition } from '../level/LevelTypes';
 import { LevelBuilder } from '../level/LevelBuilder';
 import { FollowCameraController } from '../camera/FollowCameraController';
-import { CheckpointManager } from '../gameflow/CheckpointManager';
+import { CheckpointManager, findCheckpointAtPoint } from '../gameflow/CheckpointManager';
 import { RespawnManager } from '../gameflow/RespawnManager';
 import { CompletionManager } from '../gameflow/CompletionManager';
 import { StatueProgress } from '../gameflow/StatueProgress';
@@ -57,6 +58,7 @@ export class GameplayScene extends Phaser.Scene {
   private inputManager!: InputManager;
   private ball: BallController | null = null;
   private ballRenderer: BallRenderer | null = null;
+  private playerSpawnRenderer: PlayerSpawnRenderer | null = null;
   private ballVisual: BallVisualController | null = null;
   private checkpoint: CheckpointManager | null = null;
   private level: LevelDefinition | null = null;
@@ -87,6 +89,7 @@ export class GameplayScene extends Phaser.Scene {
     this.cameraController = new FollowCameraController(this.cameras.main, RENDER_DEFAULTS);
     this.debugRenderer = new DebugRenderer(this);
     this.effects = new EffectsRenderer(this, this.progress.getPreferences().reducedMotion);
+    this.playerSpawnRenderer = new PlayerSpawnRenderer(this);
     this.inputManager = new InputManager(
       this.game.canvas,
       INPUT_DEFAULTS,
@@ -112,6 +115,7 @@ export class GameplayScene extends Phaser.Scene {
     this.accumulator = 0;
     this.inputManager?.clear();
     this.inputQueue.clear();
+    this.playerSpawnRenderer?.cancel();
     this.respawn.reset();
     this.completion.reset();
     this.ball?.dispose();
@@ -142,6 +146,23 @@ export class GameplayScene extends Phaser.Scene {
       this.ball = new BallController(this.physicsWorld, this.physicsConfig, this.clock, level.spawn);
       this.ballRenderer = new BallRenderer(this, this.physicsConfig.ball.radiusPx, preferences.ballSkin);
       this.ballVisual = new BallVisualController(this.ballRenderer, preferences.reducedMotion);
+
+      // A checkpoint sensor overlapping the configured spawn point becomes the
+      // initial checkpoint immediately; a level without one keeps its free spawn.
+      const initialCheckpoint = findCheckpointAtPoint(
+        level.triggers,
+        level.spawn,
+        this.physicsConfig.ball.radiusPx,
+      );
+      if (initialCheckpoint && this.checkpoint.activate(
+        initialCheckpoint.id,
+        initialCheckpoint.respawnX!,
+        initialCheckpoint.respawnY!,
+      )) {
+        this.levelBuilder.activateCheckpoint(initialCheckpoint.id);
+        this.gameRegistry.events.emit('checkpoint', { id: initialCheckpoint.id });
+      }
+      this.startPlayerSpawn(level.spawn, initialCheckpoint?.id ?? null);
       this.emitBoostState();
       this.cameraController.configure(level);
       this.cameraController.snap(level.spawn.x, level.spawn.y);
@@ -207,6 +228,7 @@ export class GameplayScene extends Phaser.Scene {
 
   setReducedMotion(enabled: boolean): void {
     this.effects?.setReducedMotion(enabled);
+    this.playerSpawnRenderer?.setReducedMotion(enabled);
     this.ballVisual?.setReducedMotion(enabled);
     this.levelBuilder?.setReducedMotion(enabled);
   }
@@ -219,6 +241,12 @@ export class GameplayScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const state = this.gameRegistry.flow.state;
+    if (state !== 'PAUSED' && this.playerSpawnRenderer?.isActive) {
+      const complete = this.playerSpawnRenderer.update(delta);
+      this.ballRenderer?.setSpawnReveal(this.playerSpawnRenderer.revealProgress);
+      if (this.playerSpawnRenderer.shouldShowBall) this.ballRenderer?.setVisible(true);
+      if (complete) this.finishPlayerSpawn();
+    }
     if (state === 'PLAYING' || state === 'LEVEL_COMPLETE') this.levelBuilder?.update(delta);
     if (state !== 'PLAYING' && state !== 'RESPAWNING') {
       this.accumulator = 0;
@@ -264,6 +292,10 @@ export class GameplayScene extends Phaser.Scene {
       const preferences = this.progress.getPreferences();
       this.ballRenderer = new BallRenderer(this, this.physicsConfig.ball.radiusPx, preferences.ballSkin);
       this.ballVisual = new BallVisualController(this.ballRenderer, preferences.reducedMotion);
+      if (this.playerSpawnRenderer?.isActive) {
+        this.ballRenderer.setSpawnReveal(this.playerSpawnRenderer.revealProgress);
+        this.ballRenderer.setVisible(this.playerSpawnRenderer.shouldShowBall);
+      }
       this.levelBuilder?.setPassengerBallAppearance(preferences.ballSkin, this.physicsConfig.ball.radiusPx);
     }
   }
@@ -306,14 +338,41 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   private simulateRespawnStep(stepMs: number): void {
+    if (this.playerSpawnRenderer?.isActive) return;
     const target = this.respawn.advance(stepMs);
     if (!target || !this.ball) return;
     this.ball.resetAt(target.x, target.y);
     this.physicsWorld.clearSpikeVictim('player', 'ball');
-    this.ballRenderer?.setVisible(true);
+    this.startPlayerSpawn(target, target.checkpointId);
     this.emitBoostState();
     this.inputQueue.clear();
-    this.gameRegistry.flow.transition('PLAYING');
+  }
+
+  private startPlayerSpawn(target: { x: number; y: number }, checkpointId: string | null): void {
+    if (!this.ball || !this.ballRenderer || !this.playerSpawnRenderer) return;
+    this.ball.setSpawnPaused(true);
+    this.ballRenderer.setSpawnReveal(0);
+    this.ballRenderer.setVisible(false);
+    const checkpoint = checkpointId
+      ? this.level?.triggers.find((trigger) => trigger.id === checkpointId && trigger.type === 'checkpoint')
+      : undefined;
+    const source = checkpoint
+      ? { x: checkpoint.x + checkpoint.width / 2, y: checkpoint.y + checkpoint.height - 144 }
+      : null;
+    this.playerSpawnRenderer.start(
+      target,
+      source,
+      this.progress.getPreferences().reducedMotion,
+    );
+  }
+
+  private finishPlayerSpawn(): void {
+    this.ballRenderer?.setSpawnReveal(1);
+    this.ballRenderer?.setVisible(true);
+    this.ball?.setSpawnPaused(false);
+    if (this.gameRegistry.flow.state === 'RESPAWNING') {
+      this.gameRegistry.flow.transition('PLAYING');
+    }
   }
 
   private processPhysicsEvents(): void {
@@ -602,6 +661,7 @@ export class GameplayScene extends Phaser.Scene {
     this.inputManager?.clear();
     this.inputQueue.clear();
     this.accumulator = 0;
+    this.playerSpawnRenderer?.cancel();
     this.physicsEvents = [];
     this.respawn.reset();
     this.completion.reset();
@@ -678,6 +738,8 @@ export class GameplayScene extends Phaser.Scene {
     this.ball?.dispose();
     this.ballRenderer?.destroy();
     this.levelBuilder?.destroy();
+    this.playerSpawnRenderer?.destroy();
+    this.playerSpawnRenderer = null;
     this.physicsWorld?.dispose();
   }
 }

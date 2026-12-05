@@ -2,9 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { LevelValidator } from '../../src/level/LevelValidator';
+import { findCheckpointAtPoint } from '../../src/gameflow/CheckpointManager';
 import type { LevelDefinition } from '../../src/level/LevelTypes';
 
 describe('Physics Sandbox checkpoint', () => {
+  it('places an initial checkpoint beside the sandbox spawn so the opening materialisation is lantern-powered', () => {
+    const path = resolve(process.cwd(), 'public/levels/physics-sandbox.json');
+    const level = new LevelValidator().validate(JSON.parse(readFileSync(path, 'utf8')) as LevelDefinition);
+    const startCheckpoint = level.triggers.find((trigger) => trigger.id === 'sandbox-start-checkpoint');
+
+    expect(level.spawn).toEqual({ x: 160, y: 682 });
+    expect(startCheckpoint).toMatchObject({
+      type: 'checkpoint',
+      x: 75,
+      y: 520,
+      width: 70,
+      height: 180,
+      respawnX: 160,
+      respawnY: 682,
+    });
+    expect(startCheckpoint).toBeDefined();
+    expect(findCheckpointAtPoint(level.triggers, level.spawn, 18)?.id).toBe('sandbox-start-checkpoint');
+  });
+
   it('places the respawn checkpoint just after the spike wall and before the lever and moving-platform pit', () => {
     const path = resolve(process.cwd(), 'public/levels/physics-sandbox.json');
     const level = JSON.parse(readFileSync(path, 'utf8')) as LevelDefinition;
