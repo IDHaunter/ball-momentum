@@ -1,4 +1,5 @@
 import { createButton, createElement, createPanel } from './DomUtils';
+import { MAIN_MENU_SMILEY_SVG } from './MenuSmileyLogo';
 
 export interface MainMenuCallbacks {
   start(): void;
@@ -11,7 +12,17 @@ export class MainMenu {
   constructor(root: HTMLElement, callbacks: MainMenuCallbacks) {
     this.panel = createPanel(root, 'main-menu');
     const eyebrow = createElement('p', 'eyebrow', 'SWIPE • ROLL • JUMP');
-    const title = createElement('h1', 'game-title', 'BALL MOMENTUM');
+    const title = createElement('h1', 'game-title');
+    title.setAttribute('aria-label', 'BALL MOMENTUM');
+    const titleFirstLine = createElement('span', 'game-title-line game-title-first-line', 'BALL');
+    const titleSecondLine = createElement('span', 'game-title-line game-title-second-line');
+    const titlePrefix = createElement('span', 'game-title-text game-title-prefix', 'M');
+    const smileyLetter = createElement('span', 'game-title-smiley');
+    smileyLetter.setAttribute('aria-hidden', 'true');
+    smileyLetter.innerHTML = MAIN_MENU_SMILEY_SVG;
+    const titleSuffix = createElement('span', 'game-title-text game-title-suffix', 'MENTUM');
+    titleSecondLine.append(titlePrefix, smileyLetter, titleSuffix);
+    title.append(titleFirstLine, titleSecondLine);
     const description = createElement('p', 'panel-description', 'Build momentum, read the terrain, and time your jumps.');
     const actions = createElement('div', 'menu-actions');
     actions.append(

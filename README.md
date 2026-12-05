@@ -14,7 +14,9 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Use mouse/touch swipes or the keyboard:
+Open the local URL printed by Vite. The main-menu `BALL MOMENTUM` wordmark uses two centered lines and replaces the `O` in `MOMENTUM` with an inline Smiley matching the in-game ball palette and facial proportions. Its pupils gently look around and its smile subtly moves; both animations respect `prefers-reduced-motion`.
+
+Use mouse/touch swipes or the keyboard:
 
 - Swipe left / Left / A: add leftward momentum
 - Swipe right / Right / D: add rightward momentum
