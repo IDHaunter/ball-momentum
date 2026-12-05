@@ -171,6 +171,19 @@ function createHarness() {
   return { world, handlers, bodies, labels, visuals, images, gradientStops, canvasTextureKeys, events };
 }
 
+function isPointInsidePolygon(point: Vector2, polygon: Vector2[]): boolean {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const currentPoint = polygon[index];
+    const previousPoint = polygon[previous];
+    const intersects = ((currentPoint.y > point.y) !== (previousPoint.y > point.y))
+      && (point.x < ((previousPoint.x - currentPoint.x) * (point.y - currentPoint.y))
+        / (previousPoint.y - currentPoint.y) + currentPoint.x);
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
 const ballOptions = {
   radiusPx: 18, mass: 1, restitution: 0.05, friction: 0.8,
   frictionStatic: 0.8, frictionAir: 0, fixedRotation: false,
@@ -192,16 +205,31 @@ describe('MatterPhysicsWorld bombs and statues', () => {
     expect(statue.isStatic).toBe(true);
     expect(statue.width).toBe(98);
     expect(statue.height).toBe(145);
-    expect(statue.collisionParts).toHaveLength(5);
-    // Separate convex pieces follow the head, tentacle skirt, plinth, fist and wrist;
-    // unlike the old 104x132 rectangle, empty corners and side gaps remain non-collidable.
-    expect(statue.collisionParts?.map((part) => part.length)).toEqual([9, 4, 4, 10, 4]);
+    expect(statue.collisionParts).toHaveLength(7);
+    // Separate convex pieces follow the head, upper mantle, two outer tentacles,
+    // plinth, fist and wrist. The lower centre is deliberately open for the bird.
+    expect(statue.collisionParts?.map((part) => part.length)).toEqual([9, 4, 4, 4, 4, 10, 4]);
     expect(statue.collisionParts?.every((part) => part.length >= 4)).toBe(true);
-    const skirt = statue.collisionParts?.[1];
-    const plinth = statue.collisionParts?.[2];
-    // The rolling surface is aligned with the main stone face (y = -17),
+    const mantle = statue.collisionParts?.[1];
+    const leftTentacle = statue.collisionParts?.[2];
+    const rightTentacle = statue.collisionParts?.[3];
+    const plinth = statue.collisionParts?.[4];
+    // The upper mantle stops well above the bird's perch; only narrow side tips
+    // remain solid below it, leaving the central path open down to the stone.
+    expect(Math.max(...(mantle ?? []).map((point) => point.y))).toBe(-60);
+    expect(Math.max(...(leftTentacle ?? []).map((point) => point.x))).toBeLessThanOrEqual(-13);
+    expect(Math.min(...(rightTentacle ?? []).map((point) => point.x))).toBeGreaterThanOrEqual(13);
+    expect(leftTentacle?.some((point) => point.x === 0)).toBe(false);
+    expect(rightTentacle?.some((point) => point.x === 0)).toBe(false);
+    const birdPerchSamples = [
+      { x: 0, y: -31 }, { x: 0, y: -39 }, { x: 0, y: -23 },
+      { x: -8, y: -31 }, { x: 8, y: -31 },
+    ];
+    for (const point of birdPerchSamples) {
+      expect(statue.collisionParts?.some((part) => isPointInsidePolygon(point, part))).toBe(false);
+    }
+    // The rolling surface remains aligned with the main stone face (y = -17),
     // below the decorative raised rim, so the ball does not hover above the plinth.
-    expect(skirt?.slice(2).map((point) => point.y)).toEqual([-17, -17]);
     expect(plinth?.slice(0, 2).map((point) => point.y)).toEqual([-17, -17]);
     expect(plinth?.slice(0, 2).map((point) => point.x)).toEqual([-32, 32]);
     expect(statue.flagInternal).toBe(true);

@@ -1167,11 +1167,20 @@ export class MatterPhysicsWorld implements IPhysicsWorld {
         { x: 26, y: -119 }, { x: 22, y: -108 }, { x: -22, y: -108 },
         { x: -26, y: -119 }, { x: -22, y: -132 }, { x: -13, y: -142 },
       ],
-      // The lower tentacle silhouette is a flared, convex skirt rather than a rectangle.
-      // Its lower edge sits on the main stone face, not on the raised decorative rim.
+      // The upper mantle remains solid, but the lower centre is deliberately open
+      // so the decorative bird can sit above the stone plinth without becoming a
+      // hidden support surface. The two outer tentacle tips retain narrow contacts.
       [
         { x: -22, y: -108 }, { x: 22, y: -108 },
-        { x: 32, y: -17 }, { x: -32, y: -17 },
+        { x: 20, y: -60 }, { x: -20, y: -60 },
+      ],
+      [
+        { x: -20, y: -60 }, { x: -13, y: -60 },
+        { x: -26, y: -22 }, { x: -32, y: -17 },
+      ],
+      [
+        { x: 13, y: -60 }, { x: 20, y: -60 },
+        { x: 32, y: -17 }, { x: 26, y: -22 },
       ],
       // The plinth contact surface follows the visible top of the main concrete face.
       // The raised 5px rim is visual trim, so a rolling ball settles slightly lower onto the slab.

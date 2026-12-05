@@ -9,9 +9,12 @@ interface StatueVisual {
   faceGraphics: Phaser.GameObjects.Graphics;
   tentacleGraphics: Phaser.GameObjects.Graphics;
   headGraphics: Phaser.GameObjects.Graphics;
+  birdGraphics: Phaser.GameObjects.Graphics;
   activated: boolean;
   animationMs: number;
   elapsedMs: number;
+  birdFlightMs: number;
+  birdVisible: boolean;
 }
 
 interface Point {
@@ -20,6 +23,13 @@ interface Point {
 }
 
 const ANIMATION_DURATION_MS = 720;
+const BIRD_FLIGHT_DURATION_MS = 2500;
+const BIRD_SIDE_BURST_RATIO = 0.14;
+
+/** A smooth triangular wave: continuous position with clear alternating flight directions. */
+function triangleWave(cycles: number): number {
+  return (2 / Math.PI) * Math.asin(Math.sin(cycles * Math.PI * 2));
+}
 const OUTLINE = 0x304b57;
 const PATINA = 0x659f98;
 const PATINA_LIGHT = 0x9bc8bd;
@@ -194,6 +204,8 @@ export class LibertyStatueRenderer {
     const faceGraphics = this.scene.add.graphics().setDepth(6.23);
     const tentacleGraphics = this.scene.add.graphics().setDepth(6.21);
     const headGraphics = this.scene.add.graphics().setDepth(6.22);
+    // At rest the bird is tucked behind the lower tentacles; on take-off it moves in front.
+    const birdGraphics = this.scene.add.graphics().setDepth(6.205);
     const visual: StatueVisual = {
       id,
       x,
@@ -203,13 +215,17 @@ export class LibertyStatueRenderer {
       faceGraphics,
       tentacleGraphics,
       headGraphics,
+      birdGraphics,
       activated: false,
       animationMs: 0,
       elapsedMs: 0,
+      birdFlightMs: 0,
+      birdVisible: true,
     };
     this.statues.set(id, visual);
     this.draw(visual, 0);
     this.drawTentacleLayer(visual, visual.elapsedMs);
+    this.drawBirdLayer(visual);
     this.drawHeadLayer(visual);
     this.drawTorchFlameLayer(visual, visual.elapsedMs);
     this.drawFaceLayer(visual, 0);
@@ -220,6 +236,14 @@ export class LibertyStatueRenderer {
     if (!statue || statue.activated) return false;
     statue.activated = true;
     statue.animationMs = this.reducedMotion ? ANIMATION_DURATION_MS : 0;
+    statue.birdFlightMs = 0;
+    if (this.reducedMotion) {
+      statue.birdVisible = false;
+      statue.birdGraphics.clear();
+    } else {
+      statue.birdGraphics.setDepth(6.24);
+      this.drawBirdLayer(statue);
+    }
     // Replace the inactive smoke with the exact existing flame as soon as the statue activates.
     this.drawTorchFlameLayer(statue, statue.elapsedMs);
     if (this.reducedMotion) {
@@ -233,6 +257,10 @@ export class LibertyStatueRenderer {
     this.reducedMotion = enabled;
     if (!enabled) return;
     for (const statue of this.statues.values()) {
+      if (statue.activated && statue.birdVisible) {
+        statue.birdVisible = false;
+        statue.birdGraphics.clear();
+      }
       if (!statue.activated) continue;
       statue.animationMs = ANIMATION_DURATION_MS;
       this.draw(statue, 1);
@@ -245,6 +273,10 @@ export class LibertyStatueRenderer {
     const safeDelta = Math.max(0, deltaMs);
     for (const statue of this.statues.values()) {
       statue.elapsedMs += safeDelta;
+      if (statue.birdVisible) {
+        if (statue.activated) statue.birdFlightMs = Math.min(BIRD_FLIGHT_DURATION_MS, statue.birdFlightMs + safeDelta);
+        this.drawBirdLayer(statue);
+      }
       if (statue.activated && statue.animationMs < ANIMATION_DURATION_MS) {
         statue.animationMs = Math.min(ANIMATION_DURATION_MS, statue.animationMs + safeDelta);
         const linear = statue.animationMs / ANIMATION_DURATION_MS;
@@ -271,6 +303,7 @@ export class LibertyStatueRenderer {
     statue.faceGraphics.destroy();
     statue.tentacleGraphics.destroy();
     statue.headGraphics.destroy();
+    statue.birdGraphics.destroy();
     this.statues.delete(id);
   }
 
@@ -281,6 +314,7 @@ export class LibertyStatueRenderer {
       statue.faceGraphics.destroy();
       statue.tentacleGraphics.destroy();
       statue.headGraphics.destroy();
+      statue.birdGraphics.destroy();
     }
     this.statues.clear();
   }
@@ -314,6 +348,102 @@ export class LibertyStatueRenderer {
     this.drawHeadAndCrown(graphics, statue.x, statue.y);
   }
 
+  /** Draws the small decorative bird; it never creates or owns a physics body. */
+  private drawBirdLayer(statue: StatueVisual): void {
+    const g = statue.birdGraphics;
+    g.clear();
+    if (!statue.birdVisible) return;
+
+    const progress = statue.activated
+      ? Math.max(0, Math.min(1, statue.birdFlightMs / BIRD_FLIGHT_DURATION_MS))
+      : 0;
+    if (progress >= 1) {
+      statue.birdVisible = false;
+      return;
+    }
+
+    // First the bird darts sideways out from beneath the tentacles. It then climbs
+    // for a visibly longer beat, weaving left and right in a broad zig-zag.
+    const burstProgress = Math.min(1, progress / BIRD_SIDE_BURST_RATIO);
+    const burstEase = burstProgress * (2 - burstProgress);
+    const climbProgress = Math.max(0, Math.min(1,
+      (progress - BIRD_SIDE_BURST_RATIO) / (1 - BIRD_SIDE_BURST_RATIO),
+    ));
+    const zigZag = triangleWave(climbProgress * 3);
+    const x = statue.x + 1 + burstEase * 38 + zigZag * 22;
+    const y = statue.y - 31 - burstEase * 9 - climbProgress * 178
+      + (progress === 0 ? Math.sin(statue.elapsedMs * 0.002) * 0.7 : 0);
+    const scale = 1 - progress * 0.2;
+    const alpha = progress > 0.84 ? (1 - progress) / 0.16 : 1;
+    const point = (localX: number, localY: number): Point => ({
+      x: x + localX * scale,
+      y: y + localY * scale,
+    });
+    const shape = (points: Point[], fill: number, stroke = OUTLINE, strokeWidth = 1.15): void => {
+      if (points.length < 3) return;
+      g.fillStyle(fill, alpha);
+      g.beginPath();
+      g.moveTo(points[0].x, points[0].y);
+      for (const item of points.slice(1)) g.lineTo(item.x, item.y);
+      g.closePath();
+      g.fillPath();
+      g.lineStyle(strokeWidth * scale, stroke, alpha);
+      g.beginPath();
+      g.moveTo(points[0].x, points[0].y);
+      for (const item of points.slice(1)) g.lineTo(item.x, item.y);
+      g.closePath();
+      g.strokePath();
+    };
+
+    // Both wings are visible around the round body. During take-off they flap
+    // rapidly and with a much wider stroke, so the bird reads as flying rather
+    // than simply being thrown sideways.
+    const flapPhase = statue.activated ? statue.birdFlightMs * 0.042 : statue.elapsedMs * 0.004;
+    const flap = Math.sin(flapPhase) * (statue.activated ? 10.5 : 1.8);
+    shape([
+      point(4, 1), point(9, -3 + flap), point(13, 1 + flap * 0.45),
+      point(9, 5), point(4, 5),
+    ], 0xb99c62, 0x806b4e, 0.95);
+    shape([
+      point(-5, 1), point(-11, -3 - flap), point(-14, 1 - flap * 0.45),
+      point(-10, 5), point(-5, 5),
+    ], 0xd0b874, 0x806b4e, 1.0);
+
+    // Tail feathers peek out behind the round body.
+    shape([point(-8, 3), point(-15, 0), point(-13, 7)], 0xc3a866, 0x806b4e, 0.9);
+
+    // A round, warm-coloured body gives the bird the same silly, soft language as the ball.
+    g.fillStyle(0xf0d99a, alpha).fillCircle(x, y, 10.2 * scale);
+    g.lineStyle(1.35 * scale, OUTLINE, alpha).strokeCircle(x, y, 10.2 * scale);
+    g.fillStyle(0xffedc4, alpha * 0.82).fillEllipse(x - 2.2 * scale, y + 3 * scale, 10 * scale, 6.2 * scale);
+    g.fillStyle(0xffffff, alpha * 0.38).fillEllipse(x - 3.2 * scale, y - 4.2 * scale, 5.2 * scale, 2.8 * scale);
+
+    // Tiny swept-back tuft and a short, unmistakable orange beak.
+    shape([point(-2, -9), point(-4, -14), point(0, -11), point(2, -14), point(3, -8)], 0xd0b874, 0x806b4e, 0.95);
+    shape([point(8, -2), point(15, 0), point(8, 3)], 0xe58a45, 0x8e573b, 1.0);
+
+    // Two close-set eyes make the face readable at the game's normal zoom.
+    for (const eye of [{ x: 2.8, y: -3.1 }, { x: 6.1, y: -2.6 }]) {
+      g.fillStyle(0xfff8e9, alpha).fillCircle(x + eye.x * scale, y + eye.y * scale, 2.15 * scale);
+      g.fillStyle(0x26343a, alpha).fillCircle(x + (eye.x + 0.35) * scale, y + (eye.y + 0.25) * scale, 1.05 * scale);
+      g.fillStyle(0xffffff, alpha).fillCircle(x + (eye.x + 0.05) * scale, y + (eye.y - 0.35) * scale, 0.48 * scale);
+    }
+
+    // Two little feet rest on the stone rim until the bird takes off.
+    if (progress < 0.22) {
+      const feetAlpha = alpha * (1 - progress / 0.22);
+      g.lineStyle(1.35 * scale, 0xa86d43, feetAlpha);
+      g.beginPath();
+      g.moveTo(x - 3 * scale, y + 8 * scale);
+      g.lineTo(x - 3.5 * scale, y + 11 * scale);
+      g.lineTo(x - 6 * scale, y + 11 * scale);
+      g.moveTo(x + 3 * scale, y + 8 * scale);
+      g.lineTo(x + 3.5 * scale, y + 11 * scale);
+      g.lineTo(x + 6 * scale, y + 11 * scale);
+      g.strokePath();
+    }
+  }
+
   private drawPedestal(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
     // Keep the familiar warm stone plinth, scaled down with the mascot.
     drawPolygon(g, [
@@ -345,9 +475,6 @@ export class LibertyStatueRenderer {
   }
 
   private drawTentacleSkirt(g: Phaser.GameObjects.Graphics, x: number, y: number, elapsedMs: number): void {
-    // A soft shadow under the head makes the skirt read as a bundle of tentacles.
-    g.fillStyle(PATINA_DEEP, 0.42).fillEllipse(x, y - 38, 48, 24);
-
     const tentacles = [
       { sx: -17, c1: -29, c2: -43, ex: -37, color: PATINA_DARK },
       { sx: -11, c1: -21, c2: -29, ex: -25, color: PATINA },

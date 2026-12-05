@@ -301,4 +301,79 @@ describe('LibertyStatueRenderer', () => {
     expect(Math.min(...thumbIcon!.map((point) => point.y))).toBeLessThan(iconCenterY - 21.5);
     renderer.destroy();
   });
+
+  it('lets the decorative bird burst sideways, flap rapidly and climb away in a visible zig-zag', () => {
+    const harness = createHarness();
+    const renderer = new LibertyStatueRenderer(harness.scene);
+    renderer.create('statue-a', 400, 900);
+
+    const birdBodyCalls = () => harness.calls.filter((call) => call.objectId === 5
+      && call.name === 'fillCircle' && Number(call.args[2]) > 6);
+    const latestBirdCenter = () => {
+      const call = birdBodyCalls().at(-1);
+      expect(call).toBeDefined();
+      return { x: Number(call?.args[0]), y: Number(call?.args[1]) };
+    };
+    const perchedBird = latestBirdCenter();
+    expect(perchedBird.x).toBe(401);
+    expect(perchedBird.y).toBeCloseTo(869, 1);
+
+    expect(renderer.activate('statue-a')).toBe(true);
+    renderer.update(350); // A quick sideways escape from beneath the tentacles.
+    const escaped = latestBirdCenter();
+    expect(escaped.x).toBeGreaterThan(perchedBird.x + 30);
+    expect(escaped.y).toBeLessThan(perchedBird.y);
+
+    renderer.update(300);
+    const zigRight = latestBirdCenter();
+    const firstWingStroke = getLatestFilledPaths(harness.calls, 5)[0];
+    renderer.update(300);
+    const zigLeft = latestBirdCenter();
+    const secondWingStroke = getLatestFilledPaths(harness.calls, 5)[0];
+    renderer.update(300);
+    const zigRightAgain = latestBirdCenter();
+    const thirdWingStroke = getLatestFilledPaths(harness.calls, 5)[0];
+    renderer.update(300);
+    const zigLeftAgain = latestBirdCenter();
+
+    // The bird changes horizontal direction several times while steadily gaining height.
+    expect(zigLeft.x).toBeLessThan(zigRight.x);
+    expect(zigRightAgain.x).toBeGreaterThan(zigLeft.x);
+    expect(zigLeftAgain.x).toBeLessThan(zigRightAgain.x);
+    expect(zigLeft.y).toBeLessThan(zigRight.y);
+    expect(zigRightAgain.y).toBeLessThan(zigLeft.y);
+    expect(zigLeftAgain.y).toBeLessThan(zigRightAgain.y);
+    expect(firstWingStroke).not.toEqual(secondWingStroke);
+    expect(secondWingStroke).not.toEqual(thirdWingStroke);
+
+    // The complete climb lasts long enough to read as flight, then the bird is removed once.
+    const clearsBeforeDeparture = harness.calls.filter((call) => call.objectId === 5 && call.name === 'clear').length;
+    renderer.update(950);
+    const drawsAfterDeparture = birdBodyCalls().length;
+    expect(drawsAfterDeparture).toBeGreaterThan(5);
+    const clearsAfterDeparture = harness.calls.filter((call) => call.objectId === 5 && call.name === 'clear').length;
+    expect(clearsAfterDeparture).toBeGreaterThan(clearsBeforeDeparture);
+    renderer.update(800);
+    expect(harness.calls.filter((call) => call.objectId === 5 && call.name === 'clear'))
+      .toHaveLength(clearsAfterDeparture);
+    expect(birdBodyCalls()).toHaveLength(drawsAfterDeparture);
+    expect(renderer.activate('statue-a')).toBe(false);
+    renderer.destroy();
+  });
+
+  it('hides the decorative bird immediately when Reduced Motion is enabled', () => {
+    const harness = createHarness();
+    const renderer = new LibertyStatueRenderer(harness.scene);
+    renderer.setReducedMotion(true);
+    renderer.create('statue-a', 400, 900);
+
+    const initialBirdDraws = harness.calls.filter((call) => call.objectId === 5
+      && call.name === 'fillCircle' && Number(call.args[2]) > 6).length;
+    expect(initialBirdDraws).toBe(1);
+    expect(renderer.activate('statue-a')).toBe(true);
+    renderer.update(1200);
+    expect(harness.calls.filter((call) => call.objectId === 5
+      && call.name === 'fillCircle' && Number(call.args[2]) > 6)).toHaveLength(initialBirdDraws);
+    renderer.destroy();
+  });
 });
