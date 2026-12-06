@@ -61,7 +61,7 @@ describe('Physics Sandbox rescue objectives', () => {
     const cage = level.rescueCages?.find((item) => item.id === 'sandbox-nerd-rescue-cage');
 
     expect(level.statues).toHaveLength(2);
-    expect(cage).toMatchObject({ x: 2030, y: 880, destructionImpactEnergy: 36000 });
+    expect(cage).toMatchObject({ x: 2840, y: 880, destructionImpactEnergy: 36000 });
     expect(cage!.x).toBeLessThan(level.world.width / 2);
     expect(level.solids.find((solid) => solid.id === 'sandbox-floor-c')).toMatchObject({
       type: 'box', x: 1800, y: 880, width: 800,

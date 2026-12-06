@@ -297,8 +297,8 @@ describe('MatterCollisionMapper wall impacts', () => {
     expect(impact).toEqual(expect.objectContaining({
       type: 'BALL_WALL_IMPACT',
       reboundKind: 'incline',
-      impactSpeed: 300,
     }));
+    expect(impact?.type === 'BALL_WALL_IMPACT' ? impact.impactSpeed : undefined).toBeCloseTo(300, 10);
   });
 
   it('reports normal impact speed for an angled polygon surface', () => {

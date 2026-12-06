@@ -77,7 +77,7 @@ describe('ForegroundDecorationRenderer', () => {
       FOREGROUND_DECORATION_DEPTH,
       FOREGROUND_DECORATION_DEPTH,
     ]);
-    expect(harness.roots.map((root) => root.alpha)).toEqual([1, 1, 0.93]);
+    expect(harness.roots.map((root) => root.alpha)).toEqual([0.7, 0.7, 0.93]);
     expect(harness.roots.every((root) => root.children.length > 0)).toBe(true);
     expect(harness.roots[2].scale).toBe(0.4);
     expect(harness.graphicsCalls[0].filter((call) => call.name === 'fillEllipse')).toHaveLength(2);

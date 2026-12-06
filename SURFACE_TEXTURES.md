@@ -31,7 +31,7 @@ Use an object when a specific solid needs custom density, opacity, or a determin
 ```
 
 - `pattern` selects an entry from `src/rendering/SurfaceTextureCatalog.ts`.
-- `density` is a multiplier from `0.25` to `3`; larger values create more frequent/smaller motifs.
+- `density` is a multiplier from `0.25` to `3`; it is the editor's pattern-scale control. Lower values make motifs larger and more spread out, while larger values create smaller, more frequent motifs.
 - `opacity` is from `0.05` to `1`.
 - `seed` changes motif placement while keeping it stable across reloads.
 

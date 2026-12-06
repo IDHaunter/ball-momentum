@@ -16,18 +16,6 @@ npm run dev
 
 Open the local URL printed by Vite. The main-menu `BALL MOMENTUM` wordmark uses two centered lines and replaces the `O` in `MOMENTUM` with an inline Smiley matching the in-game ball palette and facial proportions. Its pupils gently look around and its smile subtly moves; both animations respect `prefers-reduced-motion`.
 
-Use mouse/touch swipes or the keyboard:
-
-- Swipe left / Left / A: add leftward momentum
-- Swipe right / Right / D: add rightward momentum
-- Swipe down / Down / S / Space: jump (or buffer a jump)
-- Swipe up / Up / W: one timed mid-air boost after takeoff
-- Escape / P: pause or resume
-- Pause menu: Settings can be opened without leaving the current level; closing Settings returns to the pause menu
-- Main menu: leaving an active run asks for confirmation and clears the current level scene
-- R: restart the current level
-- F3: toggle the developer panel
-
 ## Validation
 
 ```bash
@@ -195,9 +183,57 @@ Example:
 
 `x`/`y` are world pixels. Trees, houses, and snowmen use a bottom-centre ground anchor; planets, star clusters, and meteor shower zones use their visual centre. A meteor shower zone spans roughly 560 × 340 px at scale 1; four small star-headed meteors use separate descending diagonal paths, linear movement and long staggered repeat delays, so the sky stays quiet between brief groups. Each meteor and its trail are fully hidden while waiting. During flight, a subdued smoky tail ripples gently at steady opacity while only the star head brightens quadratically, briefly flares, and burns out quickly without slowing down. Keep zones inside the camera's visible sky band; avoid placing them too close to the world top when the camera follows a ground-level player. Meteors and their child graphics start fully transparent and remain invisible throughout their staggered idle delays. During a pass, the dim smoke-like tail keeps a steady opacity while softly wavering; only the star head brightens on a quadratic curve, flares briefly, and burns out almost immediately. All of this remains modulated by the parent zone opacity; use a moderate group opacity (around 0.3–0.4) to keep the shower visible without overpowering the background. `scale` is uniform (0.25–3, default 1), `opacity` is capped at 0.7 (default 0.32) to keep scenery subdued, `rotation` is an optional visual tilt in degrees, and `palette` can be `forest`, `autumn`, or `alien`. The gentle idle animation and player-following eye motion respect the game's Reduced Motion preference. The Physics Sandbox contains examples of all seven library items across its course. Existing `decorations` remain available for foreground labels and simple generic markers; use `backgroundDecorations` for atmospheric scenery behind gameplay, and `foregroundDecorations` for visual-only vector props that must appear above the world objects.
 
-## Editing levels
+## Visual level editor
 
-Edit JSON files in `public/levels/`. `level-01.json` is the tutorial course and `physics-sandbox.json` is the movement sandbox. The browser validates each file before building collision bodies. Reload the game after changing a level.
+The project includes a standalone visual level editor that works with the game's existing level JSON format. It shares the level schema, gameplay validator, procedural surface texture generator, and exact terrain border painter with the game. The editor does not introduce a second level format.
+
+### Run the editor
+
+```bash
+npm install
+npm run editor
+```
+
+Open `http://localhost:5173/editor.html` if the browser does not open automatically. To use the normal Vite development server and open the editor manually, run `npm run dev` and visit `/editor.html`. The editor is also included in the production build as `editor.html`.
+
+### Workflow
+
+- Choose **Box terrain** and drag on the canvas to create a platform. Choose **Polygon terrain**, click its vertices in order, then press Enter or double-click to finish. Polygon outlines must be convex, matching the game's physics validator.
+- Click **New** to start with a clean template, or open either included example. Pick an object from the Toolbox and click in the world to place it. This includes enemies, bombs, pickups, rockets, statues, rescue cages, platform switches, triggers, and background / foreground decorations.
+- Select an item to move it, or edit its exact values in the inspector. Drag the numbered `P1`, `P2`, … handles to reshape a moving platform route. Nested controls expose patrol ranges, spawn areas, rocket button and sign positions, moving-platform waypoints, polygon vertices, spring surfaces, and other JSON properties.
+- Terrain properties preserve the game's separation between physical material, procedural face texture, decorative edge styles, spring behavior, and special properties such as breakability or movable mass. Every surface texture exposes its pattern, pattern scale (`density`), opacity, and deterministic seed in the inspector, whether the JSON originally used the short string form or the options-object form.
+- The **Open level** dropdown is populated from every JSON file in `public/levels`. **Refresh levels** rereads the folder if JSON files are added outside the editor.
+- The file path bar shows the current project file, for example `public/levels/physics-sandbox.json`. Click the path to open that JSON file in a browser tab.
+- **Save JSON** writes directly to the currently opened project file. It does not create a Downloads copy. `Ctrl+S` / `Cmd+S` is also supported.
+- For a new level, open **Level settings → Project file → File name** and choose the filename. The path preview updates immediately; saving creates the new JSON in `public/levels/`.
+- Changing the target filename does not rename or delete the previously opened file. If the chosen filename already exists, the editor asks before overwriting it.
+- Use **Open JSON** to import a level from elsewhere. Save JSON copies it into this project's `public/levels/` folder under the displayed filename.
+- The editor runs both schema and gameplay validation before saving. Any validation error blocks saving completely; the validation panel lists the issues that need to be fixed first.
+- Direct writing into the project folder is enabled by the local Vite development server (`npm run editor`). In a static build or preview without this local API, Save JSON downloads a copy and warns that the project file was not updated.
+- The world settings inspector edits level metadata, dimensions, kill plane, background colour, spawn position, camera values, and physical material coefficients.
+
+### Canvas controls
+
+| Action | Control |
+|---|---|
+| Select / move | Select tool, then drag an object |
+| Pan | Hold Space and drag, or drag with the middle mouse button |
+| Zoom | Mouse wheel, or the + / − buttons |
+| Add a box | Box terrain tool, click and drag |
+| Add a polygon | Polygon tool, click vertices, Enter to finish |
+| Change player spawn | Player spawn tool, click a position |
+| Delete / duplicate | Delete / Backspace, Ctrl+D (Cmd+D on macOS) |
+| Undo / redo | Ctrl+Z / Ctrl+Y (Cmd+Z / Cmd+Y on macOS) |
+| Nudge selection | Arrow keys; hold Shift for 10 px |
+| Cancel current action | Escape |
+
+Grid snapping is enabled by default and can be disabled or adjusted from the canvas toolbar. **Fit world** frames the complete world; the mouse wheel zooms around the cursor.
+
+The tutorial course remains `public/levels/level-01.json`, and `public/levels/physics-sandbox.json` remains the physics sandbox. The game's normal entry point is still `index.html`; the editor runs separately at `editor.html`.
+
+## Editing levels directly
+
+Levels can still be edited manually in `public/levels/`. The browser validates each file before building collision bodies. Reload the game after changing a level.
 
 ## Octopus statues
 

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="description" content="Visual level editor for Ball Momentum." />
+    <title>Ball Momentum — Level Editor</title>
+  </head>
+  <body class="editor-body">
+    <main id="level-editor" class="editor-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" title="Back to the game"><span class="brand-mark">●</span><span><b>BALL MOMENTUM</b><small>LEVEL EDITOR</small></span></a>
+        <div class="topbar-project"><span class="project-dot"></span><span id="project-title">Physics Sandbox</span><span class="dirty-indicator" id="dirty-indicator" hidden>Unsaved</span></div>
+        <div class="toolbar">
+          <select id="examples-select" class="toolbar-select" aria-label="Open project level"><option value="">Open level…</option><option value="level-01.json">level-01.json</option><option value="physics-sandbox.json" selected>physics-sandbox.json</option></select>
+          <button id="new-button" class="toolbar-button" title="Create a new blank level">New</button>
+          <button id="open-button" class="toolbar-button" title="Open a level JSON file">Open JSON</button>
+          <button id="save-button" class="toolbar-button primary" title="Save this level directly to public/levels (Ctrl+S / Cmd+S)">Save JSON</button>
+          <span class="toolbar-separator"></span>
+          <button id="undo-button" class="toolbar-icon" title="Undo (Ctrl+Z)" disabled>↶</button>
+          <button id="redo-button" class="toolbar-icon" title="Redo (Ctrl+Y)" disabled>↷</button>
+          <button id="fit-button" class="toolbar-button" title="Fit the entire world">Fit world</button>
+        </div>
+        <input id="file-input" type="file" accept=".json,application/json" hidden />
+      </header>
+      <div class="filebar">
+        <span class="filebar-icon" aria-hidden="true">▰</span>
+        <span class="filebar-label">FILE</span>
+        <a id="file-path-link" class="file-path-link" href="/levels/physics-sandbox.json" target="_blank" rel="noreferrer" title="Open this level JSON file">public/levels/physics-sandbox.json</a>
+        <span id="file-location-state" class="file-location-state">Project file · saved</span>
+        <span class="filebar-spacer"></span>
+        <button id="refresh-levels" class="mini-button" type="button" title="Refresh the project levels list">↻ Refresh levels</button>
+      </div>
+      <div class="editor-layout">
+        <aside class="tool-panel">
+          <div class="panel-heading"><div><span class="eyebrow">BUILD</span><h2>Toolbox</h2></div><span class="panel-hint">Click to place</span></div>
+          <div class="tool-list" id="tool-list"></div>
+          <div class="tool-help" id="tool-help"><b>Select & move</b><span>Choose an item to inspect it. Drag to reposition. Use the right panel for precise values.</span></div>
+        </aside>
+        <section class="workspace">
+          <div class="canvas-toolbar">
+            <div class="canvas-toolbar-left">
+              <button id="select-tool-button" class="mini-button active" title="Select tool (V)">↖ Select</button>
+              <button id="grid-toggle" class="mini-button active" title="Show or hide grid">▦ Grid</button>
+              <label class="snap-control"><input id="snap-toggle" type="checkbox" checked /><span>Snap</span></label>
+              <label class="snap-control"><input id="show-triggers" type="checkbox" checked /><span>Zones</span></label>
+              <label class="snap-control"><input id="show-entities" type="checkbox" checked /><span>Objects</span></label>
+              <label class="snap-control"><input id="show-scenery" type="checkbox" checked /><span>Scenery</span></label>
+              <select id="snap-size" class="small-select" aria-label="Grid snap size"><option value="5">5 px</option><option value="10" selected>10 px</option><option value="25">25 px</option><option value="50">50 px</option></select>
+            </div>
+            <div class="canvas-toolbar-right"><button id="zoom-out" class="mini-button" title="Zoom out">−</button><span id="zoom-label" class="zoom-label">100%</span><button id="zoom-in" class="mini-button" title="Zoom in">+</button><button id="center-selection" class="mini-button" title="Center selected object">◎</button></div>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap"><canvas id="level-canvas" tabindex="0" aria-label="Level editing canvas"></canvas><div class="canvas-empty-hint" id="canvas-hint">Click in the world to place an object. Hold Space and drag to pan. Scroll to zoom.</div><div class="canvas-coordinates" id="canvas-coordinates">x: 0 · y: 0</div></div>
+          <footer class="statusbar"><span id="status-message">Loading level…</span><span id="status-counts">0 objects</span><span class="status-shortcuts">V select · Space pan · Del delete · Ctrl+D duplicate · Ctrl+Z undo</span></footer>
+        </section>
+        <aside class="inspector-panel">
+          <div class="panel-heading"><div><span class="eyebrow">DETAILS</span><h2 id="inspector-title">Level settings</h2></div><button id="delete-selected" class="danger-icon" title="Delete selected object" disabled>⌫</button></div>
+          <div id="inspector-content" class="inspector-content"></div>
+          <div id="validation-panel" class="validation-panel"><div class="validation-title"><span>LEVEL CHECK</span><span id="validation-state" class="validation-state">Not checked</span></div><p id="validation-message">Saving is allowed only when the JSON schema and gameplay validation both pass.</p><button id="validate-button" class="secondary-button">Validate level</button></div>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="/src/editor/main.ts"></script>
+  </body>
+</html>

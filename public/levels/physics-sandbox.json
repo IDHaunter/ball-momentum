@@ -249,7 +249,12 @@
         "thresholdEnergy": 140000,
         "velocityRetention": 0.72
       },
-      "texture": "glass-facets",
+      "texture": {
+        "pattern": "glass-facets",
+        "density": 1,
+        "opacity": 0.58,
+        "seed": 19468631
+      },
       "borders": {
         "top": "glass",
         "right": "glass",
@@ -395,7 +400,7 @@
       "material": "stone",
       "texture": {
         "pattern": "stone-fragments",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.46,
         "seed": 31
       },
@@ -416,7 +421,7 @@
       "material": "stone",
       "texture": {
         "pattern": "stone-strata",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.46,
         "seed": 38
       },
@@ -437,7 +442,7 @@
       "material": "ice",
       "texture": {
         "pattern": "ice-strata",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.52,
         "seed": 45
       },
@@ -479,7 +484,7 @@
       "material": "brick",
       "texture": {
         "pattern": "brick-masonry",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.9,
         "seed": 59
       },
@@ -500,7 +505,7 @@
       "material": "glass",
       "texture": {
         "pattern": "glass-facets",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.62,
         "seed": 73
       },
@@ -521,7 +526,7 @@
       "material": "normal",
       "texture": {
         "pattern": "concrete-grain",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.46,
         "seed": 80
       },
@@ -542,7 +547,7 @@
       "material": "wood",
       "texture": {
         "pattern": "wood-grain",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.9,
         "seed": 87
       },
@@ -563,7 +568,7 @@
       "material": "normal",
       "texture": {
         "pattern": "sand-specks",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.46,
         "seed": 94
       },
@@ -714,7 +719,7 @@
       "material": "stone",
       "texture": {
         "pattern": "stone-fragments",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.55,
         "seed": 317
       },
@@ -782,7 +787,7 @@
       "material": "stone",
       "texture": {
         "pattern": "stone-fragments",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.55,
         "seed": 323
       },
@@ -815,7 +820,7 @@
       "material": "stone",
       "texture": {
         "pattern": "stone-fragments",
-        "density": 1.0,
+        "density": 1,
         "opacity": 0.55,
         "seed": 323
       },
@@ -886,7 +891,7 @@
     "ice": {
       "friction": 0.02,
       "frictionStatic": 0.05,
-      "restitution": 0.0
+      "restitution": 0
     },
     "rubber": {
       "friction": 0.7,
@@ -1120,16 +1125,6 @@
       "depth": 4
     },
     {
-      "id": "sandbox-vomit-pit-backdrop",
-      "type": "rectangle",
-      "x": 6450,
-      "y": 1135,
-      "width": 300,
-      "height": 510,
-      "color": "#18212f",
-      "depth": -50
-    },
-    {
       "id": "sandbox-vomit-enemy-hint",
       "type": "text",
       "x": 6170,
@@ -1333,9 +1328,9 @@
       "radius": 18,
       "mass": 1.35,
       "respawnIntervalSeconds": 3.8,
-      "telegraphSeconds": 1.0,
+      "telegraphSeconds": 1,
       "attackDelaySeconds": 0.5,
-      "activeSeconds": 4.0,
+      "activeSeconds": 4,
       "attackRadius": 270,
       "lightningImpulse": 235,
       "restitution": 0.14,
@@ -1372,7 +1367,7 @@
   "rollingObjects": [
     {
       "id": "sandbox-rolling-stone",
-      "x": 9122,
+      "x": 9132,
       "y": 522,
       "radius": 38,
       "mass": 10,
@@ -1600,8 +1595,8 @@
     {
       "id": "sky-planet-one",
       "type": "planet",
-      "x": 3540,
-      "y": 250,
+      "x": 3610,
+      "y": 300,
       "scale": 0.88,
       "opacity": 0.36,
       "palette": "alien"
@@ -1609,8 +1604,8 @@
     {
       "id": "sky-stars-one",
       "type": "starCluster",
-      "x": 3970,
-      "y": 300,
+      "x": 4030,
+      "y": 310,
       "scale": 0.82,
       "opacity": 0.44
     },
@@ -1641,8 +1636,8 @@
     {
       "id": "sky-meteor-shower-gallery",
       "type": "meteorShower",
-      "x": 6450,
-      "y": 650,
+      "x": 6470,
+      "y": 570,
       "scale": 0.82,
       "opacity": 0.34
     },
@@ -1666,8 +1661,8 @@
     {
       "id": "sky-planet-two",
       "type": "planet",
-      "x": 8350,
-      "y": 250,
+      "x": 8240,
+      "y": 350,
       "scale": 0.72,
       "opacity": 0.34
     },
@@ -1692,7 +1687,7 @@
   "rescueCages": [
     {
       "id": "sandbox-nerd-rescue-cage",
-      "x": 2030,
+      "x": 2840,
       "y": 880,
       "destructionImpactEnergy": 36000
     }

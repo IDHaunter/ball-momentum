@@ -19,7 +19,7 @@ describe('Physics sandbox background', () => {
     ]));
     expect(level.backgroundDecorations?.every((item) => (item.opacity ?? 0.32) <= 0.7)).toBe(true);
     expect(level.backgroundDecorations?.find((item) => item.id === 'sky-meteor-shower-gallery')).toMatchObject({
-      type: 'meteorShower', x: 6450, y: 650, opacity: 0.34,
+      type: 'meteorShower', x: 6470, y: 570, opacity: 0.34,
     });
     expect(level.backgroundDecorations?.find((item) => item.id === 'ice-snowman')).toMatchObject({
       type: 'snowman', x: 1405, y: 880, scale: 0.78, opacity: 0.36,

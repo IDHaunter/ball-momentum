@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PHYSICS_DEFAULTS } from '../../src/config/physics.defaults';
 
 describe('Physics Sandbox green enemy', () => {
-  it('uses the same radius as the player smiley', () => {
+  it('uses the player radius and keeps the spike pit open without a backdrop panel', () => {
     const level = JSON.parse(readFileSync(resolve(process.cwd(), 'public/levels/physics-sandbox.json'), 'utf8')) as {
       world: { backgroundColor?: string };
       vomitEnemies?: Array<{ id: string; x: number; y: number; radius: number }>;
@@ -23,12 +23,9 @@ describe('Physics Sandbox green enemy', () => {
     expect(platform).toBeDefined();
     expect(spikePitPlatform).toMatchObject({ x: 6305, y: 1000, width: 292, height: 28 });
     expect(spikePitPlatform?.borders?.top).toBe('spikes');
-    expect(pitBackdrop?.width).toBeDefined();
-    // The pit is empty world space, so its backdrop must use the same color
-    // as the level background instead of looking like a separate dark panel.
-    expect(pitBackdrop?.color).toBe(level.world.backgroundColor);
-    // Keep the backdrop behind terrain borders so visible spike teeth remain on top.
-    expect(pitBackdrop?.depth).toBeLessThan(0.3);
+    // The pit is empty world space and uses the level background directly.
+    // A separate rectangle would create a visible dark panel and is no longer needed.
+    expect(pitBackdrop).toBeUndefined();
     expect(greenEnemy!.y + greenEnemy!.radius).toBe(platform!.y);
     expect(greenEnemy!.x + greenEnemy!.radius).toBe(platform!.x! + platform!.width!);
     // Pit ambience must not use isolated green circles: they look like stray slime particles.
