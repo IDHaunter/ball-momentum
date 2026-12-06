@@ -10,8 +10,8 @@
     "backgroundColor": "#18212f"
   },
   "spawn": {
-    "x": 120,
-    "y": 742
+    "x": 170,
+    "y": 732
   },
   "solids": [
     {
@@ -25,7 +25,7 @@
       "texture": "stone-fragments",
       "borders": {
         "top": "grass",
-        "right": "stone",
+        "right": "none",
         "bottom": "none",
         "left": "stone"
       }
@@ -52,7 +52,12 @@
         ]
       ],
       "material": "normal",
-      "texture": "stone-strata",
+      "texture": {
+        "pattern": "stone-fragments",
+        "density": 0.85,
+        "opacity": 0.34,
+        "seed": 2702038058
+      },
       "borders": [
         {
           "edge": 0,
@@ -60,7 +65,7 @@
         },
         {
           "edge": 1,
-          "style": "stone"
+          "style": "none"
         },
         {
           "edge": 2,
@@ -68,7 +73,7 @@
         },
         {
           "edge": 3,
-          "style": "stone"
+          "style": "none"
         }
       ]
     },
@@ -80,12 +85,17 @@
       "width": 500,
       "height": 430,
       "material": "normal",
-      "texture": "concrete-grain",
+      "texture": {
+        "pattern": "stone-fragments",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 729386886
+      },
       "borders": {
         "top": "grass",
         "right": "stone",
         "bottom": "none",
-        "left": "stone"
+        "left": "none"
       }
     },
     {
@@ -93,10 +103,15 @@
       "type": "box",
       "x": 1770,
       "y": 850,
-      "width": 600,
+      "width": 1800,
       "height": 430,
       "material": "normal",
-      "texture": "concrete-grain",
+      "texture": {
+        "pattern": "stone-fragments",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 2982788166
+      },
       "borders": {
         "top": "grass",
         "right": "stone",
@@ -112,28 +127,17 @@
       "width": 55,
       "height": 120,
       "material": "stone",
-      "texture": "stone-fragments",
+      "texture": {
+        "pattern": "pavers",
+        "density": 2,
+        "opacity": 1,
+        "seed": 2867285909
+      },
       "borders": {
-        "top": "stone",
-        "right": "metal",
+        "top": "pavers",
+        "right": "none",
         "bottom": "none",
-        "left": "metal"
-      }
-    },
-    {
-      "id": "ground-before-triangle",
-      "type": "box",
-      "x": 2370,
-      "y": 850,
-      "width": 550,
-      "height": 430,
-      "material": "normal",
-      "texture": "stone-fragments",
-      "borders": {
-        "top": "grass",
-        "right": "stone",
-        "bottom": "none",
-        "left": "stone"
+        "left": "none"
       }
     },
     {
@@ -154,15 +158,20 @@
         ]
       ],
       "material": "stone",
-      "texture": "stone-fragments",
+      "texture": {
+        "pattern": "pavers",
+        "density": 1,
+        "opacity": 1,
+        "seed": 2945529858
+      },
       "borders": [
         {
           "edge": 0,
-          "style": "grass"
+          "style": "pavers"
         },
         {
           "edge": 1,
-          "style": "grass"
+          "style": "pavers"
         },
         {
           "edge": 2,
@@ -171,43 +180,11 @@
       ]
     },
     {
-      "id": "final-platform-left",
-      "type": "box",
-      "x": 2920,
-      "y": 850,
-      "width": 380,
-      "height": 430,
-      "material": "normal",
-      "texture": "concrete-grain",
-      "borders": {
-        "top": "grass",
-        "right": "stone",
-        "bottom": "none",
-        "left": "stone"
-      }
-    },
-    {
-      "id": "ice-strip",
-      "type": "box",
-      "x": 3300,
-      "y": 850,
-      "width": 420,
-      "height": 430,
-      "material": "ice",
-      "texture": "ice-strata",
-      "borders": {
-        "top": "ice",
-        "right": "ice",
-        "bottom": "none",
-        "left": "ice"
-      }
-    },
-    {
       "id": "final-platform-right",
       "type": "box",
       "x": 3720,
       "y": 850,
-      "width": 900,
+      "width": 1075,
       "height": 430,
       "material": "normal",
       "texture": "concrete-grain",
@@ -217,17 +194,122 @@
         "bottom": "none",
         "left": "stone"
       }
+    },
+    {
+      "id": "solid-1",
+      "type": "box",
+      "x": 0,
+      "y": 460,
+      "width": 80,
+      "height": 300,
+      "material": "stone",
+      "borders": {
+        "top": "none",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      },
+      "texture": {
+        "pattern": "pavers",
+        "density": 2,
+        "opacity": 1,
+        "seed": 3893344832
+      }
+    },
+    {
+      "id": "solid-3",
+      "type": "box",
+      "x": 0,
+      "y": 410,
+      "width": 130,
+      "height": 50,
+      "material": "stone",
+      "borders": {
+        "top": "pavers",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      },
+      "texture": {
+        "pattern": "pavers",
+        "density": 2,
+        "opacity": 1,
+        "seed": 3926900070
+      }
+    },
+    {
+      "id": "solid-4",
+      "type": "box",
+      "x": 90,
+      "y": 378,
+      "width": 40,
+      "height": 30,
+      "material": "stone",
+      "borders": {
+        "top": "none",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      },
+      "texture": {
+        "pattern": "pavers",
+        "density": 2,
+        "opacity": 1,
+        "seed": 3977232927
+      }
+    },
+    {
+      "id": "solid-5",
+      "type": "box",
+      "x": 0,
+      "y": 378,
+      "width": 40,
+      "height": 30,
+      "material": "stone",
+      "borders": {
+        "top": "none",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      },
+      "texture": {
+        "pattern": "pavers",
+        "density": 2,
+        "opacity": 1,
+        "seed": 3960455308
+      }
+    },
+    {
+      "id": "solid-8",
+      "type": "box",
+      "x": 1550,
+      "y": 850,
+      "width": 220,
+      "height": 60,
+      "material": "normal",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "stone",
+        "left": "stone"
+      },
+      "texture": {
+        "pattern": "metal-sheen",
+        "density": 2,
+        "opacity": 0.28,
+        "seed": 4044343403
+      }
     }
   ],
   "triggers": [
     {
       "id": "checkpoint-01",
       "type": "checkpoint",
-      "x": 3000,
+      "x": 3130,
       "y": 650,
       "width": 50,
       "height": 200,
-      "respawnX": 3050,
+      "respawnX": 3180,
       "respawnY": 832
     },
     {
@@ -248,7 +330,7 @@
     "ice": {
       "friction": 0.02,
       "frictionStatic": 0.05,
-      "restitution": 0.0
+      "restitution": 0
     },
     "rubber": {
       "friction": 0.7,
@@ -269,15 +351,6 @@
   },
   "decorations": [
     {
-      "id": "start-sign",
-      "type": "text",
-      "x": 70,
-      "y": 660,
-      "text": "START",
-      "color": "#f5c451",
-      "depth": 2
-    },
-    {
       "id": "boost-hint",
       "type": "text",
       "x": 1120,
@@ -293,15 +366,6 @@
       "y": 625,
       "text": "HOME ROCK",
       "color": "#f5c451",
-      "depth": 4
-    },
-    {
-      "id": "distress-signal-label",
-      "type": "text",
-      "x": 4140,
-      "y": 610,
-      "text": "DISTRESS SIGNAL →",
-      "color": "#ffb08c",
       "depth": 4
     }
   ],
@@ -325,26 +389,62 @@
     {
       "id": "home-planet",
       "type": "planet",
-      "x": 2050,
-      "y": 230,
+      "x": 1910,
+      "y": 300,
       "scale": 0.72,
       "opacity": 0.34
     },
     {
       "id": "home-stars",
       "type": "starCluster",
-      "x": 3650,
-      "y": 260,
+      "x": 3620,
+      "y": 280,
       "scale": 0.74,
       "opacity": 0.38
     },
     {
       "id": "home-distress-signal-asteroid",
       "type": "signalAsteroid",
-      "x": 4400,
-      "y": 640,
+      "x": 4070,
+      "y": 420,
       "scale": 0.9,
       "opacity": 0.38
+    },
+    {
+      "id": "background-decoration-2",
+      "x": 100,
+      "y": 760,
+      "type": "pineTree",
+      "scale": 1.3,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-6",
+      "x": 1060,
+      "y": 850,
+      "type": "leafyTree",
+      "scale": 0.9,
+      "opacity": 0.3,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-26",
+      "x": 710,
+      "y": 530,
+      "type": "meteorShower",
+      "scale": 0.9,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-28",
+      "x": 4380,
+      "y": 380,
+      "type": "starCluster",
+      "scale": 1.3,
+      "opacity": 0.36,
+      "palette": "forest"
     }
   ],
   "collectibles": [
@@ -372,6 +472,28 @@
       "x": 1380,
       "y": 770,
       "movementRadius": 18
+    }
+  ],
+  "foregroundDecorations": [
+    {
+      "id": "foreground-decoration-7",
+      "x": 1520,
+      "y": 850,
+      "type": "hazardSign",
+      "scale": 0.4,
+      "opacity": 0.8
+    }
+  ],
+  "rollingObjects": [
+    {
+      "id": "rolling-object-27",
+      "x": 3640,
+      "y": 820,
+      "radius": 80,
+      "mass": 10,
+      "appearance": "stone",
+      "friction": 0.05,
+      "restitution": 0.08
     }
   ]
 }
