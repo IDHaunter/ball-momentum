@@ -72,7 +72,7 @@ describe('SurfaceTextureCatalog', () => {
 
   it('keeps both shipped levels valid with canonical texture and border identifiers', () => {
     const validator = new LevelValidator();
-    for (const filename of ['level-01.json', 'physics-sandbox.json']) {
+    for (const filename of ['level-001.json', 'physics-sandbox.json']) {
       const level = JSON.parse(readFileSync(resolve(process.cwd(), 'public/levels', filename), 'utf8')) as unknown;
       expect(() => validator.validate(level, filename)).not.toThrow();
     }

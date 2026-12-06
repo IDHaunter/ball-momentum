@@ -4,7 +4,7 @@ export const GAME_DEFAULTS: GameConfig = {
   width: 1280,
   height: 720,
   backgroundColor: '#18212f',
-  levelIds: ['level-01', 'physics-sandbox'],
-  initialLevelId: 'level-01',
+  levelIds: ['level-001', 'physics-sandbox'],
+  initialLevelId: 'level-001',
   sandboxLevelId: 'physics-sandbox',
 };

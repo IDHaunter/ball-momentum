@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "level-006",
+  "title": "Static Ridge",
+  "subtitle": "SIGNAL RIDGE · HIRED ZAP GUARDS",
+  "panels": [
+    {
+      "id": "strange-arrival",
+      "art": "static-ridge-arrival",
+      "visualDescription": "The rocket settles near a rocky ridge. A jagged purple lightning mark appears on a distant platform.",
+      "caption": "The next route is guarded by something that does not like visitors.",
+      "speaker": "Player",
+      "dialogue": "I don’t like the look of that spark."
+    },
+    {
+      "id": "zap-imp",
+      "art": "zap-imp",
+      "visualDescription": "A round purple devil-like face with horns, small bat wings, and a trident materialises.",
+      "speaker": "Zap Imp",
+      "dialogue": "TOLL! Nobody crosses for free!"
+    },
+    {
+      "id": "patrol-line",
+      "art": "static-ridge-switch",
+      "visualDescription": "A Red Patrol rolls below the imp. A lever and moving platform sit across a gap.",
+      "caption": "The League has hired more than ordinary patrols.",
+      "speaker": "Player",
+      "dialogue": "I only brought a few Likes."
+    },
+    {
+      "id": "find-the-rhythm",
+      "art": "zap-warning",
+      "visualDescription": "A purple warning marker appears on one platform while the player prepares to move toward another.",
+      "speaker": "Player",
+      "dialogue": "Show me where you’ll land. I’ll be somewhere else."
+    }
+  ]
+}

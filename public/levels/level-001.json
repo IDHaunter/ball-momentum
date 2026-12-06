@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "level-01",
+  "id": "level-001",
   "title": "First Momentum",
-  "description": "Learn to roll, jump, and use the mid-air boost.",
+  "description": "A quiet asteroid. A strange signal. One very curious smiley.",
   "world": {
     "width": 4800,
     "height": 1400,
@@ -285,6 +285,103 @@
       "text": "JUMP + AIR BOOST",
       "color": "#a7c7e7",
       "depth": 2
+    },
+    {
+      "id": "home-rock-title",
+      "type": "text",
+      "x": 150,
+      "y": 625,
+      "text": "HOME ROCK",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "distress-signal-label",
+      "type": "text",
+      "x": 4140,
+      "y": 610,
+      "text": "DISTRESS SIGNAL →",
+      "color": "#ffb08c",
+      "depth": 4
+    },
+    {
+      "id": "home-distress-beacon-glow",
+      "type": "circle",
+      "x": 4400,
+      "y": 570,
+      "radius": 27,
+      "color": "#ff716c",
+      "depth": 1
+    },
+    {
+      "id": "home-distress-beacon-core",
+      "type": "circle",
+      "x": 4400,
+      "y": 570,
+      "radius": 11,
+      "color": "#ffd78a",
+      "depth": 2
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "home-pine-west",
+      "type": "pineTree",
+      "x": 280,
+      "y": 760,
+      "scale": 0.82,
+      "opacity": 0.34
+    },
+    {
+      "id": "home-leafy-west",
+      "type": "leafyTree",
+      "x": 590,
+      "y": 760,
+      "scale": 0.72,
+      "opacity": 0.32
+    },
+    {
+      "id": "home-planet",
+      "type": "planet",
+      "x": 2050,
+      "y": 230,
+      "scale": 0.72,
+      "opacity": 0.34
+    },
+    {
+      "id": "home-stars",
+      "type": "starCluster",
+      "x": 3650,
+      "y": 260,
+      "scale": 0.74,
+      "opacity": 0.38
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "home-like-safe-route",
+      "type": "like",
+      "x": 440,
+      "y": 690
+    },
+    {
+      "id": "home-like-upper-route",
+      "type": "like",
+      "x": 1930,
+      "y": 780
+    },
+    {
+      "id": "home-like-triangle-route",
+      "type": "like",
+      "x": 2650,
+      "y": 560
+    },
+    {
+      "id": "home-helium-preview",
+      "type": "heliumBalloon",
+      "x": 1380,
+      "y": 770,
+      "movementRadius": 18
     }
   ]
 }

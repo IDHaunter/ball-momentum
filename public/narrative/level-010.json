@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "level-010",
+  "title": "The Last Outpost",
+  "subtitle": "LEAGUE OUTPOST 01 · CHAPTER FINALE",
+  "panels": [
+    {
+      "id": "outpost",
+      "art": "league-outpost",
+      "visualDescription": "A large military asteroid covered with green-lit pipes, round warning signs, patrol platforms, and a rocket dock.",
+      "caption": "The hunter’s signal leads to the League’s last outpost in this sector.",
+      "speaker": "Player",
+      "dialogue": "Well, this is definitely the noisy neighbourhood."
+    },
+    {
+      "id": "last-patrol",
+      "art": "outpost-patrol",
+      "visualDescription": "Red Patrols roll along the lower route. A purple Zap Imp begins to materialise above a bridge.",
+      "speaker": "Red Patrol",
+      "dialogue": "Outpost secure!"
+    },
+    {
+      "id": "residents-and-beacons",
+      "art": "outpost-captives",
+      "visualDescription": "A rescue cage and two sad octopus Liberty Beacons are visible behind a locked-looking route.",
+      "speaker": "Captive",
+      "dialogue": "The beacons are still here! Turn them back on!"
+    },
+    {
+      "id": "king-message",
+      "art": "acid-king-screen",
+      "visualDescription": "A large screen flickers on. The Acid King appears as a dark-green round silhouette with a crown-like crest.",
+      "speaker": "Acid King",
+      "dialogue": "You have restored a few lights. Do you think that changes anything?"
+    },
+    {
+      "id": "way-forward",
+      "art": "outpost-rocket-launch",
+      "visualDescription": "The rocket stands beside the final route. Helium balloons drift on high ledges; a red button is visible on the podium.",
+      "caption": "The local beacon route is almost restored. One more launch will carry the hero beyond the League’s reach.",
+      "speaker": "Player",
+      "dialogue": "Then let’s keep going."
+    }
+  ]
+}

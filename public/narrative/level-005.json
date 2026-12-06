@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "level-005",
+  "title": "The Old Launchpad",
+  "subtitle": "RUSTED LAUNCH MOON · FIRST ROCKET",
+  "panels": [
+    {
+      "id": "old-station",
+      "art": "old-launchpad",
+      "visualDescription": "A rusted launch platform on a quiet asteroid. A small rocket stands beside a metal podium with a red button.",
+      "caption": "The shipment trail leads to an old launch station.",
+      "speaker": "Player",
+      "dialogue": "A rocket! Now we’re getting somewhere."
+    },
+    {
+      "id": "rocket-needs-helium",
+      "art": "rocket-helium-sign",
+      "visualDescription": "Close-up of the rocket’s helium badge: 3. The helium sign shows a balloon symbol and ×3.",
+      "caption": "The rocket is ready, but its tank is empty.",
+      "speaker": "Player",
+      "dialogue": "Of course it needs balloons."
+    },
+    {
+      "id": "missing-fuel",
+      "art": "helium-balloons",
+      "visualDescription": "Several helium balloons drift around the launch station, including one above a high ledge.",
+      "caption": "A few helium balloons are still floating around the old station.",
+      "speaker": "Player",
+      "dialogue": "Three should do it. Let’s collect them."
+    },
+    {
+      "id": "red-button",
+      "art": "rocket-button",
+      "visualDescription": "The player lines up a jump above the red mushroom button on the podium.",
+      "caption": "A proper landing on the button will start the launch.",
+      "speaker": "Player",
+      "dialogue": "Ready for take-off!"
+    }
+  ]
+}

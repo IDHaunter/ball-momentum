@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "id": "level-008",
+  "title": "The Cannon Relay",
+  "description": "Cross the cannon line without becoming the next cannonball.",
+  "world": {
+    "width": 5600,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#242a35"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 814
+  },
+  "solids": [
+    {
+      "id": "iron-relay-approach",
+      "type": "box",
+      "x": 0,
+      "y": 850,
+      "width": 1250,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-first-lane",
+      "type": "box",
+      "x": 1250,
+      "y": 850,
+      "width": 1200,
+      "height": 650,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-middle-cover",
+      "type": "box",
+      "x": 2450,
+      "y": 850,
+      "width": 1050,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-second-lane",
+      "type": "box",
+      "x": 3500,
+      "y": 850,
+      "width": 1000,
+      "height": 650,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-exit",
+      "type": "box",
+      "x": 4500,
+      "y": 850,
+      "width": 1100,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-overwatch",
+      "type": "box",
+      "x": 1620,
+      "y": 620,
+      "width": 430,
+      "height": 24,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-high-cover",
+      "type": "box",
+      "x": 3150,
+      "y": 600,
+      "width": 480,
+      "height": 24,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "iron-relay-movable-cover",
+      "type": "box",
+      "x": 2050,
+      "y": 800,
+      "width": 90,
+      "height": 50,
+      "material": "wood",
+      "texture": "wood-grain",
+      "borders": {
+        "top": "wood",
+        "right": "wood",
+        "bottom": "wood",
+        "left": "wood"
+      },
+      "movable": {
+        "mass": 3.2,
+        "minimumImpactEnergy": 26000
+      }
+    },
+    {
+      "id": "iron-relay-glass-shortcut",
+      "type": "box",
+      "x": 3750,
+      "y": 580,
+      "width": 50,
+      "height": 270,
+      "material": "glass",
+      "texture": "glass-facets",
+      "borders": {
+        "top": "glass",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "breakable": {
+        "thresholdEnergy": 120000,
+        "velocityRetention": 0.72
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "iron-relay-checkpoint",
+      "type": "checkpoint",
+      "x": 2420,
+      "y": 650,
+      "width": 70,
+      "height": 180,
+      "respawnX": 2480,
+      "respawnY": 832
+    },
+    {
+      "id": "iron-relay-goal",
+      "type": "goal",
+      "x": 5450,
+      "y": 590,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "metal": {
+      "friction": 0.38,
+      "frictionStatic": 0.56,
+      "restitution": 0.04
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 5600
+  },
+  "decorations": [
+    {
+      "id": "iron-relay-title",
+      "type": "text",
+      "x": 120,
+      "y": 780,
+      "text": "IRON RELAY",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "iron-relay-warning",
+      "type": "text",
+      "x": 1500,
+      "y": 585,
+      "text": "CANNON FIRING LANE",
+      "color": "#ffb08c",
+      "depth": 4
+    },
+    {
+      "id": "iron-relay-cover-hint",
+      "type": "text",
+      "x": 1940,
+      "y": 755,
+      "text": "USE COVER",
+      "color": "#d6e2ec",
+      "depth": 4
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "iron-relay-planet",
+      "type": "planet",
+      "x": 800,
+      "y": 250,
+      "scale": 0.7,
+      "opacity": 0.3,
+      "palette": "alien"
+    },
+    {
+      "id": "iron-relay-stars",
+      "type": "starCluster",
+      "x": 2500,
+      "y": 240,
+      "scale": 0.85,
+      "opacity": 0.42
+    },
+    {
+      "id": "iron-relay-meteor",
+      "type": "meteorShower",
+      "x": 4800,
+      "y": 320,
+      "scale": 0.62,
+      "opacity": 0.3
+    }
+  ],
+  "artilleryCannons": [
+    {
+      "id": "iron-relay-cannon-a",
+      "x": 1770,
+      "y": 826,
+      "mass": 12,
+      "fireIntervalSeconds": 3.2,
+      "aimSpeedRadiansPerSecond": 0.72,
+      "projectileSpeed": 900,
+      "projectileRadius": 8,
+      "projectileMass": 1.1,
+      "maximumRange": 900,
+      "maximumFlightTimeSeconds": 2.5,
+      "destructionImpactEnergy": 260000,
+      "restitution": 0.16,
+      "friction": 0.62
+    },
+    {
+      "id": "iron-relay-cannon-b",
+      "x": 4050,
+      "y": 826,
+      "mass": 13,
+      "fireIntervalSeconds": 3.8,
+      "aimSpeedRadiansPerSecond": 0.68,
+      "projectileSpeed": 960,
+      "projectileRadius": 8,
+      "projectileMass": 1.15,
+      "maximumRange": 980,
+      "maximumFlightTimeSeconds": 2.6,
+      "destructionImpactEnergy": 280000,
+      "restitution": 0.16,
+      "friction": 0.62
+    }
+  ],
+  "bombs": [
+    {
+      "id": "iron-relay-time-bomb",
+      "x": 2860,
+      "y": 810,
+      "radius": 18,
+      "mass": 1.4,
+      "fuseSeconds": 3.6,
+      "explosionRadius": 300,
+      "explosionEnergy": 230000,
+      "restitution": 0.52,
+      "friction": 0.08
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "iron-relay-like-01",
+      "type": "like",
+      "x": 760,
+      "y": 650
+    },
+    {
+      "id": "iron-relay-like-02",
+      "type": "like",
+      "x": 1830,
+      "y": 535
+    },
+    {
+      "id": "iron-relay-like-03",
+      "type": "like",
+      "x": 3020,
+      "y": 515
+    },
+    {
+      "id": "iron-relay-like-04",
+      "type": "like",
+      "x": 4770,
+      "y": 650
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "id": "level-010",
+  "title": "The Last Outpost",
+  "description": "Free the outpost, restore the beacons, and launch the next journey.",
+  "world": {
+    "width": 6200,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#1c2534"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 814
+  },
+  "solids": [
+    {
+      "id": "outpost-west-approach",
+      "type": "box",
+      "x": 0,
+      "y": 850,
+      "width": 1200,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-upper-watch",
+      "type": "box",
+      "x": 900,
+      "y": 620,
+      "width": 430,
+      "height": 24,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-patrol-yard",
+      "type": "box",
+      "x": 1200,
+      "y": 850,
+      "width": 1250,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "pavers",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-captive-yard",
+      "type": "box",
+      "x": 2450,
+      "y": 850,
+      "width": 1150,
+      "height": 650,
+      "material": "normal",
+      "texture": "concrete-grain",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-beacon-bridge",
+      "type": "box",
+      "x": 3000,
+      "y": 630,
+      "width": 510,
+      "height": 24,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-launch-approach",
+      "type": "box",
+      "x": 3600,
+      "y": 850,
+      "width": 1450,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-helium-overlook",
+      "type": "box",
+      "x": 4140,
+      "y": 620,
+      "width": 430,
+      "height": 24,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "outpost-rocket-dock",
+      "type": "box",
+      "x": 5050,
+      "y": 850,
+      "width": 1150,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "outpost-checkpoint",
+      "type": "checkpoint",
+      "x": 3520,
+      "y": 650,
+      "width": 70,
+      "height": 180,
+      "respawnX": 3580,
+      "respawnY": 832
+    },
+    {
+      "id": "outpost-goal",
+      "type": "goal",
+      "x": 6100,
+      "y": 590,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "metal": {
+      "friction": 0.38,
+      "frictionStatic": 0.56,
+      "restitution": 0.04
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 6200
+  },
+  "decorations": [
+    {
+      "id": "outpost-title",
+      "type": "text",
+      "x": 120,
+      "y": 780,
+      "text": "LEAGUE OUTPOST 01",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "outpost-warning",
+      "type": "text",
+      "x": 1150,
+      "y": 770,
+      "text": "OUTPOST SECURE",
+      "color": "#ff9d8b",
+      "depth": 4
+    },
+    {
+      "id": "outpost-king-screen",
+      "type": "text",
+      "x": 3250,
+      "y": 477,
+      "text": "ACID KING · INCOMING TRANSMISSION",
+      "color": "#9fe8a5",
+      "depth": 4
+    },
+    {
+      "id": "outpost-rocket-hint",
+      "type": "text",
+      "x": 5410,
+      "y": 755,
+      "text": "COLLECT 4 He · LAUNCH",
+      "color": "#9edcf4",
+      "depth": 4
+    },
+    {
+      "id": "outpost-king-monitor-frame",
+      "type": "rectangle",
+      "x": 3250,
+      "y": 552,
+      "width": 142,
+      "height": 104,
+      "color": "#536b60",
+      "depth": 3
+    },
+    {
+      "id": "outpost-king-monitor-screen",
+      "type": "rectangle",
+      "x": 3250,
+      "y": 550,
+      "width": 126,
+      "height": 88,
+      "color": "#102a2a",
+      "depth": 4
+    },
+    {
+      "id": "outpost-king-portrait",
+      "type": "circle",
+      "x": 3250,
+      "y": 553,
+      "radius": 27,
+      "color": "#397b42",
+      "depth": 4
+    },
+    {
+      "id": "outpost-king-left-eye",
+      "type": "circle",
+      "x": 3241,
+      "y": 546,
+      "radius": 3,
+      "color": "#17271e",
+      "depth": 5
+    },
+    {
+      "id": "outpost-king-right-eye",
+      "type": "circle",
+      "x": 3259,
+      "y": 546,
+      "radius": 3,
+      "color": "#17271e",
+      "depth": 5
+    },
+    {
+      "id": "outpost-king-crown",
+      "type": "text",
+      "x": 3237,
+      "y": 514,
+      "text": "♛",
+      "color": "#a8d56c",
+      "depth": 5
+    },
+    {
+      "id": "outpost-king-mouth",
+      "type": "line",
+      "x": 3240,
+      "y": 563,
+      "width": 20,
+      "height": 0,
+      "color": "#17271e",
+      "depth": 5
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "outpost-planet",
+      "type": "planet",
+      "x": 700,
+      "y": 250,
+      "scale": 0.7,
+      "opacity": 0.3,
+      "palette": "alien"
+    },
+    {
+      "id": "outpost-meteor",
+      "type": "meteorShower",
+      "x": 2800,
+      "y": 320,
+      "scale": 0.7,
+      "opacity": 0.3
+    },
+    {
+      "id": "outpost-stars",
+      "type": "starCluster",
+      "x": 4700,
+      "y": 250,
+      "scale": 0.85,
+      "opacity": 0.42
+    },
+    {
+      "id": "outpost-house",
+      "type": "weirdHouse",
+      "x": 4950,
+      "y": 850,
+      "scale": 0.62,
+      "opacity": 0.28,
+      "palette": "autumn"
+    }
+  ],
+  "bots": [
+    {
+      "id": "outpost-red-patrol-a",
+      "x": 780,
+      "y": 832,
+      "radius": 18,
+      "mass": 1.2,
+      "speed": 112,
+      "direction": 1,
+      "patrolRange": {
+        "minX": 560,
+        "maxX": 1040
+      }
+    },
+    {
+      "id": "outpost-red-patrol-b",
+      "x": 1800,
+      "y": 832,
+      "radius": 18,
+      "mass": 1.25,
+      "speed": 105,
+      "direction": -1,
+      "patrolRange": {
+        "minX": 1500,
+        "maxX": 2180
+      }
+    }
+  ],
+  "demonEnemies": [
+    {
+      "id": "outpost-zap-imp",
+      "spawnArea": {
+        "minX": 2920,
+        "minY": 440,
+        "maxX": 3470,
+        "maxY": 840
+      },
+      "radius": 19,
+      "mass": 1.3,
+      "respawnIntervalSeconds": 4.4,
+      "telegraphSeconds": 1.05,
+      "attackDelaySeconds": 0.55,
+      "activeSeconds": 3.8,
+      "attackRadius": 220,
+      "lightningImpulse": 215,
+      "collisionImpulse": 520,
+      "restitution": 0.12,
+      "friction": 0.48
+    }
+  ],
+  "rescueCages": [
+    {
+      "id": "outpost-rescue-cage-a",
+      "x": 2700,
+      "y": 850,
+      "destructionImpactEnergy": 36000
+    },
+    {
+      "id": "outpost-rescue-cage-b",
+      "x": 3290,
+      "y": 630,
+      "destructionImpactEnergy": 38000
+    }
+  ],
+  "statues": [
+    {
+      "id": "outpost-liberty-beacon-a",
+      "x": 2060,
+      "y": 850
+    },
+    {
+      "id": "outpost-liberty-beacon-b",
+      "x": 3920,
+      "y": 850
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "outpost-helium-01",
+      "type": "heliumBalloon",
+      "x": 700,
+      "y": 620,
+      "color": "#58c8ef",
+      "movementRadius": 18
+    },
+    {
+      "id": "outpost-helium-02",
+      "type": "heliumBalloon",
+      "x": 1650,
+      "y": 530,
+      "color": "#f06b8f",
+      "movementRadius": 18
+    },
+    {
+      "id": "outpost-helium-03",
+      "type": "heliumBalloon",
+      "x": 3100,
+      "y": 500,
+      "color": "#f2c14e",
+      "movementRadius": 18
+    },
+    {
+      "id": "outpost-helium-04",
+      "type": "heliumBalloon",
+      "x": 4350,
+      "y": 520,
+      "color": "#a78bfa",
+      "movementRadius": 18
+    },
+    {
+      "id": "outpost-helium-05",
+      "type": "heliumBalloon",
+      "x": 5510,
+      "y": 620,
+      "color": "#70c99a",
+      "movementRadius": 18
+    },
+    {
+      "id": "outpost-like-01",
+      "type": "like",
+      "x": 1120,
+      "y": 680
+    },
+    {
+      "id": "outpost-like-02",
+      "type": "like",
+      "x": 2200,
+      "y": 670
+    },
+    {
+      "id": "outpost-like-03",
+      "type": "like",
+      "x": 3700,
+      "y": 700
+    },
+    {
+      "id": "outpost-like-04",
+      "type": "like",
+      "x": 4730,
+      "y": 685
+    }
+  ],
+  "rockets": [
+    {
+      "id": "outpost-sector-rocket",
+      "x": 5840,
+      "y": 850,
+      "requiredHelium": 4,
+      "button": {
+        "x": 5700,
+        "y": 814
+      },
+      "heliumSign": {
+        "x": 5585,
+        "y": 850,
+        "angle": -3
+      },
+      "insufficientHeliumMessage": "NEED MORE BALLOONS!"
+    }
+  ]
+}

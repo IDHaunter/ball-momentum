@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "id": "level-003",
+  "title": "Nestline Pass",
+  "description": "The birds are only protecting their nests. Find another way through.",
+  "world": {
+    "width": 5200,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#1b2b3b"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 764
+  },
+  "solids": [
+    {
+      "id": "nestline-west-shelf",
+      "type": "box",
+      "x": 0,
+      "y": 800,
+      "width": 1350,
+      "height": 700,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-nest-ledge",
+      "type": "box",
+      "x": 1280,
+      "y": 650,
+      "width": 520,
+      "height": 26,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-mid-shelf",
+      "type": "box",
+      "x": 1800,
+      "y": 850,
+      "width": 900,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-switch-island",
+      "type": "box",
+      "x": 2500,
+      "y": 780,
+      "width": 520,
+      "height": 26,
+      "material": "wood",
+      "texture": "wood-grain",
+      "borders": {
+        "top": "wood",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-east-shelf",
+      "type": "box",
+      "x": 3200,
+      "y": 850,
+      "width": 880,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-high-route",
+      "type": "box",
+      "x": 3560,
+      "y": 620,
+      "width": 480,
+      "height": 26,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-exit-shelf",
+      "type": "box",
+      "x": 4080,
+      "y": 800,
+      "width": 1120,
+      "height": 700,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "nestline-slope-down",
+      "type": "polygon",
+      "vertices": [
+        [
+          1350,
+          800
+        ],
+        [
+          1800,
+          850
+        ],
+        [
+          1800,
+          1400
+        ],
+        [
+          1350,
+          1400
+        ]
+      ],
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": [
+        {
+          "edge": 0,
+          "style": "stone"
+        },
+        {
+          "edge": 1,
+          "style": "none"
+        },
+        {
+          "edge": 2,
+          "style": "none"
+        },
+        {
+          "edge": 3,
+          "style": "none"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "nestline-checkpoint",
+      "type": "checkpoint",
+      "x": 1820,
+      "y": 670,
+      "width": 70,
+      "height": 180,
+      "respawnX": 1870,
+      "respawnY": 832
+    },
+    {
+      "id": "nestline-goal",
+      "type": "goal",
+      "x": 5050,
+      "y": 600,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 5200
+  },
+  "decorations": [
+    {
+      "id": "nestline-title",
+      "type": "text",
+      "x": 140,
+      "y": 720,
+      "text": "NESTLINE PASS",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "nest-warning",
+      "type": "text",
+      "x": 1330,
+      "y": 585,
+      "text": "NESTING ZONE \u00b7 KEEP DISTANCE",
+      "color": "#d5dfe8",
+      "depth": 4
+    },
+    {
+      "id": "switch-hint",
+      "type": "text",
+      "x": 2520,
+      "y": 735,
+      "text": "HIT LEVER \u2192 BRIDGE",
+      "color": "#9edcf4",
+      "depth": 4
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "nestline-pine-west",
+      "type": "pineTree",
+      "x": 430,
+      "y": 800,
+      "scale": 0.82,
+      "opacity": 0.34
+    },
+    {
+      "id": "nestline-leafy-west",
+      "type": "leafyTree",
+      "x": 950,
+      "y": 800,
+      "scale": 0.72,
+      "opacity": 0.3
+    },
+    {
+      "id": "nestline-snowman",
+      "type": "snowman",
+      "x": 1950,
+      "y": 850,
+      "scale": 0.55,
+      "opacity": 0.28
+    },
+    {
+      "id": "nestline-stars",
+      "type": "starCluster",
+      "x": 2600,
+      "y": 280,
+      "scale": 0.85,
+      "opacity": 0.4
+    },
+    {
+      "id": "nestline-leafy-east",
+      "type": "leafyTree",
+      "x": 4380,
+      "y": 800,
+      "scale": 0.68,
+      "opacity": 0.3
+    }
+  ],
+  "birds": [
+    {
+      "id": "nestline-guardian-west",
+      "x": 1500,
+      "y": 610,
+      "radius": 34,
+      "mass": 1.3,
+      "patrolSpeed": 88,
+      "attackSpeed": 330,
+      "aggressive": true,
+      "detectionRadius": 150,
+      "attackImpulse": 135,
+      "direction": 1,
+      "restitution": 0.45,
+      "friction": 0.02,
+      "patrolRange": {
+        "minX": 1380,
+        "maxX": 1690
+      }
+    },
+    {
+      "id": "nestline-guardian-east",
+      "x": 3860,
+      "y": 560,
+      "radius": 32,
+      "mass": 1.2,
+      "patrolSpeed": 82,
+      "attackSpeed": 310,
+      "aggressive": true,
+      "detectionRadius": 145,
+      "attackImpulse": 125,
+      "direction": -1,
+      "restitution": 0.45,
+      "friction": 0.02,
+      "patrolRange": {
+        "minX": 3660,
+        "maxX": 3990
+      }
+    }
+  ],
+  "platformSwitches": [
+    {
+      "id": "nestline-bridge-switch",
+      "lever": {
+        "x": 2740,
+        "y": 780,
+        "height": 48,
+        "minimumImpactSpeed": 215,
+        "initialState": "off"
+      },
+      "platform": {
+        "width": 175,
+        "surface": "metal",
+        "speed": 125,
+        "points": [
+          {
+            "x": 2940,
+            "y": 810
+          },
+          {
+            "x": 3150,
+            "y": 810
+          }
+        ]
+      }
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "nestline-like-01",
+      "type": "like",
+      "x": 780,
+      "y": 620
+    },
+    {
+      "id": "nestline-like-02",
+      "type": "like",
+      "x": 1520,
+      "y": 525
+    },
+    {
+      "id": "nestline-like-03",
+      "type": "like",
+      "x": 3770,
+      "y": 510
+    },
+    {
+      "id": "nestline-helium-01",
+      "type": "heliumBalloon",
+      "x": 2300,
+      "y": 510,
+      "color": "#55C9EF",
+      "movementRadius": 18
+    }
+  ]
+}

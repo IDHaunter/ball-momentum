@@ -5,7 +5,16 @@ export interface GameEventMap {
   levelLoaded: { id: string; title: string };
   checkpoint: { id: string };
   died: { reason: string };
-  completed: { id: string; title: string; hasNext: boolean };
+  completed: {
+    id: string;
+    title: string;
+    hasNext: boolean;
+    chapterComplete: boolean;
+    chapterTitle?: string;
+    chapterOrder?: number;
+    nextChapterTitle?: string;
+    nextChapterOrder?: number;
+  };
   error: { message: string };
   debugChanged: { enabled: boolean };
   boostChanged: { available: boolean; used: boolean };

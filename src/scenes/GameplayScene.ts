@@ -28,8 +28,10 @@ import { CompletionManager } from '../gameflow/CompletionManager';
 import { StatueProgress } from '../gameflow/StatueProgress';
 import { RocketProgress } from '../gameflow/RocketProgress';
 import { getRemainingHeliumAfterRocketLaunch } from '../gameflow/RocketHelium';
-import { LevelProgression } from '../gameflow/LevelProgression';
 import { LocalStorageProgressRepository } from '../platform/Storage/LocalStorageProgressRepository';
+import { CampaignCatalogRepository } from '../campaign/CampaignCatalogRepository';
+import { CampaignProgression } from '../campaign/CampaignProgression';
+import type { CampaignCatalog } from '../campaign/CampaignTypes';
 import type { GameRegistry } from '../app/GameRegistry';
 import type { GameState } from '../core/GameState';
 import { FIXED_STEP_MS } from '../utils/TimeUtils';
@@ -42,6 +44,7 @@ export class GameplayScene extends Phaser.Scene {
   private readonly inputQueue = new InputQueue();
   private readonly levelManager = new LevelManager();
   private readonly progress = new LocalStorageProgressRepository();
+  private readonly campaignCatalogRepository = new CampaignCatalogRepository();
   private readonly respawn = new RespawnManager();
   private readonly completion = new CompletionManager();
   private statueProgress = new StatueProgress();
@@ -49,7 +52,7 @@ export class GameplayScene extends Phaser.Scene {
   private collectedLikes = 0;
   private collectedHelium = 0;
   private readonly blockedGoalIds = new Set<string>();
-  private readonly progression = new LevelProgression(GAME_DEFAULTS.levelIds);
+  private campaignCatalog: CampaignCatalog | null = null;
   private physicsWorld!: MatterPhysicsWorld;
   private levelBuilder!: LevelBuilder;
   private cameraController!: FollowCameraController;
@@ -73,6 +76,12 @@ export class GameplayScene extends Phaser.Scene {
   private lastBoostIndicator = '';
   private resolveSceneReady!: () => void;
   private readonly sceneReady = new Promise<void>((resolve) => { this.resolveSceneReady = resolve; });
+
+  get activeLevelId(): string { return this.currentLevelId; }
+
+  configureCampaignCatalog(catalog: CampaignCatalog): void {
+    this.campaignCatalog = catalog;
+  }
 
   constructor(registry: GameRegistry) {
     super({ key: 'GameplayScene' });
@@ -106,6 +115,24 @@ export class GameplayScene extends Phaser.Scene {
 
   async startLevel(id: string): Promise<void> {
     await this.sceneReady;
+    const isCampaignLevel = /^level-\d{3}$/.test(id);
+    if (isCampaignLevel) {
+      try {
+        this.campaignCatalog ??= await this.campaignCatalogRepository.load();
+        const entry = this.campaignCatalog.levels.find((level) => level.id === id);
+        const progression = new CampaignProgression(this.campaignCatalog.levels);
+        if (!entry || !progression.isUnlocked(id, this.progress.getCompletedLevelIds())) {
+          this.gameRegistry.events.emit('error', { message: `Level ${id} is locked. Complete the previous level first.` });
+          return;
+        }
+        this.progress.setLastPlayedLevelId(id);
+      } catch (error) {
+        this.gameRegistry.events.emit('error', {
+          message: error instanceof Error ? error.message : 'Unable to verify campaign progression.',
+        });
+        return;
+      }
+    }
     let currentState = this.gameRegistry.flow.state;
     if (currentState === 'BOOT') { this.gameRegistry.flow.transition('MAIN_MENU'); currentState = 'MAIN_MENU'; }
     if (currentState !== 'LOADING_LEVEL') this.gameRegistry.flow.transition('LOADING_LEVEL');
@@ -207,8 +234,14 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   async nextLevel(): Promise<void> {
-    const next = this.progression.next(this.currentLevelId);
-    if (next) await this.startLevel(next);
+    if (this.currentLevelId === GAME_DEFAULTS.sandboxLevelId) {
+      this.returnToMenu();
+      return;
+    }
+    const next = this.campaignCatalog
+      ? new CampaignProgression(this.campaignCatalog.levels).next(this.currentLevelId)
+      : null;
+    if (next) await this.startLevel(next.id);
     else this.returnToMenu();
   }
 
@@ -726,8 +759,27 @@ export class GameplayScene extends Phaser.Scene {
     if (!this.completion.complete()) return;
     this.gameRegistry.flow.transition('LEVEL_COMPLETE');
     const elapsed = this.clock.nowMs - this.levelStartedAtMs;
-    this.progress.markLevelCompleted(this.level.id, elapsed);
-    this.gameRegistry.events.emit('completed', { id: this.level.id, title: this.level.title, hasNext: this.progression.next(this.currentLevelId) !== null });
+    const campaignEntry = this.campaignCatalog?.levels.find((item) => item.id === this.level!.id);
+    const progression = this.campaignCatalog ? new CampaignProgression(this.campaignCatalog.levels) : null;
+    const next = progression?.next(this.currentLevelId) ?? null;
+    const isCampaignLevel = Boolean(campaignEntry);
+    if (isCampaignLevel) this.progress.markLevelCompleted(this.level.id, elapsed);
+    const currentChapter = campaignEntry?.chapterId;
+    const chapter = currentChapter
+      ? this.campaignCatalog?.chapters.find((item) => item.id === currentChapter)
+      : undefined;
+    const chapterComplete = Boolean(isCampaignLevel && (!next || next.chapterId !== currentChapter));
+    const nextChapter = chapterComplete && chapter
+      ? this.campaignCatalog?.chapters.find((item) => item.order === chapter.order + 1)
+      : undefined;
+    this.gameRegistry.events.emit('completed', {
+      id: this.level.id,
+      title: this.level.title,
+      hasNext: Boolean(next),
+      chapterComplete,
+      ...(chapter ? { chapterTitle: chapter.title, chapterOrder: chapter.order } : {}),
+      ...(nextChapter ? { nextChapterTitle: nextChapter.title, nextChapterOrder: nextChapter.order } : {}),
+    });
     this.inputManager.clear();
     this.inputQueue.clear();
   }

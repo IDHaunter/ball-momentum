@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "id": "level-005",
+  "title": "The Old Launchpad",
+  "description": "Find helium. Press the button. Get ready to fly.",
+  "world": {
+    "width": 5200,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#1e2936"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 814
+  },
+  "solids": [
+    {
+      "id": "launchpad-arrival",
+      "type": "box",
+      "x": 0,
+      "y": 850,
+      "width": 1050,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "launchpad-approach",
+      "type": "box",
+      "x": 1050,
+      "y": 850,
+      "width": 900,
+      "height": 650,
+      "material": "normal",
+      "texture": "pavers",
+      "borders": {
+        "top": "pavers",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "launchpad-upper-left",
+      "type": "box",
+      "x": 1250,
+      "y": 620,
+      "width": 430,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "launchpad-central",
+      "type": "box",
+      "x": 1950,
+      "y": 850,
+      "width": 1300,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "launchpad-balloon-ledge",
+      "type": "box",
+      "x": 2360,
+      "y": 600,
+      "width": 380,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "launchpad-rocket-dock",
+      "type": "box",
+      "x": 3250,
+      "y": 850,
+      "width": 1950,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "launchpad-button-approach",
+      "type": "box",
+      "x": 3950,
+      "y": 700,
+      "width": 400,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "launchpad-checkpoint",
+      "type": "checkpoint",
+      "x": 3200,
+      "y": 650,
+      "width": 70,
+      "height": 180,
+      "respawnX": 3250,
+      "respawnY": 832
+    },
+    {
+      "id": "launchpad-goal",
+      "type": "goal",
+      "x": 5050,
+      "y": 590,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "metal": {
+      "friction": 0.38,
+      "frictionStatic": 0.56,
+      "restitution": 0.04
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 5200
+  },
+  "decorations": [
+    {
+      "id": "launchpad-name",
+      "type": "text",
+      "x": 120,
+      "y": 780,
+      "text": "RUSTED LAUNCH MOON",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "launchpad-helium-hint",
+      "type": "text",
+      "x": 4320,
+      "y": 755,
+      "text": "ROCKET NEEDS 3 He BALLOONS",
+      "color": "#9edcf4",
+      "depth": 4
+    },
+    {
+      "id": "launchpad-button-hint",
+      "type": "text",
+      "x": 4485,
+      "y": 680,
+      "text": "LAND ON RED BUTTON",
+      "color": "#f5c451",
+      "depth": 4
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "launchpad-stars",
+      "type": "starCluster",
+      "x": 1250,
+      "y": 245,
+      "scale": 0.85,
+      "opacity": 0.42
+    },
+    {
+      "id": "launchpad-planet",
+      "type": "planet",
+      "x": 2900,
+      "y": 270,
+      "scale": 0.78,
+      "opacity": 0.34,
+      "palette": "alien"
+    },
+    {
+      "id": "launchpad-pine",
+      "type": "pineTree",
+      "x": 3750,
+      "y": 850,
+      "scale": 0.56,
+      "opacity": 0.25
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "launchpad-helium-01",
+      "type": "heliumBalloon",
+      "x": 600,
+      "y": 620,
+      "color": "#58c8ef",
+      "movementRadius": 18
+    },
+    {
+      "id": "launchpad-helium-02",
+      "type": "heliumBalloon",
+      "x": 1450,
+      "y": 500,
+      "color": "#f06b8f",
+      "movementRadius": 18
+    },
+    {
+      "id": "launchpad-helium-03",
+      "type": "heliumBalloon",
+      "x": 2480,
+      "y": 485,
+      "color": "#f2c14e",
+      "movementRadius": 18
+    },
+    {
+      "id": "launchpad-helium-04",
+      "type": "heliumBalloon",
+      "x": 3550,
+      "y": 625,
+      "color": "#a78bfa",
+      "movementRadius": 18
+    },
+    {
+      "id": "launchpad-helium-05",
+      "type": "heliumBalloon",
+      "x": 4190,
+      "y": 560,
+      "color": "#70c99a",
+      "movementRadius": 18
+    },
+    {
+      "id": "launchpad-like-01",
+      "type": "like",
+      "x": 930,
+      "y": 690
+    },
+    {
+      "id": "launchpad-like-02",
+      "type": "like",
+      "x": 1700,
+      "y": 545
+    },
+    {
+      "id": "launchpad-like-03",
+      "type": "like",
+      "x": 2820,
+      "y": 550
+    },
+    {
+      "id": "launchpad-like-04",
+      "type": "like",
+      "x": 4550,
+      "y": 610
+    }
+  ],
+  "rockets": [
+    {
+      "id": "old-launchpad-rocket",
+      "x": 4740,
+      "y": 850,
+      "requiredHelium": 3,
+      "button": {
+        "x": 4600,
+        "y": 814
+      },
+      "heliumSign": {
+        "x": 4480,
+        "y": 850,
+        "angle": -3
+      },
+      "insufficientHeliumMessage": "NEED MORE BALLOONS!"
+    }
+  ],
+  "partyPoppers": [
+    {
+      "id": "launchpad-party-popper",
+      "x": 2050,
+      "y": 832,
+      "radius": 18,
+      "upwardLaunchSpeed": 680,
+      "forwardBoost": 190,
+      "message": "READY?"
+    }
+  ]
+}

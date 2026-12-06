@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "level-007",
+  "title": "The Beacon Garden",
+  "description": "Relight the Liberty Beacons and free the residents.",
+  "world": {
+    "width": 5200,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#202a36"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 814
+  },
+  "solids": [
+    {
+      "id": "beacon-garden-west",
+      "type": "box",
+      "x": 0,
+      "y": 850,
+      "width": 1250,
+      "height": 650,
+      "material": "normal",
+      "texture": "concrete-grain",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "beacon-garden-upper-west",
+      "type": "box",
+      "x": 920,
+      "y": 610,
+      "width": 410,
+      "height": 24,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "beacon-garden-central",
+      "type": "box",
+      "x": 1250,
+      "y": 850,
+      "width": 1450,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "beacon-garden-statue-ledge",
+      "type": "box",
+      "x": 2050,
+      "y": 650,
+      "width": 560,
+      "height": 26,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "beacon-garden-east",
+      "type": "box",
+      "x": 2700,
+      "y": 850,
+      "width": 1120,
+      "height": 650,
+      "material": "normal",
+      "texture": "concrete-grain",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "beacon-garden-upper-east",
+      "type": "box",
+      "x": 3260,
+      "y": 610,
+      "width": 440,
+      "height": 24,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "beacon-garden-exit",
+      "type": "box",
+      "x": 3820,
+      "y": 850,
+      "width": 1380,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "beacon-garden-checkpoint",
+      "type": "checkpoint",
+      "x": 2620,
+      "y": 650,
+      "width": 70,
+      "height": 180,
+      "respawnX": 2680,
+      "respawnY": 832
+    },
+    {
+      "id": "beacon-garden-goal",
+      "type": "goal",
+      "x": 5050,
+      "y": 590,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 5200
+  },
+  "decorations": [
+    {
+      "id": "beacon-garden-title",
+      "type": "text",
+      "x": 100,
+      "y": 780,
+      "text": "GARDEN OF BEACONS",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "beacon-restoration-hint",
+      "type": "text",
+      "x": 1640,
+      "y": 800,
+      "text": "TOUCH TO RELIGHT",
+      "color": "#d7c6ff",
+      "depth": 4
+    },
+    {
+      "id": "beacon-cage-hint",
+      "type": "text",
+      "x": 2190,
+      "y": 810,
+      "text": "FREE THE RESIDENT",
+      "color": "#f5c451",
+      "depth": 4
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "beacon-garden-tree-west",
+      "type": "leafyTree",
+      "x": 380,
+      "y": 850,
+      "scale": 0.75,
+      "opacity": 0.32
+    },
+    {
+      "id": "beacon-garden-tree-mid",
+      "type": "pineTree",
+      "x": 1490,
+      "y": 850,
+      "scale": 0.72,
+      "opacity": 0.3
+    },
+    {
+      "id": "beacon-garden-house",
+      "type": "weirdHouse",
+      "x": 2960,
+      "y": 850,
+      "scale": 0.62,
+      "opacity": 0.3,
+      "palette": "autumn"
+    },
+    {
+      "id": "beacon-garden-planet",
+      "type": "planet",
+      "x": 4300,
+      "y": 270,
+      "scale": 0.8,
+      "opacity": 0.35,
+      "palette": "alien"
+    }
+  ],
+  "statues": [
+    {
+      "id": "liberty-beacon-west",
+      "x": 1820,
+      "y": 850
+    },
+    {
+      "id": "liberty-beacon-east",
+      "x": 3580,
+      "y": 850
+    }
+  ],
+  "rescueCages": [
+    {
+      "id": "beacon-cage-west",
+      "x": 2350,
+      "y": 850,
+      "destructionImpactEnergy": 36000
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "beacon-like-01",
+      "type": "like",
+      "x": 700,
+      "y": 680
+    },
+    {
+      "id": "beacon-like-02",
+      "type": "like",
+      "x": 1090,
+      "y": 535
+    },
+    {
+      "id": "beacon-like-03",
+      "type": "like",
+      "x": 2200,
+      "y": 555
+    },
+    {
+      "id": "beacon-like-04",
+      "type": "like",
+      "x": 3450,
+      "y": 525
+    },
+    {
+      "id": "beacon-like-05",
+      "type": "like",
+      "x": 4250,
+      "y": 680
+    },
+    {
+      "id": "beacon-helium-01",
+      "type": "heliumBalloon",
+      "x": 4620,
+      "y": 580,
+      "color": "#55C9EF",
+      "movementRadius": 18
+    }
+  ]
+}

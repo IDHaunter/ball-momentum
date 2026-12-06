@@ -15,7 +15,12 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "dev:editor": "vite --open /editor.html",
-    "editor": "vite --open /editor.html"
+    "editor": "vite --open /editor.html",
+    "generate:level-manifest": "node scripts/generate-level-manifest.mjs",
+    "predev": "npm run generate:level-manifest",
+    "prebuild": "npm run generate:level-manifest",
+    "preeditor": "npm run generate:level-manifest",
+    "predev:editor": "npm run generate:level-manifest"
   },
   "dependencies": {
     "phaser": "4.2.1",

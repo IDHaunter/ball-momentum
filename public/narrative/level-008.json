@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "level-008",
+  "title": "The Cannon Relay",
+  "subtitle": "IRON RELAY · ARTILLERY CONTROL",
+  "panels": [
+    {
+      "id": "firing-line",
+      "art": "cannon-relay",
+      "visualDescription": "Two artillery cannons stand on a rocky ledge, their barrels aimed toward the distant asteroid route.",
+      "caption": "The restored beacons have exposed the next obstacle.",
+      "speaker": "Player",
+      "dialogue": "Those are some very unfriendly doorbells."
+    },
+    {
+      "id": "target-acquired",
+      "art": "cannon-target",
+      "visualDescription": "One cannon’s eye follows the player. Its barrel turns toward the approach.",
+      "speaker": "Cannon display",
+      "dialogue": "TARGET IN RANGE."
+    },
+    {
+      "id": "incoming",
+      "art": "cannonball-cover",
+      "visualDescription": "A round cannonball flies across the gap, leaving a short smoke trail. The player rolls behind a movable crate.",
+      "caption": "The League is using artillery to keep the travel lane closed.",
+      "speaker": "Player",
+      "dialogue": "Good thing I know how to duck. Sort of."
+    },
+    {
+      "id": "cross-the-relay",
+      "art": "relay-crossing",
+      "visualDescription": "The far relay platform is visible beyond the cannons.",
+      "speaker": "Player",
+      "dialogue": "I’ll take the long way around the loud way."
+    }
+  ]
+}

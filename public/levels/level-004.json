@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "id": "level-004",
+  "title": "The Sourworks",
+  "description": "The Acid League's green operation is bigger than it looks.",
+  "world": {
+    "width": 5600,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#202634"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 814
+  },
+  "solids": [
+    {
+      "id": "sourworks-entry-floor",
+      "type": "box",
+      "x": 0,
+      "y": 850,
+      "width": 1200,
+      "height": 650,
+      "material": "normal",
+      "texture": "concrete-grain",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-pipe-floor",
+      "type": "box",
+      "x": 1200,
+      "y": 850,
+      "width": 1150,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "pavers",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-glass-hall",
+      "type": "box",
+      "x": 2350,
+      "y": 850,
+      "width": 1300,
+      "height": 650,
+      "material": "normal",
+      "texture": "concrete-grain",
+      "borders": {
+        "top": "grass",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-cargo-floor",
+      "type": "box",
+      "x": 3650,
+      "y": 850,
+      "width": 1950,
+      "height": 650,
+      "material": "normal",
+      "texture": "concrete-grain",
+      "borders": {
+        "top": "pavers",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-catwalk-west",
+      "type": "box",
+      "x": 650,
+      "y": 650,
+      "width": 430,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-catwalk-mid",
+      "type": "box",
+      "x": 1520,
+      "y": 590,
+      "width": 530,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-overlook",
+      "type": "box",
+      "x": 2850,
+      "y": 620,
+      "width": 430,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-pipe-bridge",
+      "type": "box",
+      "x": 4100,
+      "y": 680,
+      "width": 470,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "sourworks-glass-partition",
+      "type": "box",
+      "x": 2490,
+      "y": 580,
+      "width": 52,
+      "height": 270,
+      "material": "glass",
+      "texture": "glass-facets",
+      "borders": {
+        "top": "glass",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "breakable": {
+        "thresholdEnergy": 92000,
+        "velocityRetention": 0.74
+      }
+    },
+    {
+      "id": "sourworks-glass-window",
+      "type": "box",
+      "x": 3330,
+      "y": 660,
+      "width": 42,
+      "height": 190,
+      "material": "glass",
+      "texture": "glass-facets",
+      "borders": {
+        "top": "glass",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "breakable": {
+        "thresholdEnergy": 76000,
+        "velocityRetention": 0.76
+      }
+    },
+    {
+      "id": "sourworks-cargo-crate",
+      "type": "box",
+      "x": 3900,
+      "y": 800,
+      "width": 90,
+      "height": 50,
+      "material": "wood",
+      "texture": "wood-grain",
+      "borders": {
+        "top": "wood",
+        "right": "wood",
+        "bottom": "wood",
+        "left": "wood"
+      },
+      "movable": {
+        "mass": 2.4,
+        "minimumImpactEnergy": 28000
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "sourworks-checkpoint",
+      "type": "checkpoint",
+      "x": 2240,
+      "y": 650,
+      "width": 70,
+      "height": 180,
+      "respawnX": 2300,
+      "respawnY": 832
+    },
+    {
+      "id": "sourworks-goal",
+      "type": "goal",
+      "x": 5460,
+      "y": 610,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "metal": {
+      "friction": 0.38,
+      "frictionStatic": 0.56,
+      "restitution": 0.04
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 5600
+  },
+  "decorations": [
+    {
+      "id": "sourworks-sign",
+      "type": "text",
+      "x": 140,
+      "y": 780,
+      "text": "SOURWORKS · ACID PROCESSING",
+      "color": "#8fe0a2",
+      "depth": 4
+    },
+    {
+      "id": "sourworks-warning",
+      "type": "text",
+      "x": 1160,
+      "y": 810,
+      "text": "AUTHORISED GRUMPINESS ONLY",
+      "color": "#9be2a5",
+      "depth": 4
+    },
+    {
+      "id": "sourworks-cargo-label",
+      "type": "text",
+      "x": 3900,
+      "y": 755,
+      "text": "HELIUM DEPOT / OLD LAUNCHPAD",
+      "color": "#f5c451",
+      "depth": 4
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "sourworks-planet",
+      "type": "planet",
+      "x": 950,
+      "y": 250,
+      "scale": 0.72,
+      "opacity": 0.34,
+      "palette": "alien"
+    },
+    {
+      "id": "sourworks-stars",
+      "type": "starCluster",
+      "x": 2500,
+      "y": 280,
+      "scale": 0.8,
+      "opacity": 0.36
+    },
+    {
+      "id": "sourworks-meteor",
+      "type": "meteorShower",
+      "x": 4900,
+      "y": 350,
+      "scale": 0.58,
+      "opacity": 0.28
+    }
+  ],
+  "vomitEnemies": [
+    {
+      "id": "sourworks-glooper-vat-a",
+      "x": 1380,
+      "y": 832,
+      "radius": 19,
+      "mass": 1.15,
+      "detectionRadius": 205,
+      "pulseImpulse": 150,
+      "pulseIntervalSeconds": 1.2,
+      "restitution": 0.15,
+      "friction": 0.58
+    },
+    {
+      "id": "sourworks-glooper-vat-b",
+      "x": 4270,
+      "y": 662,
+      "radius": 18,
+      "mass": 1.1,
+      "detectionRadius": 185,
+      "pulseImpulse": 135,
+      "pulseIntervalSeconds": 1.35,
+      "restitution": 0.15,
+      "friction": 0.58
+    }
+  ],
+  "bots": [
+    {
+      "id": "sourworks-red-patrol-a",
+      "x": 2060,
+      "y": 832,
+      "radius": 18,
+      "mass": 1.2,
+      "speed": 105,
+      "direction": 1,
+      "patrolRange": {
+        "minX": 1900,
+        "maxX": 2240
+      }
+    },
+    {
+      "id": "sourworks-red-patrol-b",
+      "x": 4800,
+      "y": 832,
+      "radius": 18,
+      "mass": 1.2,
+      "speed": 112,
+      "direction": -1,
+      "patrolRange": {
+        "minX": 4550,
+        "maxX": 5120
+      }
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "sourworks-like-01",
+      "type": "like",
+      "x": 820,
+      "y": 570
+    },
+    {
+      "id": "sourworks-like-02",
+      "type": "like",
+      "x": 1680,
+      "y": 510
+    },
+    {
+      "id": "sourworks-like-03",
+      "type": "like",
+      "x": 3090,
+      "y": 540
+    },
+    {
+      "id": "sourworks-like-04",
+      "type": "like",
+      "x": 4560,
+      "y": 610
+    }
+  ]
+}

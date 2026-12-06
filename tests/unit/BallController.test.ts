@@ -1124,7 +1124,7 @@ describe('BallController', () => {
 
 
   it('allows jumping from either sloped side of the first-level stone triangle', () => {
-    // Regression for level-01 triangle-ramp: atan(220 / 150) = 55.71 degrees.
+    // Regression for level-001 triangle-ramp: atan(220 / 150) = 55.71 degrees.
     // Its two sloping faces must both qualify as ground support.
     const triangle = [
       { x: 2500, y: 850 },

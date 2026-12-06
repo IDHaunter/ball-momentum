@@ -49,3 +49,51 @@ describe('LocalStorageProgressRepository ball skin preferences', () => {
     });
   });
 });
+
+describe('LocalStorageProgressRepository campaign progress', () => {
+  it('migrates completed level-01 and its best time to the three-digit ID', () => {
+    const values = installMemoryStorage({
+      'ball-momentum.progress.v1': JSON.stringify({
+        completed: ['level-01'],
+        bestTimes: { 'level-01': 12345 },
+      }),
+    });
+    const repository = new LocalStorageProgressRepository();
+
+    expect(repository.getCompletedLevelIds()).toEqual(['level-001']);
+    expect(repository.getBestTimeMs('level-001')).toBe(12345);
+    expect(JSON.parse(values.get('ball-momentum.progress.v2') ?? '{}')).toMatchObject({
+      version: 2,
+      completed: ['level-001'],
+      bestTimes: { 'level-001': 12345 },
+    });
+  });
+
+  it('persists last played level and narrative views without marking the level complete', () => {
+    installMemoryStorage();
+    const repository = new LocalStorageProgressRepository();
+    repository.setLastPlayedLevelId('level-010');
+    repository.markNarrativeSeen('level-010');
+
+    expect(repository.getLastPlayedLevelId()).toBe('level-010');
+    expect(repository.hasSeenNarrative('level-010')).toBe(true);
+    expect(repository.getCompletedLevelIds()).toEqual([]);
+  });
+
+  it('normalizes older one- and two-digit level IDs in completion and best-time records', () => {
+    installMemoryStorage({
+      'ball-momentum.progress.v2': JSON.stringify({
+        version: 2,
+        completed: ['level-1', 'level-02', 'level-002'],
+        bestTimes: { 'level-1': 9000, 'level-02': 8000 },
+        lastPlayedLevelId: 'level-3',
+        seenNarratives: [],
+      }),
+    });
+    const repository = new LocalStorageProgressRepository();
+    expect(repository.getCompletedLevelIds()).toEqual(['level-001', 'level-002']);
+    expect(repository.getBestTimeMs('level-001')).toBe(9000);
+    expect(repository.getBestTimeMs('level-002')).toBe(8000);
+    expect(repository.getLastPlayedLevelId()).toBe('level-003');
+  });
+});

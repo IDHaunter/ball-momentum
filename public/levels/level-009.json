@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "id": "level-009",
+  "title": "The Six-Shard Hunter",
+  "description": "General Rad has six reasons to keep your distance.",
+  "world": {
+    "width": 4800,
+    "height": 1500,
+    "killPlaneY": 1450,
+    "backgroundColor": "#272a32"
+  },
+  "spawn": {
+    "x": 120,
+    "y": 814
+  },
+  "solids": [
+    {
+      "id": "rad-crater-approach",
+      "type": "box",
+      "x": 0,
+      "y": 850,
+      "width": 1100,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "rad-crater-upper-left",
+      "type": "box",
+      "x": 820,
+      "y": 630,
+      "width": 360,
+      "height": 24,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "rad-crater-arena-west",
+      "type": "box",
+      "x": 1100,
+      "y": 850,
+      "width": 1250,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "rad-crater-arena-east",
+      "type": "box",
+      "x": 2350,
+      "y": 850,
+      "width": 1350,
+      "height": 650,
+      "material": "stone",
+      "texture": "stone-strata",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "rad-crater-safe-island",
+      "type": "box",
+      "x": 1820,
+      "y": 620,
+      "width": 500,
+      "height": 26,
+      "material": "metal",
+      "texture": "metal-sheen",
+      "borders": {
+        "top": "metal",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "rad-crater-upper-east",
+      "type": "box",
+      "x": 3320,
+      "y": 610,
+      "width": 460,
+      "height": 24,
+      "material": "stone",
+      "texture": "stone-fragments",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "rad-crater-exit",
+      "type": "box",
+      "x": 3700,
+      "y": 850,
+      "width": 1100,
+      "height": 650,
+      "material": "stone",
+      "texture": "pavers",
+      "borders": {
+        "top": "stone",
+        "right": "stone",
+        "bottom": "none",
+        "left": "stone"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "rad-crater-checkpoint",
+      "type": "checkpoint",
+      "x": 950,
+      "y": 650,
+      "width": 70,
+      "height": 180,
+      "respawnX": 1010,
+      "respawnY": 832
+    },
+    {
+      "id": "rad-crater-goal",
+      "type": "goal",
+      "x": 4650,
+      "y": 590,
+      "width": 110,
+      "height": 220
+    }
+  ],
+  "materials": {
+    "normal": {
+      "friction": 0.35,
+      "frictionStatic": 0.55,
+      "restitution": 0.02
+    },
+    "ice": {
+      "friction": 0.02,
+      "frictionStatic": 0.05,
+      "restitution": 0
+    },
+    "rubber": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "stone": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "glass": {
+      "friction": 0.08,
+      "frictionStatic": 0.12,
+      "restitution": 0.34
+    },
+    "brick": {
+      "friction": 0.7,
+      "frictionStatic": 0.9,
+      "restitution": 0.12
+    },
+    "wood": {
+      "friction": 0.45,
+      "frictionStatic": 0.65,
+      "restitution": 0.01
+    },
+    "metal": {
+      "friction": 0.38,
+      "frictionStatic": 0.56,
+      "restitution": 0.04
+    }
+  },
+  "camera": {
+    "followOffsetX": 0.38,
+    "smoothing": 0.09,
+    "minX": 0,
+    "maxX": 4800
+  },
+  "decorations": [
+    {
+      "id": "rad-crater-title",
+      "type": "text",
+      "x": 110,
+      "y": 780,
+      "text": "RAD'S CRATER",
+      "color": "#f5c451",
+      "depth": 4
+    },
+    {
+      "id": "rad-warning-sign",
+      "type": "text",
+      "x": 1880,
+      "y": 585,
+      "text": "WARNING: SIX-SHARD ZONE",
+      "color": "#ffcb73",
+      "depth": 4
+    },
+    {
+      "id": "rad-sector-warning",
+      "type": "text",
+      "x": 2250,
+      "y": 790,
+      "text": "RAD SECTOR \u00b7 HUNTER ACTIVE",
+      "color": "#b7ed83",
+      "depth": 4
+    }
+  ],
+  "backgroundDecorations": [
+    {
+      "id": "rad-crater-planet",
+      "type": "planet",
+      "x": 600,
+      "y": 250,
+      "scale": 0.68,
+      "opacity": 0.28,
+      "palette": "alien"
+    },
+    {
+      "id": "rad-crater-meteor",
+      "type": "meteorShower",
+      "x": 2400,
+      "y": 330,
+      "scale": 0.7,
+      "opacity": 0.3
+    },
+    {
+      "id": "rad-crater-stars",
+      "type": "starCluster",
+      "x": 3920,
+      "y": 240,
+      "scale": 0.84,
+      "opacity": 0.4
+    }
+  ],
+  "radiationEnemies": [
+    {
+      "id": "general-rad",
+      "x": 2480,
+      "y": 821,
+      "radius": 29,
+      "mass": 1.35,
+      "speed": 72,
+      "direction": 1,
+      "detectionRadius": 330,
+      "fuseSeconds": 1.7,
+      "explosionRadius": 260,
+      "explosionEnergy": 170000,
+      "fragmentRadius": 5,
+      "fragmentLaunchSpeed": 210,
+      "fragmentSpeed": 315,
+      "fragmentArmingDelaySeconds": 0.22,
+      "fragmentLifetimeSeconds": 2.4,
+      "fragmentHitImpulse": 260,
+      "restitution": 0.35,
+      "friction": 0.05,
+      "patrolRange": {
+        "minX": 2150,
+        "maxX": 3100
+      }
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "rad-like-01",
+      "type": "like",
+      "x": 650,
+      "y": 680
+    },
+    {
+      "id": "rad-like-02",
+      "type": "like",
+      "x": 1050,
+      "y": 570
+    },
+    {
+      "id": "rad-like-03",
+      "type": "like",
+      "x": 3460,
+      "y": 530
+    },
+    {
+      "id": "rad-like-04",
+      "type": "like",
+      "x": 4140,
+      "y": 670
+    }
+  ]
+}

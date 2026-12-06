@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "level-007",
+  "title": "The Beacon Garden",
+  "subtitle": "GARDEN OF BEACONS · RESTORE GOODWILL",
+  "panels": [
+    {
+      "id": "quiet-garden",
+      "art": "beacon-garden",
+      "visualDescription": "A beautiful asteroid garden with two octopus-shaped statues. Their torches smoke weakly; their faces are sad and their hands show thumbs-down.",
+      "caption": "The old beacon network rests in a forgotten garden.",
+      "speaker": "Player",
+      "dialogue": "These little guys look unhappy."
+    },
+    {
+      "id": "missing-residents",
+      "art": "beacon-cage",
+      "visualDescription": "A rescue cage stands between the statues. The bespectacled captive looks out through the bars.",
+      "speaker": "Captive",
+      "dialogue": "The League shut down the beacons and locked us in here!"
+    },
+    {
+      "id": "one-touch",
+      "art": "beacon-awakening",
+      "visualDescription": "The player touches the first octopus statue. Its expression turns into a smile, the hand changes to thumbs-up, and the torch lights.",
+      "caption": "A little contact brings the old beacon back to life.",
+      "speaker": "Player",
+      "dialogue": "There. That’s a better face."
+    },
+    {
+      "id": "restore-garden",
+      "art": "beacon-restored",
+      "visualDescription": "The player looks toward the remaining statue and cage. The first torch burns warmly.",
+      "speaker": "Player",
+      "dialogue": "Let’s light every beacon and get everyone out."
+    }
+  ]
+}

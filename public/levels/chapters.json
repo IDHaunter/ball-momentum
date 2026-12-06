@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "chapters": [
+    {
+      "id": "chapter-001",
+      "order": 1,
+      "title": "The First Spark of Goodwill",
+      "description": "From a quiet home asteroid to the edge of the Acid League's local outpost. Reconnect the belt one small act of goodwill at a time.",
+      "levelStart": 1,
+      "levelEnd": 10
+    },
+    {
+      "id": "chapter-002",
+      "order": 2,
+      "title": "The Acid Empire",
+      "description": "The next sector beyond the restored outpost. Its story and levels will be added in a later chapter.",
+      "levelStart": 11,
+      "levelEnd": 999
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "level-003",
+  "title": "Nestline Pass",
+  "subtitle": "THE NESTLINE ASTEROID · TERRITORIAL WILDLIFE",
+  "panels": [
+    {
+      "id": "narrow-route",
+      "art": "bird-nestline",
+      "visualDescription": "A beautiful asteroid ridge with nests built into high ledges. Small eggs and feathers are visible; birds circle above.",
+      "caption": "The northern route cuts straight through an old nesting ground.",
+      "speaker": "Player",
+      "dialogue": "Pretty place. Very quiet."
+    },
+    {
+      "id": "guardian-alert",
+      "art": "bird-guardian",
+      "visualDescription": "A rounded teal-and-gold bird turns toward the player. Its eyes widen, beak opens, and wings spread.",
+      "speaker": "Nest Guardian",
+      "dialogue": "KRAA! KEEP AWAY FROM THE NEST!"
+    },
+    {
+      "id": "boundary",
+      "art": "bird-boundary",
+      "visualDescription": "The bird hovers between the player and its nest. A safe lower path and a moving platform are visible beyond it.",
+      "caption": "These birds are protecting their home, not serving the Acid League.",
+      "speaker": "Player",
+      "dialogue": "All right. I'll give you some space."
+    },
+    {
+      "id": "alternate-way",
+      "art": "lever-bridge",
+      "visualDescription": "The player looks toward a lever and a platform crossing a gap.",
+      "speaker": "Player",
+      "dialogue": "There must be a way through without disturbing the whole nest."
+    }
+  ]
+}

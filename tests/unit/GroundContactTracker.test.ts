@@ -113,7 +113,7 @@ describe('GroundContactTracker', () => {
   });
 
   it('recognizes both sloped faces of the first-level stone triangle as ground support', () => {
-    // Geometry from public/levels/level-01.json. Each side is approximately
+    // Geometry from public/levels/level-001.json. Each side is approximately
     // 55.71 degrees, slightly steeper than the previous 55-degree limit.
     const triangle = [
       { x: 2500, y: 850 },
@@ -126,7 +126,7 @@ describe('GroundContactTracker', () => {
       const normal = polygonEdgeOutwardNormal(triangle, edgeIndex);
       tracker.handle({
         type: 'BALL_TERRAIN_CONTACT_ACTIVE',
-        terrainId: `level-01-triangle-edge-${edgeIndex}`,
+        terrainId: `level-001-triangle-edge-${edgeIndex}`,
         supportNormal: normal,
         impactSpeed: 0,
       }, 100);

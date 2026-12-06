@@ -11,11 +11,19 @@ import { ExitConfirmationPanel } from '../ui/ExitConfirmationPanel';
 import { DeveloperPanel } from '../ui/DeveloperPanel';
 import { LocalStorageProgressRepository } from '../platform/Storage/LocalStorageProgressRepository';
 import { BrowserLifecycleAdapter } from '../platform/BrowserLifecycleAdapter';
+import { CampaignCatalogRepository } from '../campaign/CampaignCatalogRepository';
+import { CampaignProgression } from '../campaign/CampaignProgression';
+import { NarrativeRepository } from '../campaign/NarrativeRepository';
+import type { CampaignCatalog, CampaignLevel } from '../campaign/CampaignTypes';
+import { CampaignSelectionPanel } from '../ui/CampaignSelectionPanel';
+import { NarrativeViewerPanel } from '../ui/NarrativeViewerPanel';
 
 export class GameApplication {
   private readonly game: Phaser.Game;
   private readonly registry: GameRegistry;
   private readonly menu: MainMenu;
+  private readonly campaignPanel: CampaignSelectionPanel;
+  private readonly narrativePanel: NarrativeViewerPanel;
   private readonly hud: GameHud;
   private readonly pause: PauseMenu;
   private readonly complete: LevelCompletePanel;
@@ -25,6 +33,9 @@ export class GameApplication {
   private exitConfirmationReturnTarget: 'pause' | 'complete' = 'pause';
   private readonly developer: DeveloperPanel;
   private readonly progress = new LocalStorageProgressRepository();
+  private readonly catalogRepository = new CampaignCatalogRepository();
+  private readonly narrativeRepository = new NarrativeRepository();
+  private campaignCatalog: CampaignCatalog | null = null;
   private readonly lifecycle = new BrowserLifecycleAdapter();
   private readonly unsubscribers: Array<() => void> = [];
   private autoPaused = false;
@@ -38,10 +49,17 @@ export class GameApplication {
     document.documentElement.dataset.reducedMotion = String(this.progress.getPreferences().reducedMotion);
 
     this.menu = new MainMenu(uiRoot, {
-      start: () => void this.registry.gameplayScene?.startLevel('level-01'),
+      start: () => void this.openCampaign(),
+      story: () => void this.openGlobalStory(() => this.menu.show()),
       sandbox: () => void this.registry.gameplayScene?.startLevel('physics-sandbox'),
       settings: () => this.openSettings('main-menu'),
     });
+    this.campaignPanel = new CampaignSelectionPanel(uiRoot, {
+      back: () => { this.campaignPanel.hide(); this.menu.show(); },
+      play: (level) => void this.startCampaignLevel(level),
+      story: (level) => void this.openLevelStory(level, false),
+    });
+    this.narrativePanel = new NarrativeViewerPanel(uiRoot);
     this.hud = new GameHud(uiRoot, {
       pause: () => this.registry.gameplayScene?.pauseGame(),
       restart: () => void this.registry.gameplayScene?.restartLevel(),
@@ -49,12 +67,14 @@ export class GameApplication {
     this.pause = new PauseMenu(uiRoot, {
       resume: () => this.registry.gameplayScene?.resumeGame(),
       restart: () => void this.registry.gameplayScene?.restartLevel(),
+      story: () => void this.openCurrentLevelStoryFromPause(),
       settings: () => this.openSettings('pause'),
       menu: () => this.requestMainMenu(),
     });
     this.complete = new LevelCompletePanel(uiRoot, {
       replay: () => void this.registry.gameplayScene?.restartLevel(),
-      next: () => void this.registry.gameplayScene?.nextLevel(),
+      next: () => void this.playNextCampaignLevel(),
+      levels: () => this.returnToLevelSelection(),
       settings: () => this.openSettings('complete'),
       menu: () => this.requestMainMenu(),
     });
@@ -91,8 +111,19 @@ export class GameApplication {
 
     this.unsubscribers.push(
       this.registry.events.on('stateChanged', ({ state }) => this.renderState(state)),
-      this.registry.events.on('levelLoaded', ({ title }) => { this.hud.setTitle(title); this.hud.clearGoalBlocked(); this.hideError(); }),
-      this.registry.events.on('completed', ({ title, hasNext }) => { this.complete.setTitle(title); this.complete.setNextAvailable(hasNext); }),
+      this.registry.events.on('levelLoaded', ({ id, title }) => {
+        this.hud.setTitle(title);
+        this.hud.clearGoalBlocked();
+        this.hideError();
+        this.pause.setStoryAvailable(Boolean(this.campaignCatalog?.levels.find((level) => level.id === id)?.narrativeFile));
+      }),
+      this.registry.events.on('completed', ({ id, title, hasNext, chapterComplete, chapterTitle, chapterOrder, nextChapterTitle, nextChapterOrder }) => {
+        this.complete.setTitle(title);
+        this.complete.setNextAvailable(hasNext);
+        this.complete.setSandboxCompletion(id === 'physics-sandbox');
+        this.complete.setChapterComplete(chapterComplete, chapterTitle, chapterOrder, nextChapterTitle, nextChapterOrder);
+        this.campaignPanel.refresh(this.progress.getCampaignProgress());
+      }),
       this.registry.events.on('boostChanged', ({ available, used }) => this.hud.setBoost(available, used)),
       this.registry.events.on('statuesChanged', (progress) => this.hud.setStatueProgress(progress)),
       this.registry.events.on('rocketsChanged', (progress) => this.hud.setRocketProgress(progress)),
@@ -136,6 +167,8 @@ export class GameApplication {
 
   private renderState(state: string): void {
     this.menu.hide();
+    this.campaignPanel.hide();
+    this.narrativePanel.hide();
     this.hud.hide();
     this.pause.hide();
     this.complete.hide();
@@ -158,11 +191,180 @@ export class GameApplication {
     if (state === 'LEVEL_COMPLETE') this.complete.show();
   }
 
+  private async openCampaign(): Promise<void> {
+    this.menu.hide();
+    this.campaignPanel.hide();
+    this.narrativePanel.hide();
+    try {
+      this.campaignCatalog = await this.catalogRepository.load(true);
+      this.registry.gameplayScene?.configureCampaignCatalog(this.campaignCatalog);
+    } catch (error) {
+      this.showError(error instanceof Error ? error.message : String(error));
+      this.menu.show();
+      return;
+    }
+
+    // Narrative is optional content. A missing or malformed intro must never
+    // prevent the player from opening the campaign and starting a level.
+    if (!this.progress.hasSeenNarrative('level-000')) {
+      try {
+        const intro = await this.narrativeRepository.load('level-000.json');
+        if (intro) {
+          this.narrativePanel.show(intro, {
+            onClose: () => {
+              this.progress.markNarrativeSeen(intro.id);
+              this.showCampaign();
+            },
+          });
+          return;
+        }
+      } catch (error) {
+        this.showError(error instanceof Error ? error.message : String(error));
+      }
+    }
+    this.showCampaign();
+  }
+
+  private showCampaign(): void {
+    if (!this.campaignCatalog) return;
+    this.menu.hide();
+    this.complete.hide();
+    this.pause.hide();
+    this.hud.hide();
+    this.narrativePanel.hide();
+    this.campaignPanel.show(this.campaignCatalog, this.progress.getCampaignProgress());
+  }
+
+  private async playNextCampaignLevel(): Promise<void> {
+    const currentId = this.registry.gameplayScene?.activeLevelId;
+    if (!currentId) return;
+    if (currentId === 'physics-sandbox') {
+      this.registry.gameplayScene?.returnToMenu();
+      return;
+    }
+    if (!this.campaignCatalog) {
+      await this.openCampaign();
+      return;
+    }
+    const next = new CampaignProgression(this.campaignCatalog.levels).next(currentId);
+    if (next) await this.startCampaignLevel(next);
+    else this.returnToCampaignSelection();
+  }
+
+  private async openGlobalStory(onClose: () => void): Promise<void> {
+    this.menu.hide();
+    try {
+      const story = await this.narrativeRepository.load('level-000.json');
+      if (!story) { onClose(); return; }
+      this.narrativePanel.show(story, {
+        onClose: () => {
+          this.progress.markNarrativeSeen(story.id);
+          onClose();
+        },
+      });
+    } catch (error) {
+      this.showError(error instanceof Error ? error.message : String(error));
+      onClose();
+    }
+  }
+
+  private async startCampaignLevel(level: CampaignLevel): Promise<void> {
+    if (!this.campaignCatalog) return;
+    const progression = new CampaignProgression(this.campaignCatalog.levels);
+    if (!progression.isUnlocked(level.id, this.progress.getCompletedLevelIds())) return;
+    if (level.narrativeFile && !this.progress.hasSeenNarrative(level.id)) {
+      await this.openLevelStory(level, true);
+      return;
+    }
+    this.campaignPanel.hide();
+    this.narrativePanel.hide();
+    this.registry.gameplayScene?.configureCampaignCatalog(this.campaignCatalog);
+    await this.registry.gameplayScene?.startLevel(level.id);
+  }
+
+  private async openLevelStory(level: CampaignLevel, allowPlay: boolean): Promise<void> {
+    if (!level.narrativeFile) return;
+    this.campaignPanel.hide();
+    try {
+      const story = await this.narrativeRepository.load(level.narrativeFile);
+      if (!story) {
+        if (allowPlay) await this.startCampaignLevel({ ...level, narrativeFile: undefined });
+        else this.showCampaign();
+        return;
+      }
+      this.narrativePanel.show(story, {
+        primaryLabel: 'Play level',
+        onPlay: () => {
+          this.progress.markNarrativeSeen(story.id);
+          this.registry.gameplayScene?.configureCampaignCatalog(this.campaignCatalog!);
+          void this.registry.gameplayScene?.startLevel(level.id);
+        },
+        onClose: () => {
+          this.progress.markNarrativeSeen(story.id);
+          this.showCampaign();
+        },
+      });
+    } catch (error) {
+      this.showError(error instanceof Error ? error.message : String(error));
+      if (allowPlay) await this.startCampaignLevel({ ...level, narrativeFile: undefined });
+      else this.showCampaign();
+    }
+  }
+
+  private async openCurrentLevelStoryFromPause(): Promise<void> {
+    const id = this.registry.gameplayScene?.activeLevelId;
+    const level = this.campaignCatalog?.levels.find((item) => item.id === id);
+    if (!level?.narrativeFile) return;
+    this.pause.hide();
+    this.menuOverlayActive = true;
+    this.registry.gameplayScene?.setMenuOverlayActive(true);
+    try {
+      const story = await this.narrativeRepository.load(level.narrativeFile);
+      if (!story) {
+        this.menuOverlayActive = false;
+        this.registry.gameplayScene?.setMenuOverlayActive(false);
+        this.pause.show();
+        return;
+      }
+      this.narrativePanel.show(story, {
+        primaryLabel: 'Continue',
+        onClose: () => {
+          this.progress.markNarrativeSeen(story.id);
+          this.narrativePanel.hide();
+          this.menuOverlayActive = false;
+          this.registry.gameplayScene?.setMenuOverlayActive(false);
+          this.pause.show();
+        },
+      });
+    } catch (error) {
+      this.showError(error instanceof Error ? error.message : String(error));
+      this.menuOverlayActive = false;
+      this.registry.gameplayScene?.setMenuOverlayActive(false);
+      this.pause.show();
+    }
+  }
+
+  private returnToLevelSelection(): void {
+    if (this.registry.gameplayScene?.activeLevelId === 'physics-sandbox') {
+      this.registry.gameplayScene.returnToMenu();
+      return;
+    }
+    this.returnToCampaignSelection();
+  }
+
+  private returnToCampaignSelection(): void {
+    this.registry.gameplayScene?.returnToMenu();
+    if (this.campaignCatalog) this.showCampaign();
+    else void this.openCampaign();
+  }
+
   private openSettings(origin: SettingsOrigin): void {
     this.settingsNavigation.openFrom(origin);
     this.menuOverlayActive = true;
     this.developer.hide();
     this.menu.hide();
+    this.campaignPanel.hide();
+    this.narrativePanel.hide();
     this.hud.hide();
     this.pause.hide();
     this.complete.hide();

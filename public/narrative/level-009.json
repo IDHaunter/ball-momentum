@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "level-009",
+  "title": "The Six-Shard Hunter",
+  "subtitle": "RAD’S CRATER · GENERAL RAD",
+  "panels": [
+    {
+      "id": "the-crater",
+      "art": "rad-crater",
+      "visualDescription": "A cratered asteroid under a dim green-yellow glow. A circular radiation warning sign is painted on a metal gate.",
+      "caption": "The relay warning leads to Rad’s Crater.",
+      "speaker": "Player",
+      "dialogue": "I think the welcome sign is trying to tell me something."
+    },
+    {
+      "id": "general-rad",
+      "art": "general-rad",
+      "visualDescription": "A round radioactive hunter rolls into view. Its radiation emblem pulses; two eyestalks rise above its body.",
+      "speaker": "General Rad",
+      "dialogue": "So. The little smile has reached my crater."
+    },
+    {
+      "id": "countdown",
+      "art": "rad-countdown",
+      "visualDescription": "The hunter’s core flashes and a short countdown appears over it.",
+      "caption": "Getting too close wakes the unstable core.",
+      "speaker": "General Rad",
+      "dialogue": "Let’s see you dodge this!"
+    },
+    {
+      "id": "six-shards",
+      "art": "six-shards",
+      "visualDescription": "The hunter detonates in a bright, non-lethal cartoon burst. Six triangular fragments scatter outward with tiny exhaust trails.",
+      "caption": "The blast breaks the hunter apart and sends six shards into the air."
+    },
+    {
+      "id": "keep-moving",
+      "art": "fragment-wave",
+      "visualDescription": "The player rolls through an opening while the six fragments curve toward the space the player has just left.",
+      "speaker": "Player",
+      "dialogue": "Six? That’s still fewer than my worries!"
+    }
+  ]
+}

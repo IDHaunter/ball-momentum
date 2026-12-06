@@ -3,6 +3,7 @@ import { MAIN_MENU_SMILEY_SVG } from './MenuSmileyLogo';
 
 export interface MainMenuCallbacks {
   start(): void;
+  story(): void;
   sandbox(): void;
   settings(): void;
 }
@@ -27,6 +28,7 @@ export class MainMenu {
     const actions = createElement('div', 'menu-actions');
     actions.append(
       createButton('Start game', callbacks.start, 'button button-primary'),
+      createButton('Story', callbacks.story, 'button button-secondary'),
       createButton('Physics sandbox', callbacks.sandbox, 'button button-secondary'),
       createButton('Settings', callbacks.settings, 'button button-ghost'),
     );

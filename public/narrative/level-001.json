@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "level-001",
+  "title": "First Momentum",
+  "subtitle": "HOME ROCK · A QUIET START",
+  "panels": [
+    {
+      "id": "home-morning",
+      "art": "home-rock",
+      "visualDescription": "Wide view of Home Rock. The player smiley rests on a grassy ledge. Small houses and stars sit in the distance.",
+      "caption": "Home Rock. A quiet corner of the Smiley Belt.",
+      "speaker": "Player",
+      "dialogue": "Lovely day for a roll."
+    },
+    {
+      "id": "strange-signal",
+      "art": "distress-signal",
+      "visualDescription": "A small light blinks repeatedly on a neighbouring asteroid. A faint red warning beacon is visible in the distance.",
+      "caption": "Then a signal flashes from the next asteroid.",
+      "speaker": "Player",
+      "dialogue": "Hmm. That doesn't look like a party invitation."
+    },
+    {
+      "id": "off-we-go",
+      "art": "hero-edge",
+      "visualDescription": "The player leans forward at the edge of the starting ledge, ready to roll toward the course.",
+      "caption": "One little signal is enough to start a big adventure.",
+      "speaker": "Player",
+      "dialogue": "Let's see who needs a hand!"
+    }
+  ]
+}

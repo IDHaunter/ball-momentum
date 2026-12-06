@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "level-004",
+  "title": "The Sourworks",
+  "subtitle": "ACID PROCESSING ASTEROID · THE LEAGUE’S INDUSTRY",
+  "panels": [
+    {
+      "id": "green-glow",
+      "art": "sourworks-exterior",
+      "visualDescription": "A wide exterior shot of a factory built into a rocky asteroid. Green-lit tanks and pipes stand against the dark sky.",
+      "caption": "The northern route ends at the Sourworks.",
+      "speaker": "Player",
+      "dialogue": "That is a lot of green."
+    },
+    {
+      "id": "production-line",
+      "art": "sourworks-vats",
+      "visualDescription": "Gloopers stand near sealed vats. One looks dizzy; another releases a small cone of slime droplets.",
+      "caption": "This is where the League prepares its favourite brew.",
+      "speaker": "Glooper",
+      "dialogue": "One more batch! Then I get promoted!"
+    },
+    {
+      "id": "guards",
+      "art": "sourworks-guards",
+      "visualDescription": "Red Patrols watch a metal walkway. Behind them are glass partitions and stacked crates.",
+      "speaker": "Red Patrol",
+      "dialogue": "No visitors. No questions. No snacks."
+    },
+    {
+      "id": "useful-clue",
+      "art": "helium-shipment-label",
+      "visualDescription": "A shipping label on a crate reads HELIUM DEPOT / OLD LAUNCHPAD. The player looks at it.",
+      "caption": "The cargo records reveal the League’s next supply route.",
+      "speaker": "Player",
+      "dialogue": "A launchpad? That sounds useful."
+    }
+  ]
+}
