@@ -23,7 +23,7 @@ export class CampaignSelectionPanel {
   private readonly progressFill: HTMLElement;
   private catalog: CampaignCatalog | null = null;
   private progress: CampaignProgressSnapshot = {
-    completedLevelIds: [], bestTimes: {}, lastPlayedLevelId: null, seenNarrativeIds: [],
+    completedLevelIds: [], bestTimes: {}, bestLikes: {}, lastPlayedLevelId: null, seenNarrativeIds: [],
   };
 
   constructor(root: HTMLElement, private readonly callbacks: CampaignSelectionCallbacks) {
@@ -104,7 +104,12 @@ export class CampaignSelectionPanel {
     const title = createElement('h4', 'campaign-level-title', level.title);
     const description = createElement('p', 'campaign-level-description', level.description ?? 'A new part of the Smiley Belt awaits.');
     const bestTime = this.progress.bestTimes[level.id];
-    const metadata = createElement('p', 'campaign-level-best-time', bestTime === undefined ? ' ' : `BEST ${formatTime(bestTime)}`);
+    const bestLikes = this.progress.bestLikes[level.id];
+    const resultParts: string[] = [];
+    if (bestTime !== undefined) resultParts.push(`BEST ${formatTime(bestTime)}`);
+    if (bestLikes !== undefined) resultParts.push(`👍 ${bestLikes}`);
+    const metadata = createElement('p', 'campaign-level-best-time', resultParts.join('  ·  ') || ' ');
+    metadata.title = 'Personal best time and highest number of Likes collected on a successful run. Records are tracked independently.';
     const actions = createElement('div', 'campaign-level-actions');
     const playButton = createButton(isCompleted ? 'Replay' : 'Play level', () => this.callbacks.play(level), 'button button-primary button-small');
     playButton.disabled = !isUnlocked;

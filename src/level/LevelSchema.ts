@@ -298,14 +298,27 @@ const triggerSchema = z.object({
 const decorationSchema = z.object({
   id: z.string().min(1), type: z.enum(['circle', 'rectangle', 'line', 'text']),
   x: z.number().finite(), y: z.number().finite(),
-  width: z.number().finite().positive().optional(), height: z.number().finite().positive().optional(),
+  // Horizontal and vertical vector lines legitimately have one zero dimension.
+  width: z.number().finite().min(0).optional(), height: z.number().finite().min(0).optional(),
   radius: z.number().finite().positive().optional(), color: z.string().optional(),
   text: z.string().optional(), depth: z.number().optional(),
+}).superRefine((decoration, context) => {
+  if (decoration.type === 'rectangle') {
+    if (decoration.width !== undefined && decoration.width <= 0) {
+      context.addIssue({ code: 'custom', path: ['width'], message: 'Rectangle width must be greater than zero' });
+    }
+    if (decoration.height !== undefined && decoration.height <= 0) {
+      context.addIssue({ code: 'custom', path: ['height'], message: 'Rectangle height must be greater than zero' });
+    }
+  }
+  if (decoration.type === 'line' && (decoration.width ?? 20) === 0 && (decoration.height ?? 0) === 0) {
+    context.addIssue({ code: 'custom', message: 'Line must have a non-zero width or height' });
+  }
 });
 
 const backgroundDecorationSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower', 'snowman']),
+  type: z.enum(['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower', 'snowman', 'signalAsteroid']),
   x: z.number().finite(),
   y: z.number().finite(),
   scale: z.number().finite().min(0.25).max(3).optional(),

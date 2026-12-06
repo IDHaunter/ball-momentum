@@ -113,6 +113,7 @@ export class GameApplication {
       this.registry.events.on('stateChanged', ({ state }) => this.renderState(state)),
       this.registry.events.on('levelLoaded', ({ id, title }) => {
         this.hud.setTitle(title);
+        this.hud.setElapsedTime(0);
         this.hud.clearGoalBlocked();
         this.hideError();
         this.pause.setStoryAvailable(Boolean(this.campaignCatalog?.levels.find((level) => level.id === id)?.narrativeFile));
@@ -124,6 +125,7 @@ export class GameApplication {
         this.complete.setChapterComplete(chapterComplete, chapterTitle, chapterOrder, nextChapterTitle, nextChapterOrder);
         this.campaignPanel.refresh(this.progress.getCampaignProgress());
       }),
+      this.registry.events.on('levelTimerChanged', ({ elapsedMs }) => this.hud.setElapsedTime(elapsedMs)),
       this.registry.events.on('boostChanged', ({ available, used }) => this.hud.setBoost(available, used)),
       this.registry.events.on('statuesChanged', (progress) => this.hud.setStatueProgress(progress)),
       this.registry.events.on('rocketsChanged', (progress) => this.hud.setRocketProgress(progress)),

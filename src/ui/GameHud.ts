@@ -4,6 +4,7 @@ export class GameHud {
   private readonly panel: HTMLElement;
   private readonly title: HTMLElement;
   private readonly boost: HTMLElement;
+  private readonly timer: HTMLElement;
   private readonly statues: HTMLElement;
   private readonly statueCount: HTMLElement;
   private readonly rockets: HTMLElement;
@@ -18,6 +19,8 @@ export class GameHud {
     const left = createElement('div', 'hud-left');
     this.title = createElement('strong', 'hud-level-title', 'Ball Momentum');
     this.boost = createElement('span', 'boost-indicator', 'BOOST READY');
+    this.timer = createElement('span', 'hud-timer-indicator', '⏱ 0:00.0');
+    this.timer.setAttribute('aria-label', 'Elapsed level time');
     this.statues = createElement('span', 'statue-indicator');
     this.statues.setAttribute('aria-label', 'Activated statues progress');
     this.statues.title = 'Activated statues';
@@ -38,7 +41,7 @@ export class GameHud {
     this.helium = createElement('span', 'resource-indicator helium-resource-indicator', '🎈 He 0');
     this.helium.dataset.resourceCounter = 'helium';
     this.helium.setAttribute('aria-label', 'Collected helium balloons');
-    left.append(this.title, this.boost, this.statues, this.rockets, this.likes, this.helium);
+    left.append(this.title, this.timer, this.boost, this.statues, this.rockets, this.likes, this.helium);
     const right = createElement('div', 'hud-actions');
     right.append(
       createButton('Restart', callbacks.restart, 'button button-small button-ghost'),
@@ -50,6 +53,14 @@ export class GameHud {
     this.panel.hidden = true;
   }
   setTitle(title: string): void { this.title.textContent = title; }
+  setElapsedTime(milliseconds: number): void {
+    const safeMilliseconds = Number.isFinite(milliseconds) ? Math.max(0, Math.floor(milliseconds)) : 0;
+    const tenths = Math.floor(safeMilliseconds / 100);
+    const minutes = Math.floor(tenths / 600);
+    const seconds = Math.floor(tenths / 10) % 60;
+    const tenth = tenths % 10;
+    this.timer.textContent = `⏱ ${minutes}:${String(seconds).padStart(2, '0')}.${tenth}`;
+  }
   setBoost(available: boolean, used: boolean): void {
     this.boost.textContent = available ? 'BOOST READY' : used ? 'BOOST USED' : 'BOOST LOCKED';
     this.boost.classList.toggle('is-ready', available);

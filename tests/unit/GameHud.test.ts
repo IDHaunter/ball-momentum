@@ -64,3 +64,28 @@ describe('GameHud rocket objective progress', () => {
     }
   });
 });
+
+
+describe('GameHud level timer', () => {
+  it('shows elapsed level time with tenths of a second and clamps invalid values', () => {
+    vi.stubGlobal('document', { createElement: () => new FakeElement() });
+    try {
+      const root = new FakeElement();
+      const hud = new GameHud(root as unknown as HTMLElement, { pause: vi.fn(), restart: vi.fn() });
+      const panel = root.children[0];
+      const left = panel?.children.find((child) => child.className === 'hud-left');
+      const timer = left?.children.find((child) => child.className === 'hud-timer-indicator');
+
+      hud.setElapsedTime(62_345);
+      expect(timer?.textContent).toBe('⏱ 1:02.3');
+      expect(timer?.attributes.get('aria-label')).toBe('Elapsed level time');
+
+      hud.setElapsedTime(-500);
+      expect(timer?.textContent).toBe('⏱ 0:00.0');
+      hud.setElapsedTime(Number.NaN);
+      expect(timer?.textContent).toBe('⏱ 0:00.0');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

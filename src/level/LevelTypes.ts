@@ -302,10 +302,10 @@ export interface DecorationDefinition {
   color?: string; text?: string; depth?: number;
 }
 
-export type BackgroundDecorationType = 'pineTree' | 'leafyTree' | 'weirdHouse' | 'planet' | 'starCluster' | 'meteorShower' | 'snowman';
+export type BackgroundDecorationType = 'pineTree' | 'leafyTree' | 'weirdHouse' | 'planet' | 'starCluster' | 'meteorShower' | 'snowman' | 'signalAsteroid';
 export type BackgroundDecorationPalette = 'forest' | 'autumn' | 'alien';
 
-/** Vector scenery drawn behind all gameplay objects. Trees, houses, and snowmen use a ground anchor; sky objects use their visual centre. */
+/** Vector scenery drawn behind all gameplay objects. Trees/houses/snowmen use a ground anchor; celestial objects and the signal asteroid use a centre anchor. */
 export interface BackgroundDecorationDefinition {
   id: string;
   type: BackgroundDecorationType;

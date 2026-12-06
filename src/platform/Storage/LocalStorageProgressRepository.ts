@@ -2,19 +2,29 @@ import type { ProgressRepository, PlayerPreferences } from './ProgressRepository
 import type { CampaignProgressSnapshot } from '../../campaign/CampaignTypes';
 import { DEFAULT_BALL_SKIN, normalizeBallSkin } from '../../player/BallSkin';
 
-const PROGRESS_KEY_V2 = 'ball-momentum.progress.v2';
+const PROGRESS_KEY_V3 = 'ball-momentum.progress.v3';
+const LEGACY_PROGRESS_KEY_V2 = 'ball-momentum.progress.v2';
 const LEGACY_PROGRESS_KEY_V1 = 'ball-momentum.progress.v1';
 const PREFERENCES_KEY = 'ball-momentum.preferences.v1';
 
-interface ProgressDataV2 {
-  version: 2;
+interface ProgressDataV3 {
+  version: 3;
   completed: string[];
   bestTimes: Record<string, number>;
+  bestLikes: Record<string, number>;
   lastPlayedLevelId: string | null;
   seenNarratives: string[];
 }
 
-interface LegacyProgressData { completed?: string[]; bestTimes?: Record<string, number>; }
+interface LegacyProgressDataV2 {
+  version?: 2;
+  completed?: string[];
+  bestTimes?: Record<string, number>;
+  bestLikes?: Record<string, number>;
+  lastPlayedLevelId?: string | null;
+  seenNarratives?: string[];
+}
+interface LegacyProgressDataV1 { completed?: string[]; bestTimes?: Record<string, number>; bestLikes?: Record<string, number>; }
 
 function normalizeLevelId(id: string): string {
   if (id === 'level-01') return 'level-001';
@@ -31,13 +41,18 @@ function uniqueStrings(values: unknown): string[] {
 export class LocalStorageProgressRepository implements ProgressRepository {
   getCompletedLevelIds(): string[] { return this.readProgress().completed; }
 
-  markLevelCompleted(levelId: string, elapsedMs?: number): void {
+  markLevelCompleted(levelId: string, elapsedMs?: number, likesCollected?: number): void {
     const progress = this.readProgress();
     const normalizedId = normalizeLevelId(levelId);
     if (!progress.completed.includes(normalizedId)) progress.completed.push(normalizedId);
     if (elapsedMs !== undefined && Number.isFinite(elapsedMs) && elapsedMs >= 0) {
       const previous = progress.bestTimes[normalizedId];
       if (previous === undefined || elapsedMs < previous) progress.bestTimes[normalizedId] = elapsedMs;
+    }
+    if (likesCollected !== undefined && Number.isFinite(likesCollected) && likesCollected >= 0) {
+      const likes = Math.floor(likesCollected);
+      const previous = progress.bestLikes[normalizedId];
+      if (previous === undefined || likes > previous) progress.bestLikes[normalizedId] = likes;
     }
     this.writeProgress(progress);
   }
@@ -71,6 +86,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     return {
       completedLevelIds: [...progress.completed],
       bestTimes: { ...progress.bestTimes },
+      bestLikes: { ...progress.bestLikes },
       lastPlayedLevelId: progress.lastPlayedLevelId,
       seenNarrativeIds: [...progress.seenNarratives],
     };
@@ -87,13 +103,14 @@ export class LocalStorageProgressRepository implements ProgressRepository {
 
   savePreferences(preferences: PlayerPreferences): void { this.write(PREFERENCES_KEY, preferences); }
 
-  private readProgress(): ProgressDataV2 {
-    const current = this.read<Partial<ProgressDataV2>>(PROGRESS_KEY_V2);
-    if (current && current.version === 2) {
+  private readProgress(): ProgressDataV3 {
+    const current = this.read<Partial<ProgressDataV3>>(PROGRESS_KEY_V3);
+    if (current && current.version === 3) {
       return {
-        version: 2,
+        version: 3,
         completed: uniqueStrings(current.completed),
         bestTimes: this.normalizeBestTimes(current.bestTimes),
+        bestLikes: this.normalizeBestLikes(current.bestLikes),
         lastPlayedLevelId: typeof current.lastPlayedLevelId === 'string' ? normalizeLevelId(current.lastPlayedLevelId) : null,
         seenNarratives: Array.isArray(current.seenNarratives)
           ? current.seenNarratives.filter((item): item is string => typeof item === 'string')
@@ -101,13 +118,20 @@ export class LocalStorageProgressRepository implements ProgressRepository {
       };
     }
 
-    const legacy = this.read<LegacyProgressData>(LEGACY_PROGRESS_KEY_V1);
-    const migrated: ProgressDataV2 = {
-      version: 2,
+    const previousV2 = this.read<LegacyProgressDataV2>(LEGACY_PROGRESS_KEY_V2);
+    const previousV1 = previousV2 ? null : this.read<LegacyProgressDataV1>(LEGACY_PROGRESS_KEY_V1);
+    const legacy = previousV2 ?? previousV1;
+    const migrated: ProgressDataV3 = {
+      version: 3,
       completed: uniqueStrings(legacy?.completed),
       bestTimes: this.normalizeBestTimes(legacy?.bestTimes),
-      lastPlayedLevelId: null,
-      seenNarratives: [],
+      bestLikes: this.normalizeBestLikes(legacy?.bestLikes),
+      lastPlayedLevelId: typeof previousV2?.lastPlayedLevelId === 'string'
+        ? normalizeLevelId(previousV2.lastPlayedLevelId)
+        : null,
+      seenNarratives: Array.isArray(previousV2?.seenNarratives)
+        ? previousV2.seenNarratives.filter((item): item is string => typeof item === 'string')
+        : [],
     };
     if (legacy) this.writeProgress(migrated);
     return migrated;
@@ -122,6 +146,17 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     return result;
   }
 
+  private normalizeBestLikes(value: unknown): Record<string, number> {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    const result: Record<string, number> = {};
+    for (const [id, likes] of Object.entries(value)) {
+      if (typeof likes === 'number' && Number.isFinite(likes) && likes >= 0) {
+        result[normalizeLevelId(id)] = Math.floor(likes);
+      }
+    }
+    return result;
+  }
+
   private read<T>(key: string): T | null {
     try {
       const value = localStorage.getItem(key);
@@ -129,7 +164,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     } catch { return null; }
   }
 
-  private writeProgress(value: ProgressDataV2): void { this.write(PROGRESS_KEY_V2, value); }
+  private writeProgress(value: ProgressDataV3): void { this.write(PROGRESS_KEY_V3, value); }
 
   private write(key: string, value: unknown): void {
     try { localStorage.setItem(key, JSON.stringify(value)); }

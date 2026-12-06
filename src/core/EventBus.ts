@@ -3,6 +3,7 @@ import type { GameState } from './GameState';
 export interface GameEventMap {
   stateChanged: { state: GameState; previous: GameState };
   levelLoaded: { id: string; title: string };
+  levelTimerChanged: { elapsedMs: number };
   checkpoint: { id: string };
   died: { reason: string };
   completed: {

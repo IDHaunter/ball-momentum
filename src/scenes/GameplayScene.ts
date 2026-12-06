@@ -50,6 +50,7 @@ export class GameplayScene extends Phaser.Scene {
   private statueProgress = new StatueProgress();
   private rocketProgress = new RocketProgress();
   private collectedLikes = 0;
+  private pendingCollectedLikes = 0;
   private collectedHelium = 0;
   private readonly blockedGoalIds = new Set<string>();
   private campaignCatalog: CampaignCatalog | null = null;
@@ -71,6 +72,7 @@ export class GameplayScene extends Phaser.Scene {
   private lastSubsteps = 0;
   private debugEnabled = new URLSearchParams(window.location.search).get('debug') === '1';
   private levelStartedAtMs = 0;
+  private lastTimerTenths = -1;
   private autoPaused = false;
   private menuOverlayActive = false;
   private lastBoostIndicator = '';
@@ -162,6 +164,7 @@ export class GameplayScene extends Phaser.Scene {
       ]);
       this.rocketProgress = new RocketProgress((level.rockets ?? []).map((rocket) => rocket.id));
       this.collectedLikes = 0;
+      this.pendingCollectedLikes = 0;
       this.collectedHelium = 0;
       this.clock.reset();
       this.physicsEvents = [];
@@ -197,6 +200,7 @@ export class GameplayScene extends Phaser.Scene {
       this.cameraController.configure(level);
       this.cameraController.snap(level.spawn.x, level.spawn.y);
       this.levelStartedAtMs = this.clock.nowMs;
+      this.lastTimerTenths = -1;
       this.gameRegistry.events.emit('levelLoaded', { id: level.id, title: level.title });
       this.gameRegistry.events.emit('statuesChanged', this.statueProgress.snapshot);
       this.gameRegistry.events.emit('rocketsChanged', this.rocketProgress.snapshot);
@@ -301,6 +305,7 @@ export class GameplayScene extends Phaser.Scene {
     }
     if (steps >= this.physicsConfig.timestep.maxSubStepsPerFrame) this.accumulator = Math.min(this.accumulator, stepMs);
     this.lastSubsteps = steps;
+    this.emitLevelTimerIfChanged();
 
     if (this.ball) {
       const snapshot = this.ball.snapshot;
@@ -310,6 +315,14 @@ export class GameplayScene extends Phaser.Scene {
       this.cameraController.update(snapshot.position.x, snapshot.position.y);
     }
     this.debugRenderer.update(this.gameRegistry.flow.state, this.currentLevelId, this.ball, stepMs, this.lastSubsteps);
+  }
+
+  private emitLevelTimerIfChanged(): void {
+    const elapsedMs = Math.max(0, this.clock.nowMs - this.levelStartedAtMs);
+    const tenths = Math.floor(elapsedMs / 100);
+    if (tenths === this.lastTimerTenths) return;
+    this.lastTimerTenths = tenths;
+    this.gameRegistry.events.emit('levelTimerChanged', { elapsedMs });
   }
 
   applyDebugSetting(path: string, value: number): void {
@@ -460,14 +473,35 @@ export class GameplayScene extends Phaser.Scene {
       if (event.type === 'COLLECTIBLE_GHOSTED') {
         const state = this.gameRegistry.flow.state;
         if ((state !== 'PLAYING' && state !== 'RESPAWNING' && state !== 'LEVEL_COMPLETE') || !this.levelBuilder) continue;
+        let hasPendingLikeReservation = false;
         const onArrive = () => {
-          if (event.collectibleType === 'like') this.collectedLikes += 1;
-          else this.collectedHelium += 1;
+          if (event.collectibleType === 'like') {
+            this.collectedLikes += 1;
+            if (hasPendingLikeReservation) this.pendingCollectedLikes = Math.max(0, this.pendingCollectedLikes - 1);
+          } else this.collectedHelium += 1;
           this.gameRegistry.events.emit('resourcesChanged', {
             likes: this.collectedLikes,
             helium: this.collectedHelium,
           });
+          // A collectible can finish its HUD flight after the goal transition.
+          // Refresh the saved Like record so that the final pickup is not lost.
+          const completedLevel = this.level;
+          if (state === 'LEVEL_COMPLETE' && event.collectibleType === 'like' && completedLevel
+            && this.campaignCatalog?.levels.some((item) => item.id === completedLevel.id)) {
+            this.progress.markLevelCompleted(
+              completedLevel.id,
+              this.clock.nowMs - this.levelStartedAtMs,
+              this.collectedLikes,
+            );
+          }
         };
+        // Reserve Likes as soon as the collectible has been ghosted. Its HUD
+        // counter still increments when the flight animation arrives, but a
+        // goal reached during that animation must save the full collected total.
+        if (event.collectibleType === 'like' && state !== 'LEVEL_COMPLETE') {
+          this.pendingCollectedLikes += 1;
+          hasPendingLikeReservation = true;
+        }
         // A goal can complete the level during the same physics tick. The HUD
         // is hidden in that state, so credit the resource immediately instead
         // of animating toward a counter that is no longer visible.
@@ -721,6 +755,7 @@ export class GameplayScene extends Phaser.Scene {
     this.statueProgress = new StatueProgress();
     this.rocketProgress = new RocketProgress();
     this.collectedLikes = 0;
+    this.pendingCollectedLikes = 0;
     this.collectedHelium = 0;
     this.blockedGoalIds.clear();
     this.lastBoostIndicator = '';
@@ -763,7 +798,7 @@ export class GameplayScene extends Phaser.Scene {
     const progression = this.campaignCatalog ? new CampaignProgression(this.campaignCatalog.levels) : null;
     const next = progression?.next(this.currentLevelId) ?? null;
     const isCampaignLevel = Boolean(campaignEntry);
-    if (isCampaignLevel) this.progress.markLevelCompleted(this.level.id, elapsed);
+    if (isCampaignLevel) this.progress.markLevelCompleted(this.level.id, elapsed, this.collectedLikes + this.pendingCollectedLikes);
     const currentChapter = campaignEntry?.chapterId;
     const chapter = currentChapter
       ? this.campaignCatalog?.chapters.find((item) => item.id === currentChapter)

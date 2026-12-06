@@ -52,6 +52,7 @@ export interface NarrativeDefinition {
 export interface CampaignProgressSnapshot {
   completedLevelIds: string[];
   bestTimes: Record<string, number>;
+  bestLikes: Record<string, number>;
   lastPlayedLevelId: string | null;
   seenNarrativeIds: string[];
 }

@@ -9,7 +9,7 @@ export interface PlayerPreferences {
 
 export interface ProgressRepository {
   getCompletedLevelIds(): string[];
-  markLevelCompleted(levelId: string, elapsedMs?: number): void;
+  markLevelCompleted(levelId: string, elapsedMs?: number, likesCollected?: number): void;
   getBestTimeMs(levelId: string): number | null;
   getLastPlayedLevelId(): string | null;
   setLastPlayedLevelId(levelId: string): void;

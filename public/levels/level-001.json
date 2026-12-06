@@ -303,24 +303,6 @@
       "text": "DISTRESS SIGNAL →",
       "color": "#ffb08c",
       "depth": 4
-    },
-    {
-      "id": "home-distress-beacon-glow",
-      "type": "circle",
-      "x": 4400,
-      "y": 570,
-      "radius": 27,
-      "color": "#ff716c",
-      "depth": 1
-    },
-    {
-      "id": "home-distress-beacon-core",
-      "type": "circle",
-      "x": 4400,
-      "y": 570,
-      "radius": 11,
-      "color": "#ffd78a",
-      "depth": 2
     }
   ],
   "backgroundDecorations": [
@@ -354,6 +336,14 @@
       "x": 3650,
       "y": 260,
       "scale": 0.74,
+      "opacity": 0.38
+    },
+    {
+      "id": "home-distress-signal-asteroid",
+      "type": "signalAsteroid",
+      "x": 4400,
+      "y": 640,
+      "scale": 0.9,
       "opacity": 0.38
     }
   ],

@@ -57,13 +57,15 @@ describe('LevelValidator', () => {
         { id: 'stars-a', type: 'starCluster', x: 900, y: 120 },
         { id: 'meteor-shower-a', type: 'meteorShower', x: 650, y: 150, scale: 0.6, opacity: 0.16 },
         { id: 'snowman-a', type: 'snowman', x: 180, y: 190, scale: 0.8, opacity: 0.36 },
+        { id: 'signal-asteroid-a', type: 'signalAsteroid', x: 500, y: 400, scale: 0.9, opacity: 0.38 },
       ],
     };
     const validated = validator.validate(level);
-    expect(validated.backgroundDecorations).toHaveLength(7);
+    expect(validated.backgroundDecorations).toHaveLength(8);
     expect(validated.backgroundDecorations?.[1]).toMatchObject({ type: 'leafyTree', palette: 'autumn' });
     expect(validated.backgroundDecorations?.[5]).toMatchObject({ type: 'meteorShower', opacity: 0.16 });
     expect(validated.backgroundDecorations?.[6]).toMatchObject({ type: 'snowman', scale: 0.8, opacity: 0.36 });
+    expect(validated.backgroundDecorations?.[7]).toMatchObject({ type: 'signalAsteroid', scale: 0.9, opacity: 0.38 });
     expect(() => validator.validate({
       ...level,
       backgroundDecorations: [{ ...level.backgroundDecorations[0], id: 'floor' }],
@@ -84,6 +86,26 @@ describe('LevelValidator', () => {
       ...level,
       backgroundDecorations: [{ id: 'snowman-edge', type: 'snowman', x: 20, y: 190 }],
     })).toThrow(/complete visual must stay inside world bounds/);
+    expect(() => validator.validate({
+      ...level,
+      backgroundDecorations: [{ id: 'signal-asteroid-edge', type: 'signalAsteroid', x: 20, y: 400 }],
+    })).toThrow(/complete visual must stay inside world bounds/);
+  });
+
+  it('accepts horizontal decorative lines with zero height and rejects degenerate lines', () => {
+    const horizontalLine = {
+      ...validLevel,
+      decorations: [{ id: 'horizontal-mouth', type: 'line', x: 320, y: 240, width: 20, height: 0, color: '#17271e' }],
+    };
+    expect(validator.validate(horizontalLine).decorations?.[0]).toMatchObject({ type: 'line', width: 20, height: 0 });
+    expect(() => validator.validate({
+      ...validLevel,
+      decorations: [{ id: 'empty-line', type: 'line', x: 320, y: 240, width: 0, height: 0 }],
+    })).toThrow(/Line must have a non-zero width or height/);
+    expect(() => validator.validate({
+      ...validLevel,
+      decorations: [{ id: 'empty-rectangle', type: 'rectangle', x: 320, y: 240, width: 20, height: 0 }],
+    })).toThrow(/Rectangle height must be greater than zero/);
   });
 
   it('accepts visual-only foreground fossils and a tilted hazard sign', () => {

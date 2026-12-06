@@ -101,6 +101,7 @@ const definitions: BackgroundDecorationDefinition[] = [
   { id: 'stars', type: 'starCluster', x: 720, y: 100 },
   { id: 'meteor-shower', type: 'meteorShower', x: 860, y: 150, opacity: 0.34 },
   { id: 'snowman', type: 'snowman', x: 940, y: 280, scale: 0.8, opacity: 0.36 },
+  { id: 'distress-asteroid', type: 'signalAsteroid', x: 1040, y: 160, scale: 0.9, opacity: 0.38 },
 ];
 
 describe('BackgroundDecorationRenderer', () => {
@@ -111,14 +112,69 @@ describe('BackgroundDecorationRenderer', () => {
     renderer.render(definitions);
 
     const backgroundRoots = harness.roots.filter((root) => root.depth !== undefined);
-    expect(backgroundRoots).toHaveLength(7);
-    expect(backgroundRoots.map((root) => root.depth)).toEqual([-50, -50, -50, -50, -50, -50, -50]);
+    expect(backgroundRoots).toHaveLength(8);
+    expect(backgroundRoots.map((root) => root.depth)).toEqual([-50, -50, -50, -50, -50, -50, -50, -50]);
     expect(backgroundRoots.every((root) => root.children.length > 0)).toBe(true);
     expect(harness.tweenConfigs.length).toBeGreaterThanOrEqual(12);
     expect(harness.tweenConfigs.filter((config) => config.yoyo === false
       && config.repeatDelay === 12500 && config.ease === 'Linear'
       && typeof config.onUpdate === 'function' && typeof config.onRepeat === 'function').length).toBe(4);
     expect(backgroundRoots.some((root) => root.depth === 0 || root.depth === 5)).toBe(false);
+    renderer.destroy();
+  });
+
+  it('renders an upper-half village around a smaller blinking lighthouse on the signal asteroid', () => {
+    const harness = createHarness();
+    const renderer = new BackgroundDecorationRenderer(harness.scene);
+    renderer.render(definitions);
+
+    const asteroid = harness.roots.find((root) => root.x === 1040 && root.y === 160);
+    expect(asteroid).toBeDefined();
+    expect(asteroid?.depth).toBe(-50);
+    expect(asteroid?.alpha).toBe(0.38);
+    expect((asteroid?.children.length ?? 0)).toBeGreaterThanOrEqual(13);
+
+    const settlementAnchors: Array<[number, number]> = [
+      [-69, -12], [-82, -13], [-66, -1], [-41, -13], [-27, -7], [-15, -5],
+      [19, -19], [42, -9], [58, -3], [73, -4], [-48, -25], [46, -25],
+    ];
+    const miniatureSettlement = harness.roots.filter((candidate) => settlementAnchors.some(
+      ([x, y]) => candidate.x === x && candidate.y === y,
+    ));
+    expect(miniatureSettlement).toHaveLength(12);
+    expect(miniatureSettlement.every((item) => item.scaleX <= 0.38 && item.children.length > 0)).toBe(true);
+    expect(miniatureSettlement.filter((item) => item.children.length >= 5)).toHaveLength(7);
+    expect(miniatureSettlement.every((item) => item.y < 0)).toBe(true);
+    expect(miniatureSettlement.some((item) => item.x > -25 && item.x < 25)).toBe(true);
+    expect(miniatureSettlement.some((item) => item.y > -8)).toBe(true);
+    expect(miniatureSettlement.some((item) => item.y <= -19)).toBe(true);
+
+    const asteroidDrawCalls = harness.graphicsRecords.flatMap((record) => record.calls);
+    expect(asteroidDrawCalls.some((call) => call.name === 'lineTo'
+      && call.args[0] === -37 && call.args[1] === -49)).toBe(true);
+    expect(asteroidDrawCalls.some((call) => call.name === 'lineTo'
+      && call.args[0] === 31 && call.args[1] === -43)).toBe(true);
+
+    const lighthouse = asteroid!.children.find((child) => {
+      const container = child as FakeContainer;
+      return container.x === 0 && container.y === -15.9;
+    }) as FakeContainer | undefined;
+    expect(lighthouse).toBeDefined();
+    expect(lighthouse?.scaleX).toBe(0.7);
+    expect(lighthouse?.scaleY).toBe(0.7);
+    expect(lighthouse?.children.length).toBe(7);
+
+    const drawCalls = harness.graphicsRecords.flatMap((record) => record.calls);
+    // The old lighthouse crossbar was removed; its tower is now a tapered silhouette.
+    expect(drawCalls.some((call) => call.name === 'moveTo'
+      && call.args[0] === -8 && call.args[1] === -99)).toBe(false);
+    expect(drawCalls.some((call) => call.name === 'lineTo'
+      && call.args[0] === 6.5 && call.args[1] === -101)).toBe(true);
+
+    const blinkTweens = harness.tweenConfigs.filter((config) => config.alpha === 0.2 || config.alpha === 0.06 || config.alpha === 0.34);
+    expect(blinkTweens.length).toBeGreaterThanOrEqual(4);
+    expect(blinkTweens.every((config) => config.repeat === -1 && config.yoyo === true)).toBe(true);
+    expect(blinkTweens.some((config) => config.duration === 360)).toBe(true);
     renderer.destroy();
   });
 

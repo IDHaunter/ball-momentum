@@ -137,6 +137,7 @@ export class BackgroundDecorationRenderer {
       case 'starCluster': this.drawStarCluster(root, record, definition.id); break;
       case 'meteorShower': this.drawMeteorShower(root, record, definition.id); break;
       case 'snowman': this.drawSnowman(root, record, definition.id); break;
+      case 'signalAsteroid': this.drawSignalAsteroid(root, record, definition.id); break;
     }
 
     if (!this.reducedMotion) this.startAnimations(record);
@@ -531,6 +532,327 @@ export class BackgroundDecorationRenderer {
         ease: 'Linear',
       });
     }
+  }
+
+  private drawSignalAsteroid(root: Phaser.GameObjects.Container, record: DecorationRecord, id: string): void {
+    // Floating rock silhouette: muted slate tones keep it atmospheric and
+    // visually separate from foreground terrain and interactive objects.
+    const shadow = this.scene.add.graphics();
+    shadow.fillStyle(0x101b2a, 0.22);
+    shadow.fillEllipse(0, 47, 166, 20);
+    root.add(shadow);
+
+    const rock = this.scene.add.graphics();
+    rock.fillStyle(0x526c7c, 0.86);
+    rock.beginPath();
+    rock.moveTo(-92, 15);
+    rock.lineTo(-82, -19);
+    rock.lineTo(-57, -42);
+    rock.lineTo(-20, -53);
+    rock.lineTo(17, -48);
+    rock.lineTo(57, -34);
+    rock.lineTo(88, -7);
+    rock.lineTo(91, 18);
+    rock.lineTo(71, 39);
+    rock.lineTo(38, 52);
+    rock.lineTo(-3, 59);
+    rock.lineTo(-45, 50);
+    rock.lineTo(-78, 35);
+    rock.closePath();
+    rock.fillPath();
+    rock.lineStyle(2, 0xa9bbc4, 0.32);
+    rock.strokePath();
+    root.add(rock);
+
+    const facets = this.scene.add.graphics();
+    facets.fillStyle(0x9aadb7, 0.25);
+    facets.beginPath();
+    facets.moveTo(-82, -19);
+    facets.lineTo(-57, -42);
+    facets.lineTo(-20, -53);
+    facets.lineTo(11, -46);
+    facets.lineTo(-17, -14);
+    facets.lineTo(-64, -3);
+    facets.closePath();
+    facets.fillPath();
+    facets.fillStyle(0x273f51, 0.2);
+    facets.beginPath();
+    facets.moveTo(15, -13);
+    facets.lineTo(57, -34);
+    facets.lineTo(88, -7);
+    facets.lineTo(72, 15);
+    facets.lineTo(34, 20);
+    facets.closePath();
+    facets.fillPath();
+    facets.lineStyle(1.2, 0xb9c7ce, 0.23);
+    facets.beginPath();
+    facets.moveTo(-53, 26);
+    facets.lineTo(-27, 38);
+    facets.lineTo(1, 31);
+    facets.moveTo(34, 39);
+    facets.lineTo(59, 27);
+    facets.strokePath();
+    // Small shallow craters add asteroid character without making it look busy.
+    facets.fillStyle(0x263e50, 0.28);
+    facets.fillEllipse(-43, 16, 23, 10);
+    facets.fillEllipse(41, 28, 17, 8);
+    facets.lineStyle(1, 0xb4c4ca, 0.2);
+    facets.strokeEllipse(-43, 14, 23, 9);
+    facets.strokeEllipse(41, 26, 17, 7);
+    root.add(facets);
+
+    // A couple of uneven rocky outcrops break the asteroid's otherwise smooth,
+    // almost symmetrical skyline. They sit beside the lighthouse, not behind
+    // its lantern, and make the settlement feel built into a real little world.
+    const outcrops = this.scene.add.graphics();
+    outcrops.fillStyle(0x344e5e, 0.66);
+    outcrops.beginPath();
+    outcrops.moveTo(-57, 14);
+    outcrops.lineTo(-53, -8);
+    outcrops.lineTo(-45, -28);
+    outcrops.lineTo(-37, -49);
+    outcrops.lineTo(-29, -33);
+    outcrops.lineTo(-22, -24);
+    outcrops.lineTo(-17, -8);
+    outcrops.closePath();
+    outcrops.fillPath();
+    outcrops.fillStyle(0x607a86, 0.48);
+    outcrops.beginPath();
+    outcrops.moveTo(-53, -8);
+    outcrops.lineTo(-45, -28);
+    outcrops.lineTo(-37, -49);
+    outcrops.lineTo(-33, -19);
+    outcrops.closePath();
+    outcrops.fillPath();
+    outcrops.fillStyle(0x2e4858, 0.68);
+    outcrops.beginPath();
+    outcrops.moveTo(18, 2);
+    outcrops.lineTo(22, -18);
+    outcrops.lineTo(31, -43);
+    outcrops.lineTo(39, -30);
+    outcrops.lineTo(48, -15);
+    outcrops.lineTo(54, 6);
+    outcrops.closePath();
+    outcrops.fillPath();
+    outcrops.fillStyle(0x81949a, 0.26);
+    outcrops.beginPath();
+    outcrops.moveTo(22, -18);
+    outcrops.lineTo(31, -43);
+    outcrops.lineTo(39, -30);
+    outcrops.lineTo(34, -12);
+    outcrops.closePath();
+    outcrops.fillPath();
+    outcrops.lineStyle(1.1, 0xb5c4c9, 0.2);
+    outcrops.beginPath();
+    outcrops.moveTo(-45, -28);
+    outcrops.lineTo(-37, -49);
+    outcrops.lineTo(-29, -33);
+    outcrops.moveTo(22, -18);
+    outcrops.lineTo(31, -43);
+    outcrops.lineTo(39, -30);
+    outcrops.strokePath();
+    root.add(outcrops);
+
+    // Houses and pines are deliberately scattered across the upper half:
+    // some sit near the uneven rim, others nestle farther in around the rocks.
+    // The spacing is intentionally irregular rather than a tidy perimeter ring.
+    const settlement: Array<{
+      kind: 'house' | 'pine' | 'watchtower';
+      x: number;
+      y: number;
+      scale: number;
+      angle: number;
+      palette: DecorationPalette;
+    }> = [
+      { kind: 'watchtower', x: -69, y: -12, scale: 0.28, angle: -4, palette: PALETTES.alien },
+      { kind: 'pine', x: -82, y: -13, scale: 0.092, angle: -7, palette: PALETTES.forest },
+      { kind: 'house', x: -66, y: -1, scale: 0.092, angle: -5, palette: PALETTES.forest },
+      { kind: 'house', x: -41, y: -13, scale: 0.078, angle: -2, palette: PALETTES.autumn },
+      { kind: 'pine', x: -27, y: -7, scale: 0.082, angle: -4, palette: PALETTES.forest },
+      { kind: 'house', x: -15, y: -5, scale: 0.071, angle: -1, palette: PALETTES.alien },
+      { kind: 'house', x: 19, y: -19, scale: 0.075, angle: 2, palette: PALETTES.forest },
+      { kind: 'pine', x: 42, y: -9, scale: 0.09, angle: 4, palette: PALETTES.forest },
+      { kind: 'house', x: 58, y: -3, scale: 0.085, angle: 3, palette: PALETTES.autumn },
+      { kind: 'house', x: 73, y: -4, scale: 0.088, angle: 6, palette: PALETTES.forest },
+      { kind: 'pine', x: -48, y: -25, scale: 0.073, angle: -2, palette: PALETTES.forest },
+      { kind: 'house', x: 46, y: -25, scale: 0.072, angle: 5, palette: PALETTES.alien },
+    ];
+    for (const [index, building] of settlement.entries()) {
+      const miniature = this.scene.add.container(building.x, building.y)
+        .setScale(building.scale)
+        .setAngle(building.angle);
+      root.add(miniature);
+      if (building.kind === 'house') {
+        this.drawWeirdHouse(miniature, record, building.palette, `${id}-village-house-${index}`);
+      } else if (building.kind === 'pine') {
+        this.drawPineTree(miniature, record, building.palette, `${id}-village-pine-${index}`);
+      } else {
+        this.drawSignalWatchtower(miniature);
+      }
+    }
+
+    // Scale only the lighthouse to 70% of its previous size. The offset keeps
+    // its footing anchored to the asteroid's upper surface at y=-53.
+    const lighthouse = this.scene.add.container(0, -15.9).setScale(0.7);
+    root.add(lighthouse);
+
+    // Coastal-style lighthouse: a broad stone footing narrows into a tapered
+    // tower, topped by a compact lantern room. There is intentionally no
+    // crossbar or side arm, so its silhouette cannot read as a cross.
+    const lighthouseBase = this.scene.add.graphics();
+    lighthouseBase.fillStyle(0x354c5b, 0.82);
+    lighthouseBase.fillRoundedRect(-15, -57, 30, 8, 3);
+    lighthouseBase.lineStyle(1.2, 0xc3d0d5, 0.34);
+    lighthouseBase.strokeRoundedRect(-15, -57, 30, 8, 3);
+    lighthouse.add(lighthouseBase);
+
+    const lighthouseTower = this.scene.add.graphics();
+    lighthouseTower.fillStyle(0x82969c, 0.82);
+    lighthouseTower.beginPath();
+    lighthouseTower.moveTo(-12, -55);
+    lighthouseTower.lineTo(12, -55);
+    lighthouseTower.lineTo(6.5, -101);
+    lighthouseTower.lineTo(-6.5, -101);
+    lighthouseTower.closePath();
+    lighthouseTower.fillPath();
+    lighthouseTower.fillStyle(0x526b77, 0.48);
+    lighthouseTower.beginPath();
+    lighthouseTower.moveTo(-12, -55);
+    lighthouseTower.lineTo(-6.5, -101);
+    lighthouseTower.lineTo(0, -101);
+    lighthouseTower.lineTo(0, -55);
+    lighthouseTower.closePath();
+    lighthouseTower.fillPath();
+    lighthouseTower.lineStyle(1.4, 0xd1dadd, 0.42);
+    lighthouseTower.beginPath();
+    lighthouseTower.moveTo(-12, -55);
+    lighthouseTower.lineTo(-6.5, -101);
+    lighthouseTower.lineTo(6.5, -101);
+    lighthouseTower.lineTo(12, -55);
+    lighthouseTower.strokePath();
+    // Two small tower windows add scale without creating another cross-like bar.
+    lighthouseTower.fillStyle(0x263e4c, 0.66);
+    lighthouseTower.fillRoundedRect(-4, -82, 3, 7, 1.2);
+    lighthouseTower.fillRoundedRect(2, -82, 3, 7, 1.2);
+    lighthouseTower.fillStyle(0xd5c18c, 0.42);
+    lighthouseTower.fillRoundedRect(-3.3, -81, 1.1, 4, 0.5);
+    lighthouseTower.fillRoundedRect(2.7, -81, 1.1, 4, 0.5);
+    lighthouse.add(lighthouseTower);
+
+    const lanternRoom = this.scene.add.graphics();
+    lanternRoom.fillStyle(0x354d5c, 0.9);
+    lanternRoom.fillRoundedRect(-10, -113, 20, 13, 3);
+    lanternRoom.fillStyle(0x9db6bc, 0.62);
+    lanternRoom.fillRect(-7.5, -111, 4.2, 8);
+    lanternRoom.fillRect(3.3, -111, 4.2, 8);
+    lanternRoom.fillStyle(0xffb16f, 0.35);
+    lanternRoom.fillRect(-2.2, -111, 4.4, 8);
+    lanternRoom.lineStyle(1.2, 0xd1dcde, 0.55);
+    lanternRoom.strokeRoundedRect(-10, -113, 20, 13, 3);
+    lanternRoom.fillStyle(0x536d78, 0.9);
+    lanternRoom.beginPath();
+    lanternRoom.moveTo(-12, -113);
+    lanternRoom.lineTo(0, -122);
+    lanternRoom.lineTo(12, -113);
+    lanternRoom.closePath();
+    lanternRoom.fillPath();
+    lanternRoom.lineStyle(1, 0xc8d4d8, 0.42);
+    lanternRoom.beginPath();
+    lanternRoom.moveTo(-12, -113);
+    lanternRoom.lineTo(0, -122);
+    lanternRoom.lineTo(12, -113);
+    lanternRoom.strokePath();
+    lanternRoom.fillStyle(0xc9d5d9, 0.7);
+    lanternRoom.fillCircle(0, -123, 1.8);
+    lighthouse.add(lanternRoom);
+
+    const glow = this.scene.add.container(0, -107);
+    const glowGraphics = this.scene.add.graphics();
+    glowGraphics.fillStyle(0xff716b, 0.16);
+    glowGraphics.fillCircle(0, 0, 24);
+    glowGraphics.fillStyle(0xff8274, 0.18);
+    glowGraphics.fillCircle(0, 0, 15);
+    glow.add(glowGraphics);
+    lighthouse.add(glow);
+    this.addAnimation(record, glow, `${id}-glow`, {
+      alphaTo: 0.34,
+      duration: 720,
+      repeatDelay: 180,
+    });
+
+    // Two faint expanding radio-wave arcs pulse out from the lamp.
+    for (const [index, radius] of [19, 31].entries()) {
+      const wave = this.scene.add.container(0, -107);
+      const waveGraphics = this.scene.add.graphics();
+      waveGraphics.lineStyle(2, 0xff9a8d, index === 0 ? 0.58 : 0.38);
+      waveGraphics.strokeCircle(0, 0, radius);
+      wave.add(waveGraphics);
+      lighthouse.add(wave);
+      this.addAnimation(record, wave, `${id}-wave-${index}`, {
+        alphaTo: 0.06,
+        duration: 840 + index * 180,
+        delay: index * 340,
+        repeatDelay: 120,
+      });
+    }
+
+    const lamp = this.scene.add.container(0, -107).setAlpha(0.96);
+    const lampGraphics = this.scene.add.graphics();
+    lampGraphics.fillStyle(0xff655f, 0.96);
+    lampGraphics.fillCircle(0, 0, 6);
+    lampGraphics.fillStyle(0xffe0aa, 0.88);
+    lampGraphics.fillCircle(-1.5, -2, 2.2);
+    lampGraphics.lineStyle(1, 0xffd0b6, 0.62);
+    lampGraphics.strokeCircle(0, 0, 6);
+    lamp.add(lampGraphics);
+    lighthouse.add(lamp);
+    this.addAnimation(record, lamp, `${id}-lamp`, {
+      alphaTo: 0.2,
+      duration: 360,
+      repeatDelay: 260,
+    });
+
+  }
+
+  private drawSignalWatchtower(root: Phaser.GameObjects.Container): void {
+    const tower = this.scene.add.graphics();
+    tower.fillStyle(0x596d80, 0.86);
+    tower.beginPath();
+    tower.moveTo(-9, 0);
+    tower.lineTo(-6, -34);
+    tower.lineTo(6, -34);
+    tower.lineTo(9, 0);
+    tower.closePath();
+    tower.fillPath();
+    tower.fillStyle(0x9aa9ae, 0.34);
+    tower.beginPath();
+    tower.moveTo(-9, 0);
+    tower.lineTo(-6, -34);
+    tower.lineTo(0, -34);
+    tower.lineTo(0, 0);
+    tower.closePath();
+    tower.fillPath();
+    tower.fillStyle(0x344958, 0.9);
+    tower.fillRect(-8, -39, 16, 7);
+    tower.fillStyle(0x8e7770, 0.92);
+    tower.beginPath();
+    tower.moveTo(-11, -39);
+    tower.lineTo(0, -51);
+    tower.lineTo(11, -39);
+    tower.closePath();
+    tower.fillPath();
+    tower.fillStyle(0xffc27f, 0.68);
+    tower.fillRoundedRect(-2, -31, 4, 6, 1);
+    tower.fillRoundedRect(-2, -18, 4, 6, 1);
+    tower.lineStyle(1, 0xc5d1d7, 0.36);
+    tower.beginPath();
+    tower.moveTo(-9, 0);
+    tower.lineTo(-6, -34);
+    tower.lineTo(0, -34);
+    tower.lineTo(6, -34);
+    tower.lineTo(9, 0);
+    tower.strokePath();
+    root.add(tower);
   }
 
   private drawSnowman(root: Phaser.GameObjects.Container, record: DecorationRecord, id: string): void {

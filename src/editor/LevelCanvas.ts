@@ -529,6 +529,78 @@ export class LevelCanvas {
         } else if (type === 'snowman') {
           ctx.fillStyle = '#dcecf2'; for (const [cy, r] of [[-28, 29], [-79, 22], [-119, 15]] as Array<[number, number]>) { ctx.beginPath(); ctx.arc(0, cy, r, 0, Math.PI * 2); ctx.fill(); }
           ctx.fillStyle = '#263343'; ctx.fillRect(-17, -143, 34, 5); ctx.fillRect(-12, -163, 24, 22); ctx.fillStyle = '#e28c50'; ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(21, -112); ctx.lineTo(0, -108); ctx.fill();
+        } else if (type === 'signalAsteroid') {
+          ctx.fillStyle = 'rgba(86,112,132,0.82)';
+          ctx.beginPath(); ctx.moveTo(-92, 15); ctx.lineTo(-81, -20); ctx.lineTo(-52, -45); ctx.lineTo(-17, -51); ctx.lineTo(23, -43); ctx.lineTo(66, -28); ctx.lineTo(91, 1); ctx.lineTo(80, 31); ctx.lineTo(45, 50); ctx.lineTo(4, 57); ctx.lineTo(-43, 49); ctx.lineTo(-78, 35); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(153,177,190,0.30)'; ctx.beginPath(); ctx.moveTo(-81, -20); ctx.lineTo(-52, -45); ctx.lineTo(-17, -51); ctx.lineTo(12, -41); ctx.lineTo(-15, -12); ctx.lineTo(-63, -2); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(185,205,214,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = 'rgba(36,55,72,0.32)'; ctx.beginPath(); ctx.ellipse(-42, 18, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(39, 27, 9, 5, 0.25, 0, Math.PI * 2); ctx.fill();
+          const drawMiniHouse = (hx: number, hy: number, size: number, wall: string, roof: string, shape: 'gable' | 'round' = 'gable'): void => {
+            ctx.save(); ctx.translate(hx, hy); ctx.rotate((hx < 0 ? -1 : 1) * 0.035); ctx.scale(size, size);
+            ctx.fillStyle = wall;
+            if (shape === 'round') {
+              ctx.beginPath(); ctx.moveTo(-43, 0); ctx.lineTo(-43, -66); ctx.quadraticCurveTo(-43, -105, 0, -105); ctx.quadraticCurveTo(43, -105, 43, -66); ctx.lineTo(43, 0); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = roof; ctx.beginPath(); ctx.ellipse(0, -92, 48, 23, 0, Math.PI, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(237,211,143,0.72)'; ctx.fillRect(-28, -62, 16, 23); ctx.fillRect(12, -62, 16, 23);
+            } else {
+              ctx.fillRect(-46, -100, 92, 100); ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(-58, -98); ctx.lineTo(4, -166); ctx.lineTo(58, -97); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = 'rgba(237,211,143,0.72)'; ctx.fillRect(-27, -72, 22, 27); ctx.fillRect(12, -72, 22, 27);
+            }
+            ctx.fillStyle = 'rgba(47,58,66,0.82)'; ctx.fillRect(-8, -43, 19, 43);
+            ctx.restore();
+          };
+          const drawMiniPine = (tx: number, ty: number, size: number): void => {
+            ctx.save(); ctx.translate(tx, ty); ctx.scale(size, size);
+            ctx.fillStyle = 'rgba(112,91,67,0.88)'; ctx.fillRect(-5, -34, 10, 34);
+            for (let row = 0; row < 3; row += 1) {
+              ctx.beginPath(); ctx.moveTo(0, -150 + row * 37); ctx.lineTo(-40 + row * 7, -73 + row * 36); ctx.lineTo(40 - row * 7, -73 + row * 36); ctx.closePath();
+              ctx.fillStyle = ['rgba(58,96,79,0.95)', 'rgba(69,111,88,0.95)', 'rgba(49,83,70,0.95)'][row]; ctx.fill();
+            }
+            ctx.restore();
+          };
+          // Irregular rocky shoulders around the beacon give the asteroid a
+          // less symmetrical silhouette. They remain part of the background art.
+          ctx.fillStyle = 'rgba(52,78,94,0.66)'; ctx.beginPath();
+          ctx.moveTo(-57, 14); ctx.lineTo(-53, -8); ctx.lineTo(-45, -28); ctx.lineTo(-37, -49);
+          ctx.lineTo(-29, -33); ctx.lineTo(-22, -24); ctx.lineTo(-17, -8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(96,122,134,0.35)'; ctx.beginPath();
+          ctx.moveTo(-53, -8); ctx.lineTo(-45, -28); ctx.lineTo(-37, -49); ctx.lineTo(-33, -19); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(46,72,88,0.68)'; ctx.beginPath();
+          ctx.moveTo(18, 2); ctx.lineTo(22, -18); ctx.lineTo(31, -43); ctx.lineTo(39, -30); ctx.lineTo(48, -15); ctx.lineTo(54, 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(129,148,154,0.23)'; ctx.beginPath();
+          ctx.moveTo(22, -18); ctx.lineTo(31, -43); ctx.lineTo(39, -30); ctx.lineTo(34, -12); ctx.closePath(); ctx.fill();
+          // Homes and pines occupy a loose cluster across the upper half:
+          // some near the rim, some tucked farther in beside the rocky peaks.
+          drawMiniPine(-82, -13, 0.092);
+          drawMiniHouse(-66, -1, 0.092, 'rgba(105,123,125,0.94)', 'rgba(139,128,96,0.96)');
+          drawMiniHouse(-41, -13, 0.078, 'rgba(125,103,87,0.94)', 'rgba(160,111,77,0.96)');
+          drawMiniPine(-27, -7, 0.082);
+          drawMiniHouse(-15, -5, 0.071, 'rgba(92,105,131,0.94)', 'rgba(130,113,157,0.96)', 'round');
+          drawMiniHouse(19, -19, 0.075, 'rgba(105,123,125,0.94)', 'rgba(139,128,96,0.96)');
+          drawMiniPine(42, -9, 0.09);
+          drawMiniHouse(58, -3, 0.085, 'rgba(125,103,87,0.94)', 'rgba(160,111,77,0.96)', 'round');
+          drawMiniHouse(73, -4, 0.088, 'rgba(105,123,125,0.94)', 'rgba(139,128,96,0.96)');
+          drawMiniPine(-48, -25, 0.073);
+          drawMiniHouse(46, -25, 0.072, 'rgba(92,105,131,0.94)', 'rgba(130,113,157,0.96)');
+          // A little watchtower adds a different skyline silhouette.
+          ctx.save(); ctx.translate(-69, -12); ctx.scale(0.28, 0.28);
+          ctx.fillStyle = 'rgba(89,109,128,0.86)'; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-6, -34); ctx.lineTo(6, -34); ctx.lineTo(9, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(52,73,88,0.9)'; ctx.fillRect(-8, -39, 16, 7);
+          ctx.fillStyle = 'rgba(142,119,112,0.92)'; ctx.beginPath(); ctx.moveTo(-11, -39); ctx.lineTo(0, -51); ctx.lineTo(11, -39); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,194,127,0.68)'; ctx.fillRect(-2, -31, 4, 6); ctx.fillRect(-2, -18, 4, 6);
+          ctx.restore();
+          // The lighthouse is 30% smaller, with its footing kept on the rock.
+          ctx.save(); ctx.translate(0, -15.9); ctx.scale(0.7, 0.7);
+          ctx.fillStyle = 'rgba(53,76,91,0.82)'; ctx.fillRect(-15, -57, 30, 8);
+          ctx.fillStyle = 'rgba(130,150,156,0.82)'; ctx.beginPath(); ctx.moveTo(-12, -55); ctx.lineTo(12, -55); ctx.lineTo(6.5, -101); ctx.lineTo(-6.5, -101); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(38,62,76,0.66)'; ctx.fillRect(-4, -82, 3, 7); ctx.fillRect(2, -82, 3, 7);
+          ctx.fillStyle = 'rgba(53,77,92,0.9)'; ctx.fillRect(-10, -113, 20, 13);
+          ctx.fillStyle = 'rgba(157,182,188,0.62)'; ctx.fillRect(-7.5, -111, 4.2, 8); ctx.fillRect(3.3, -111, 4.2, 8);
+          ctx.fillStyle = 'rgba(83,109,120,0.9)'; ctx.beginPath(); ctx.moveTo(-12, -113); ctx.lineTo(0, -122); ctx.lineTo(12, -113); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,111,104,0.30)'; ctx.beginPath(); ctx.arc(0, -107, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,157,137,0.52)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -107, 19, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,126,113,0.9)'; ctx.beginPath(); ctx.arc(0, -107, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
       } else {
         ctx.strokeStyle = '#d9d4c7'; ctx.fillStyle = '#d9d4c7'; ctx.lineWidth = 7; ctx.lineCap = 'round';
@@ -658,7 +730,7 @@ function getHitRadius(collection: string, item: Record<string, unknown>): number
   if (collection === 'backgroundDecorations') {
     const scale = number(item.scale, 1);
     const type = String(item.type ?? 'pineTree');
-    const height = type === 'snowman' ? 174 : type === 'starCluster' ? 72 : type === 'planet' ? 105 : type === 'meteorShower' ? 300 : 176;
+    const height = type === 'signalAsteroid' ? 190 : type === 'snowman' ? 174 : type === 'starCluster' ? 72 : type === 'planet' ? 105 : type === 'meteorShower' ? 300 : 176;
     return height * scale;
   }
   if (collection === 'foregroundDecorations') {

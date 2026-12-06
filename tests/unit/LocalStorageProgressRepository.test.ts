@@ -62,11 +62,41 @@ describe('LocalStorageProgressRepository campaign progress', () => {
 
     expect(repository.getCompletedLevelIds()).toEqual(['level-001']);
     expect(repository.getBestTimeMs('level-001')).toBe(12345);
-    expect(JSON.parse(values.get('ball-momentum.progress.v2') ?? '{}')).toMatchObject({
-      version: 2,
+    expect(JSON.parse(values.get('ball-momentum.progress.v3') ?? '{}')).toMatchObject({
+      version: 3,
       completed: ['level-001'],
       bestTimes: { 'level-001': 12345 },
     });
+  });
+
+  it('stores the fastest completion time and the highest completed-run Like count independently', () => {
+    installMemoryStorage();
+    const repository = new LocalStorageProgressRepository();
+
+    repository.markLevelCompleted('level-001', 42000, 3);
+    repository.markLevelCompleted('level-001', 51000, 5);
+    repository.markLevelCompleted('level-001', 39000, 2);
+
+    expect(repository.getCampaignProgress()).toMatchObject({
+      completedLevelIds: ['level-001'],
+      bestTimes: { 'level-001': 39000 },
+      bestLikes: { 'level-001': 5 },
+    });
+  });
+
+  it('reads existing version 2 progress without Like records without losing the saved best time', () => {
+    installMemoryStorage({
+      'ball-momentum.progress.v2': JSON.stringify({
+        version: 2,
+        completed: ['level-001'],
+        bestTimes: { 'level-001': 12345 },
+        lastPlayedLevelId: null,
+        seenNarratives: [],
+      }),
+    });
+    const progress = new LocalStorageProgressRepository().getCampaignProgress();
+    expect(progress.bestTimes).toEqual({ 'level-001': 12345 });
+    expect(progress.bestLikes).toEqual({});
   });
 
   it('persists last played level and narrative views without marking the level complete', () => {

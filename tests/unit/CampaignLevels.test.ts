@@ -79,6 +79,18 @@ describe('Chapter 1 campaign content', () => {
     ]));
   });
 
+  it('uses the animated signal asteroid as the Home Rock distress beacon background', () => {
+    const home = readJson(resolve(levelDirectory, 'level-001.json')) as {
+      decorations?: Array<{ id: string }>;
+      backgroundDecorations?: Array<{ id: string; type: string; x: number; y: number; opacity?: number }>;
+    };
+    expect(home.decorations?.some((item) => item.id === 'home-distress-beacon-glow'
+      || item.id === 'home-distress-beacon-core')).toBe(false);
+    expect(home.backgroundDecorations?.find((item) => item.id === 'home-distress-signal-asteroid')).toMatchObject({
+      type: 'signalAsteroid', x: 4400, y: 640, opacity: 0.38,
+    });
+  });
+
   it('does not retain an old level-01 JSON alongside the new three-digit files', () => {
     const files = readdirSync(levelDirectory);
     expect(files).not.toContain('level-01.json');
