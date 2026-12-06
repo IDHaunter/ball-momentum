@@ -64,6 +64,22 @@ describe('GroundContactTracker', () => {
     expect(tracker.hasRollingObjectSupport(100)).toBe(true);
   });
 
+  it('recognizes a released movable block as a moving support without treating it as a rolling stone', () => {
+    const tracker = new GroundContactTracker(createPhysicsConfig());
+    tracker.handle({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'sandbox-movable-crate',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 35, y: 6 },
+      supportKind: 'movable',
+      impactSpeed: 0,
+    }, 100);
+
+    expect(tracker.hasMovingSupport(100)).toBe(true);
+    expect(tracker.getSupportVelocity(100)).toEqual({ x: 35, y: 6 });
+    expect(tracker.getRollingObjectSupportId(100)).toBeNull();
+  });
+
   it('retains support only for the configured grace interval', () => {
     const tracker = new GroundContactTracker(createPhysicsConfig());
     tracker.handle({

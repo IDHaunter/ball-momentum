@@ -1,7 +1,7 @@
 import type { PhysicsConfig } from '../config/config.types';
 import type { PhysicsEvent, Vector2 } from './PhysicsTypes';
 
-interface Contact { normal: Vector2; surfaceVelocity: Vector2; isRollingObject: boolean; lastSeenAtMs: number; }
+interface Contact { normal: Vector2; surfaceVelocity: Vector2; isMovingSupport: boolean; isRollingObject: boolean; lastSeenAtMs: number; }
 
 export class GroundContactTracker {
   private contacts = new Map<string, Contact>();
@@ -19,7 +19,11 @@ export class GroundContactTracker {
         this.contacts.set(event.terrainId, {
           normal: { ...event.supportNormal },
           surfaceVelocity: event.surfaceVelocity ? { ...event.surfaceVelocity } : { x: 0, y: 0 },
-          isRollingObject: event.surfaceVelocity !== undefined,
+          isMovingSupport: event.surfaceVelocity !== undefined,
+          // Older/hand-authored physics events predate supportKind. Preserve
+          // their rolling-object behaviour while distinguishing dynamic crates.
+          isRollingObject: event.supportKind === 'rollingObject'
+            || (event.supportKind === undefined && event.surfaceVelocity !== undefined),
           lastSeenAtMs: nowMs,
         });
       }
@@ -60,6 +64,15 @@ export class GroundContactTracker {
 
   hasRollingObjectSupport(nowMs: number): boolean {
     return this.getRollingObjectSupportId(nowMs) !== null;
+  }
+
+  hasMovingSupport(nowMs: number): boolean {
+    for (const contact of this.contacts.values()) {
+      if (contact.isMovingSupport
+        && contact.normal.y <= this.minimumSupportNormalY
+        && nowMs - contact.lastSeenAtMs <= this.config.groundContact.supportGraceMs) return true;
+    }
+    return false;
   }
 
   getSupportVelocity(nowMs: number): Vector2 | null {

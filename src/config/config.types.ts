@@ -8,7 +8,7 @@ export interface PhysicsConfig {
   airBoost: { velocityDelta: number; minStrengthMultiplier: number; maxStrengthMultiplier: number; earliestAfterTakeoffMs: number; latestAfterTakeoffMs: number; sweetSpotAfterTakeoffMs: number; sweetSpotToleranceMs: number; edgeTimingMultiplier: number; maxUpwardSpeed: number };
   limits: { maxHorizontalSpeed: number; maxUpwardSpeed: number; maxDownwardSpeed: number };
   groundContact: { maxGroundAngleDegrees: number; supportGraceMs: number };
-  wallBounce: { restitution: number; tangentRetention: number; spinRetention: number; minimumImpactSpeed: number; minimumOutgoingSpeed: number; separationDistancePx: number };
+  wallBounce: { restitution: number; tangentRetention: number; spinRetention: number; minimumImpactSpeed: number; separationDistancePx: number };
   landingBounce: { restitution: number; tangentRetention: number; minimumImpactSpeed: number; minimumOutgoingSpeed: number; maxBounces: number; separationDistancePx: number };
   breakableTerrain: { velocityRetention: number; separationDistancePx: number };
   springSurface: { tangentRetention: number; separationDistancePx: number };

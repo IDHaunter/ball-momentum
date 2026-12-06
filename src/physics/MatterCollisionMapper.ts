@@ -165,16 +165,21 @@ export class MatterCollisionMapper {
       const incomingVelocity = preStepVelocities?.get(ballBody)
         ?? preStepBallVelocity
         ?? { x: ballBody.velocity.x * 60, y: ballBody.velocity.y * 60 };
-      // A rolling stone is a moving support, not static terrain. Include both
-      // its centre velocity and the angular velocity at the actual contact
-      // point so the player inherits the surface motion of the rotating rock.
-      const surfaceCenterVelocity = otherMeta.kind === 'rollingObject'
+      // Rolling objects and released movable blocks are moving support
+      // surfaces, not static terrain. Include both their centre velocity and
+      // angular velocity at the actual contact point. Without this, a ball
+      // carried by a block (especially one bouncing slightly on an icy floor)
+      // is measured in world space instead of the block's reference frame and
+      // repeatedly loses its grounded state on tiny solver corrections.
+      const isMovingSupport = otherMeta.kind === 'rollingObject'
+        || (otherMeta.kind === 'movable' && otherMeta.dynamic === true);
+      const surfaceCenterVelocity = isMovingSupport
         ? preStepVelocities?.get(terrainBody) ?? {
           x: terrainBody.velocity.x * 60,
           y: terrainBody.velocity.y * 60,
         }
         : { x: 0, y: 0 };
-      const angularVelocity = otherMeta.kind === 'rollingObject'
+      const angularVelocity = isMovingSupport
         ? (preStepAngularVelocities?.get(terrainBody) ?? terrainBody.angularVelocity) * 60
         : 0;
       const contactOffsetX = contactPoint.x - terrainBody.position.x;
@@ -193,7 +198,10 @@ export class MatterCollisionMapper {
         terrainId: otherMeta.id,
         supportNormal,
         impactSpeed: speed,
-        ...(otherMeta.kind === 'rollingObject' ? { surfaceVelocity: { ...surfaceVelocity } } : {}),
+        ...(isMovingSupport ? {
+          surfaceVelocity: { ...surfaceVelocity },
+          supportKind: otherMeta.kind === 'rollingObject' ? 'rollingObject' as const : 'movable' as const,
+        } : {}),
       }];
 
       // Movable blocks are only released by side impacts. A ball landing on
@@ -292,7 +300,7 @@ export class MatterCollisionMapper {
           terrainId: otherMeta.id,
           normal: supportNormal,
           incomingVelocity,
-          ...(otherMeta.kind === 'rollingObject' ? { surfaceVelocity: { ...surfaceVelocity } } : {}),
+          ...(isMovingSupport ? { surfaceVelocity: { ...surfaceVelocity } } : {}),
           contactPoint,
           impactSpeed: normalImpactSpeed,
           penetrationDepth: Math.max(0, pair.collision.depth ?? 0),

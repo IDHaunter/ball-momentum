@@ -18,7 +18,6 @@ const FIELDS: TuningField[] = [
   { label: 'Wall spin reversal retention', path: 'wallBounce.spinRetention', min: 0, max: 1, step: 0.05 },
   { label: 'Wall tangential retention', path: 'wallBounce.tangentRetention', min: 0.6, max: 1, step: 0.02 },
   { label: 'Wall min impact speed', path: 'wallBounce.minimumImpactSpeed', min: 0, max: 100, step: 2 },
-  { label: 'Wall minimum rebound speed', path: 'wallBounce.minimumOutgoingSpeed', min: 40, max: 260, step: 5 },
   { label: 'Wall separation (px)', path: 'wallBounce.separationDistancePx', min: 1, max: 8, step: 0.5 },
   { label: 'Landing bounce restitution', path: 'landingBounce.restitution', min: 0.1, max: 0.8, step: 0.02 },
   { label: 'Landing bounce count', path: 'landingBounce.maxBounces', min: 0, max: 5, step: 1 },

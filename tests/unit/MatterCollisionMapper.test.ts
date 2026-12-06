@@ -128,6 +128,42 @@ describe('MatterCollisionMapper movable support contacts', () => {
     ]));
     expect(events.some((event) => event.type === 'BALL_MOVABLE_IMPACT')).toBe(false);
   });
+
+  it('reports point velocity for a released movable block supporting the ball', () => {
+    const ball = body(100, 100);
+    ball.circleRadius = 18;
+    const movable = body(100, 150);
+    movable.angularVelocity = 0.01;
+    const mapper = new MatterCollisionMapper(new Map<MatterBodyLike, PhysicsBodyMetadata>([
+      [ball, { kind: 'ball', id: 'ball', mass: 1 }],
+      [movable, {
+        kind: 'movable', id: 'sandbox-movable-crate', mass: 4,
+        minimumImpactEnergy: 32_000, dynamic: true,
+      }],
+    ]));
+    const events = mapper.mapPair({
+      bodyA: ball,
+      bodyB: movable,
+      collision: {
+        normal: { x: 0, y: -1 },
+        supports: [{ x: 110, y: 132 }],
+        supportCount: 1,
+      },
+    }, 'active', null, new Map<MatterBodyLike, Vector2>([
+      [ball, { x: 80, y: 20 }],
+      [movable, { x: 50, y: 10 }],
+    ]), new Map<MatterBodyLike, number>([[movable, 0.01]]));
+    const support = events.find((event) => event.type === 'BALL_TERRAIN_CONTACT_ACTIVE');
+
+    expect(support).toEqual(expect.objectContaining({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'sandbox-movable-crate',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity: { x: 60.8, y: 16 },
+      supportKind: 'movable',
+    }));
+    expect(events.some((event) => event.type === 'BALL_MOVABLE_IMPACT')).toBe(false);
+  });
 });
 
 describe('MatterCollisionMapper wall impacts', () => {

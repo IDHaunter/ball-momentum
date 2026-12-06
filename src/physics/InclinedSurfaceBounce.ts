@@ -66,7 +66,6 @@ export function isGroundedUphillRampApproach(
 export const MIN_ROLLING_OBJECT_IMPACT_SPEED = 7;
 export const ROLLING_OBJECT_IMPACT_SPEED_RATIO = 0.02;
 export const MIN_ROLLING_OBJECT_LANDING_IMPACT_SPEED = 24;
-export const MIN_ROLLING_OBJECT_LANDING_REBOUND_SPEED = 20;
 
 export function isMeaningfulRollingObjectImpact(
   normalImpactSpeed: number,

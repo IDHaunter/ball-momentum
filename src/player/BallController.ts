@@ -5,7 +5,7 @@ import type { IPhysicsBody } from '../physics/IPhysicsBody';
 import type { IPhysicsWorld } from '../physics/IPhysicsWorld';
 import type { PhysicsEvent } from '../physics/PhysicsTypes';
 import { GroundContactTracker } from '../physics/GroundContactTracker';
-import { getUphillSurfaceTangent, isGroundedUphillRampApproach, isMeaningfulInclinedSurfaceImpact, isMeaningfulRollingObjectImpact, MIN_ROLLING_OBJECT_LANDING_IMPACT_SPEED, MIN_ROLLING_OBJECT_LANDING_REBOUND_SPEED } from '../physics/InclinedSurfaceBounce';
+import { getUphillSurfaceTangent, isGroundedUphillRampApproach, isMeaningfulInclinedSurfaceImpact, isMeaningfulRollingObjectImpact, MIN_ROLLING_OBJECT_LANDING_IMPACT_SPEED } from '../physics/InclinedSurfaceBounce';
 import { clamp, exponentialDecay, isFiniteVector, lerp } from '../utils/MathUtils';
 import { FIXED_STEP_SECONDS } from '../utils/TimeUtils';
 import { AirBoostController } from './AirBoostController';
@@ -167,11 +167,11 @@ export class BallController {
       : { x: 0, y: 0 };
     const resolvedVelocity = this.body.getSnapshot().velocity;
     const impactIncomingVelocity = this.prePhysicsVelocity ?? resolvedVelocity;
-    // Matter's solver transfers motion from a moving stone during the step.
-    // Use the resolved player velocity to decide whether the player is still
-    // carried by that stone; the pre-step sample remains the correct one for
-    // measuring the landing impact itself.
-    const supportVelocitySample = this.contacts.hasRollingObjectSupport(now)
+    // Matter's solver transfers motion from a moving support (rolling stone or
+    // released movable block) during the step. Use the resolved player
+    // velocity to decide whether the player is still carried by that surface;
+    // the pre-step sample remains correct for measuring the landing impact.
+    const supportVelocitySample = this.contacts.hasMovingSupport(now)
       ? resolvedVelocity
       : impactIncomingVelocity;
     const relativeSupportVelocity = {
@@ -459,7 +459,10 @@ export class BallController {
         ? !isMeaningfulRollingObjectImpact(impact.impactSpeed, relativeIncomingVelocity)
         : impact.impactSpeed < this.config.wallBounce.minimumImpactSpeed) return false;
 
-    const { x: nx, y: ny } = impact.normal;
+    const normalLength = Math.hypot(impact.normal.x, impact.normal.y);
+    if (!Number.isFinite(normalLength) || normalLength < 1e-6) return false;
+    const nx = impact.normal.x / normalLength;
+    const ny = impact.normal.y / normalLength;
     const incoming = {
       x: impact.incomingVelocity.x - surfaceVelocity.x,
       y: impact.incomingVelocity.y - surfaceVelocity.y,
@@ -471,17 +474,13 @@ export class BallController {
     const normalY = normalVelocity * ny;
     const tangentX = incoming.x - normalX;
     const tangentY = incoming.y - normalY;
-    // A genuine slope collision rebounds only with the speed that arrived
-    // along the normal. Do not apply the wall's minimum kick: it would turn
-    // tiny rolling-contact corrections into conspicuous hops.
-    const outgoingNormalSpeed = impact.reboundKind === 'incline'
-      ? impact.impactSpeed * this.config.wallBounce.restitution
-      : impact.reboundKind === 'rollingObject'
-        ? Math.max(impact.impactSpeed * this.config.wallBounce.restitution, this.config.landingBounce.minimumOutgoingSpeed)
-        : Math.max(
-          impact.impactSpeed * this.config.wallBounce.restitution,
-          this.config.wallBounce.minimumOutgoingSpeed,
-        );
+    // Ordinary terrain is passive: restitution may retain part of the
+    // incoming normal speed, but it must never impose a minimum kick. A fixed
+    // outgoing-speed floor turns gentle contacts into energy sources and can
+    // make a ball accelerate forever between two nearby surfaces.
+    const normalRestitution = clamp(this.config.wallBounce.restitution, 0, 1);
+    const tangentRetention = clamp(this.config.wallBounce.tangentRetention, 0, 1);
+    const outgoingNormalSpeed = Math.max(0, -normalVelocity) * normalRestitution;
 
     // Move a few pixels away from the contact manifold. Without this small
     // separation, Matter can keep the ball in the same active pair and its
@@ -493,8 +492,8 @@ export class BallController {
     );
     this.body.setPosition({ x: position.x + nx * separation, y: position.y + ny * separation });
     this.body.setVelocity({
-      x: tangentX * this.config.wallBounce.tangentRetention + nx * outgoingNormalSpeed + surfaceVelocity.x,
-      y: tangentY * this.config.wallBounce.tangentRetention + ny * outgoingNormalSpeed + surfaceVelocity.y,
+      x: tangentX * tangentRetention + nx * outgoingNormalSpeed + surfaceVelocity.x,
+      y: tangentY * tangentRetention + ny * outgoingNormalSpeed + surfaceVelocity.y,
     });
     // True wall impacts reverse the spin. A rebound from an inclined running
     // surface preserves the current roll so the ball does not lose its rolling
@@ -523,10 +522,11 @@ export class BallController {
     const impactSpeed = -normalVelocity;
     if (impactSpeed < MIN_ROLLING_OBJECT_LANDING_IMPACT_SPEED) return false;
 
-    const outgoingNormalSpeed = Math.max(
-      impactSpeed * this.config.landingBounce.restitution,
-      MIN_ROLLING_OBJECT_LANDING_REBOUND_SPEED,
-    );
+    // The rolling object can transfer energy through its motion, but the
+    // rebound relative to that surface must remain dissipative. Do not impose
+    // a minimum outgoing speed on this passive contact.
+    const outgoingNormalSpeed = impactSpeed * clamp(this.config.landingBounce.restitution, 0, 1);
+    const tangentRetention = clamp(this.config.landingBounce.tangentRetention, 0, 1);
     const tangentX = relativeIncoming.x - normalVelocity * normal.x;
     const tangentY = relativeIncoming.y - normalVelocity * normal.y;
     const position = this.body.getSnapshot().position;
@@ -535,8 +535,8 @@ export class BallController {
       y: position.y + normal.y * Math.max(3, this.config.landingBounce.separationDistancePx),
     });
     this.body.setVelocity({
-      x: tangentX * this.config.landingBounce.tangentRetention + normal.x * outgoingNormalSpeed + surfaceVelocity.x,
-      y: tangentY * this.config.landingBounce.tangentRetention + normal.y * outgoingNormalSpeed + surfaceVelocity.y,
+      x: tangentX * tangentRetention + normal.x * outgoingNormalSpeed + surfaceVelocity.x,
+      y: tangentY * tangentRetention + normal.y * outgoingNormalSpeed + surfaceVelocity.y,
     });
     this.body.setAwake();
     return true;
@@ -555,7 +555,8 @@ export class BallController {
     const impactSpeed = -normalVelocity;
     if (impactSpeed < this.config.landingBounce.minimumImpactSpeed) return false;
 
-    const outgoingNormalSpeed = impactSpeed * this.config.landingBounce.restitution;
+    const outgoingNormalSpeed = impactSpeed * clamp(this.config.landingBounce.restitution, 0, 1);
+    const tangentRetention = clamp(this.config.landingBounce.tangentRetention, 0, 1);
     if (outgoingNormalSpeed < this.config.landingBounce.minimumOutgoingSpeed) return false;
 
     const normalX = normalVelocity * normal.x;
@@ -568,8 +569,8 @@ export class BallController {
       y: position.y + normal.y * this.config.landingBounce.separationDistancePx,
     });
     this.body.setVelocity({
-      x: tangentX * this.config.landingBounce.tangentRetention + normal.x * outgoingNormalSpeed + surfaceVelocity.x,
-      y: tangentY * this.config.landingBounce.tangentRetention + normal.y * outgoingNormalSpeed + surfaceVelocity.y,
+      x: tangentX * tangentRetention + normal.x * outgoingNormalSpeed + surfaceVelocity.x,
+      y: tangentY * tangentRetention + normal.y * outgoingNormalSpeed + surfaceVelocity.y,
     });
     this.body.setAwake();
     return true;

@@ -381,6 +381,61 @@ describe('BallController', () => {
     ball.dispose();
   });
 
+  it('stays grounded when a released movable block carries the ball through the physics step', () => {
+    const world = new FakeWorld();
+    const clock = new GameClock();
+    const ball = new BallController(world, createPhysicsConfig(), clock, { x: 20, y: 20 });
+    const surfaceVelocity = { x: 0, y: 8 };
+
+    // The pre-step velocity is still zero, but Matter transfers the block's
+    // small downward motion to the ball while resolving the active contact.
+    ball.currentBody.setVelocity({ x: 0, y: 0 });
+    ball.stepBeforePhysics([]);
+    ball.currentBody.setVelocity(surfaceVelocity);
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'sandbox-movable-crate',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity,
+      supportKind: 'movable',
+      impactSpeed: 0,
+    });
+    clock.advance(1000 / 60);
+
+    const firstContact = ball.stepAfterPhysics();
+    expect(firstContact.landed).toBe(true);
+    expect(firstContact.grounded).toBe(true);
+
+    // A continuous contact must remain grounded rather than being interpreted
+    // as another landing after each tiny vertical movement of the crate.
+    clock.advance(1000 / 60);
+    ball.stepBeforePhysics([]);
+    ball.currentBody.setVelocity(surfaceVelocity);
+    world.emit({
+      type: 'BALL_TERRAIN_CONTACT_ACTIVE',
+      terrainId: 'sandbox-movable-crate',
+      supportNormal: { x: 0, y: -1 },
+      surfaceVelocity,
+      supportKind: 'movable',
+      impactSpeed: 0,
+    });
+    const sustainedContact = ball.stepAfterPhysics();
+
+    expect(sustainedContact.landed).toBe(false);
+    expect(sustainedContact.grounded).toBe(true);
+    expect(ball.snapshot.velocity.y).toBeCloseTo(surfaceVelocity.y, 6);
+
+    // The grounded state must be usable by the manual jump controller too.
+    ball.stepBeforePhysics([{
+      type: 'JUMP', strength: 0.5, source: 'keyboard', timestamp: clock.nowMs,
+    }]);
+    clock.advance(createPhysicsConfig().jump.anticipationMs);
+    ball.stepBeforePhysics([]);
+    expect(ball.snapshot.velocity.y).toBeLessThan(0);
+    expect(ball.snapshot.velocity.y).toBeCloseTo(-createPhysicsConfig().jump.baseVelocity + surfaceVelocity.y, 6);
+    ball.dispose();
+  });
+
   it('bounces away from a moving rolling stone using the stone velocity as the reference frame', () => {
     const world = new FakeWorld();
     const config = createPhysicsConfig();
@@ -411,7 +466,7 @@ describe('BallController', () => {
     ball.dispose();
   });
 
-  it('gives a light side impact against a rolling stone a visible rebound', () => {
+  it('dissipates a light side impact against a rolling stone relative to the stone', () => {
     const world = new FakeWorld();
     const ball = new BallController(world, createPhysicsConfig(), new GameClock(), { x: 20, y: 20 });
     ball.currentBody.setVelocity({ x: 0, y: 0 });
@@ -428,7 +483,9 @@ describe('BallController', () => {
     });
 
     ball.stepAfterPhysics();
-    expect(ball.snapshot.velocity.x).toBeLessThan(-30);
+    const outgoingRelativeSpeed = Math.abs(ball.snapshot.velocity.x - (-8));
+    expect(ball.snapshot.velocity.x).toBeCloseTo(-14.88, 5);
+    expect(outgoingRelativeSpeed).toBeLessThan(8);
     expect(ball.state.grounded).toBe(false);
     ball.dispose();
   });
@@ -577,7 +634,7 @@ describe('BallController', () => {
       80 * config.wallBounce.restitution,
       5,
     );
-    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeLessThan(config.wallBounce.minimumOutgoingSpeed);
+    expect(outgoing.x * normal.x + outgoing.y * normal.y).toBeLessThan(80);
     expect(ball.snapshot.angularVelocity).toBeCloseTo(3.1);
     ball.dispose();
   });
@@ -772,7 +829,7 @@ describe('BallController', () => {
     ball.dispose();
   });
 
-  it('bounces visibly even on a low-speed wall touch', () => {
+  it('dissipates a low-speed wall touch instead of applying an artificial minimum kick', () => {
     const world = new FakeWorld();
     const clock = new GameClock();
     const config = createPhysicsConfig();
@@ -791,8 +848,74 @@ describe('BallController', () => {
     ball.stepAfterPhysics();
 
     expect(ball.snapshot.velocity.x).toBeLessThan(0);
-    expect(Math.abs(ball.snapshot.velocity.x)).toBeGreaterThanOrEqual(config.wallBounce.minimumOutgoingSpeed);
+    expect(Math.abs(ball.snapshot.velocity.x)).toBeCloseTo(70 * config.wallBounce.restitution, 6);
+    expect(Math.abs(ball.snapshot.velocity.x)).toBeLessThan(70);
     expect(ball.snapshot.position.x).toBeLessThan(20);
+    ball.dispose();
+  });
+
+  it('clamps passive wall retention so invalid tuning cannot add kinetic energy', () => {
+    const world = new FakeWorld();
+    const config = createPhysicsConfig();
+    config.wallBounce.restitution = 1.5;
+    config.wallBounce.tangentRetention = 1.5;
+    const ball = new BallController(world, config, new GameClock(), { x: 20, y: 20 });
+    const incomingVelocity = { x: 70, y: 20 };
+    ball.currentBody.setVelocity(incomingVelocity);
+
+    world.emit({
+      type: 'BALL_WALL_IMPACT',
+      terrainId: 'wall',
+      normal: { x: -1, y: 0 },
+      incomingVelocity,
+      contactPoint: { x: 20, y: 20 },
+      impactSpeed: 70,
+      penetrationDepth: 1,
+    });
+    ball.stepAfterPhysics();
+
+    const outgoingSpeed = Math.hypot(ball.snapshot.velocity.x, ball.snapshot.velocity.y);
+    const incomingSpeed = Math.hypot(incomingVelocity.x, incomingVelocity.y);
+    expect(outgoingSpeed).toBeLessThanOrEqual(incomingSpeed);
+    expect(ball.snapshot.velocity).toEqual({ x: -70, y: 20 });
+    ball.dispose();
+  });
+
+  it('loses speed on every impact when bouncing repeatedly between two passive walls', () => {
+    const world = new FakeWorld();
+    const config = createPhysicsConfig();
+    const ball = new BallController(world, config, new GameClock(), { x: 20, y: 20 });
+    let velocity = { x: 100, y: 0 };
+    const speeds: number[] = [];
+
+    for (let index = 0; index < 6; index += 1) {
+      const isRightWall = index % 2 === 0;
+      const terrainId = isRightWall ? 'right-wall' : 'left-wall';
+      const normal = isRightWall ? { x: -1, y: 0 } : { x: 1, y: 0 };
+      const impactSpeed = Math.abs(velocity.x);
+      ball.currentBody.setVelocity(velocity);
+      world.emit({
+        type: 'BALL_WALL_IMPACT',
+        terrainId,
+        normal,
+        incomingVelocity: velocity,
+        contactPoint: { x: 20, y: 20 },
+        impactSpeed,
+        penetrationDepth: 1,
+      });
+      ball.stepAfterPhysics();
+      velocity = { ...ball.snapshot.velocity };
+      speeds.push(Math.abs(velocity.x));
+      // In an actual two-wall corridor Matter ends each pair after the ball
+      // has separated, allowing that wall to register the next impact.
+      world.emit({ type: 'BALL_TERRAIN_CONTACT_ENDED', terrainId });
+    }
+
+    for (let index = 1; index < speeds.length; index += 1) {
+      expect(speeds[index]).toBeLessThan(speeds[index - 1]);
+    }
+    expect(speeds.at(-1)).toBeLessThan(100);
+    expect(speeds[0]).toBeCloseTo(100 * config.wallBounce.restitution, 6);
     ball.dispose();
   });
 
