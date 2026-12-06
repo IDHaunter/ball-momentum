@@ -692,3 +692,7 @@ Horizontal and vertical `decorations` lines may use a zero height or width respe
 ## Signal Asteroid village refinement
 
 The Home Rock `signalAsteroid` background decoration uses a coastal lighthouse silhouette with a tapered stone tower and a compact lantern room. The lighthouse is rendered at 70% of its previous size while its footing remains anchored to the asteroid surface. The old mid-height crossbar/side arm has been removed. Seven miniature houses, four pine trees, and a small watchtower are scattered irregularly across the upper half of the rock to make the asteroid feel inhabited without competing with the beacon. These are decorative-only vector elements; they do not add physics bodies or change the level layout. The level-editor canvas preview mirrors the updated composition.
+
+## Duplicating objects in the level editor
+
+With the Select tool active, right-click any placed object on the canvas and choose **Duplicate**. The editor creates a copy with a unique ID and searches nearby positions for an in-bounds placement that does not overlap peer objects. Composite objects such as moving-platform switches and rockets have all nested coordinates translated together. The existing `Ctrl+D` / `Cmd+D` shortcut performs the same action for the currently selected object; duplication is also undoable with `Ctrl+Z` / `Cmd+Z`.

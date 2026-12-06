@@ -1,5 +1,6 @@
 import './editor.css';
 import { LevelCanvas } from './LevelCanvas';
+import { findFreeDuplicateOffset } from './EditorDuplication';
 import { EDITOR_TOOLS, COLLECTION_LABELS, DEFAULT_MATERIALS, createBlankLevel, createEntityTemplate, makeEditorDocument, type EditorDocument, type EditorRecord, type EditorSelection, type EditorTool } from './editorTypes';
 import { LevelSchema } from '../level/LevelSchema';
 import { LevelValidator } from '../level/LevelValidator';
@@ -34,6 +35,7 @@ type BoxDraft = { start: { x: number; y: number }; current: { x: number; y: numb
 
 class BallMomentumLevelEditor {
   private readonly canvas: LevelCanvas;
+  private readonly contextMenu = create('div', 'editor-context-menu');
   private level = createBlankLevel();
   private activeTool = 'select';
   private selection: EditorSelection | null = null;
@@ -67,6 +69,7 @@ class BallMomentumLevelEditor {
 
   constructor() {
     this.canvas = new LevelCanvas(input<HTMLCanvasElement>('level-canvas'));
+    this.initializeContextMenu();
     this.renderToolbox();
     this.bindToolbar();
     this.bindCanvas();
@@ -190,9 +193,65 @@ class BallMomentumLevelEditor {
     input<HTMLButtonElement>('center-selection').addEventListener('click', () => this.centerSelection());
   }
 
+  private initializeContextMenu(): void {
+    this.contextMenu.hidden = true;
+    this.contextMenu.setAttribute('role', 'menu');
+    this.contextMenu.setAttribute('aria-label', 'Object actions');
+    this.contextMenu.addEventListener('contextmenu', (event) => event.preventDefault());
+    const duplicateButton = create('button', 'editor-context-menu-item', 'Duplicate');
+    duplicateButton.type = 'button';
+    duplicateButton.setAttribute('role', 'menuitem');
+    const shortcut = create('span', 'editor-context-menu-shortcut', /Mac|iPhone|iPad/i.test(navigator.platform) ? '⌘D' : 'Ctrl+D');
+    duplicateButton.append(shortcut);
+    duplicateButton.addEventListener('click', () => {
+      this.hideContextMenu();
+      this.duplicateSelection();
+    });
+    this.contextMenu.append(duplicateButton);
+    document.body.append(this.contextMenu);
+  }
+
+  private openContextMenu(event: MouseEvent): void {
+    this.hideContextMenu();
+    const world = this.canvas.screenToWorld(event.clientX, event.clientY);
+    if (nearSpawn(world, this.level)) {
+      this.setStatus('The player spawn marker cannot be duplicated.');
+      return;
+    }
+    const hit = this.canvas.hitTest(world.x, world.y, this.level);
+    if (hit) this.selection = { collection: hit.collection, index: hit.index };
+    else if (!this.selection || this.selection.collection === '__spawn') return;
+
+    this.updateInspector();
+    this.updateCanvas();
+    this.updateToolbarState();
+
+    const selected = this.getSelectedObject();
+    if (!selected || !this.selection) return;
+
+    this.contextMenu.hidden = false;
+    this.contextMenu.style.left = '0px';
+    this.contextMenu.style.top = '0px';
+    const menuRect = this.contextMenu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(event.clientX, window.innerWidth - menuRect.width - 8));
+    const top = Math.max(8, Math.min(event.clientY, window.innerHeight - menuRect.height - 8));
+    this.contextMenu.style.left = `${left}px`;
+    this.contextMenu.style.top = `${top}px`;
+    this.setStatus(`Selected ${COLLECTION_LABELS[this.selection.collection] ?? this.selection.collection}. Choose Duplicate.`);
+  }
+
+  private hideContextMenu(): void {
+    this.contextMenu.hidden = true;
+  }
+
   private bindCanvas(): void {
     const canvas = this.canvas.canvas;
-    canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+    canvas.addEventListener('contextmenu', (event) => { event.preventDefault(); this.openContextMenu(event); });
+    document.addEventListener('pointerdown', (event) => {
+      if (!this.contextMenu.contains(event.target as Node)) this.hideContextMenu();
+    });
+    window.addEventListener('resize', () => this.hideContextMenu());
+    window.addEventListener('scroll', () => this.hideContextMenu(), true);
     canvas.addEventListener('pointerdown', (event) => this.onPointerDown(event));
     canvas.addEventListener('pointermove', (event) => this.onPointerMove(event));
     canvas.addEventListener('pointerup', (event) => this.onPointerUp(event));
@@ -212,7 +271,10 @@ class BallMomentumLevelEditor {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); this.redo(); return; }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') { event.preventDefault(); this.duplicateSelection(); return; }
       if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); this.deleteSelection(); return; }
-      if (event.key === 'Escape') { this.cancelCurrentAction(); return; }
+      if (event.key === 'Escape') {
+        if (!this.contextMenu.hidden) { this.hideContextMenu(); return; }
+        this.cancelCurrentAction(); return;
+      }
       if (event.key === 'Enter' && this.activeTool === 'polygon') { event.preventDefault(); this.finishPolygon(); return; }
       if (event.key.toLowerCase() === 'v') this.setTool('select');
       if (event.key === '+' || event.key === '=') this.setZoom(this.view.zoom * 1.15);
@@ -467,10 +529,23 @@ class BallMomentumLevelEditor {
 
   private duplicateSelection(): void {
     if (!this.selection || this.selection.collection === '__spawn') return;
-    const source = this.getSelectedObject(); if (!source) return;
-    this.pushHistory(); const copy = translateEntity(source, 40, 40); copy.id = this.nextId(String(copy.id ?? 'object'));
-    const collection = this.ensureCollection(this.selection.collection); collection.push(copy); this.selection.index = collection.length - 1;
-    this.setDirty(); this.updateAll(); this.setStatus('Object duplicated.');
+    const source = this.getSelectedObject();
+    if (!source) return;
+    const offset = findFreeDuplicateOffset(this.level, this.selection.collection, this.selection.index, source);
+    if (!offset) {
+      this.setStatus('No free space found nearby. Move nearby objects or enlarge the world before duplicating.');
+      return;
+    }
+
+    this.pushHistory();
+    const copy = translateEntity(source, offset.dx, offset.dy);
+    copy.id = this.nextId(String(copy.id ?? 'object'));
+    const collection = this.ensureCollection(this.selection.collection);
+    collection.push(copy);
+    this.selection.index = collection.length - 1;
+    this.setDirty();
+    this.updateAll();
+    this.setStatus(`Object duplicated ${offset.dx >= 0 ? 'right' : 'left'} ${Math.abs(offset.dx)} px, ${offset.dy >= 0 ? 'down' : 'up'} ${Math.abs(offset.dy)} px.`);
   }
 
   private nudgeSelection(dx: number, dy: number): void {

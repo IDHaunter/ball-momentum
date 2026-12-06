@@ -110,3 +110,40 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 
 .texture-field-note { margin: 4px 0 8px; color: #8197b2; font-size: 9px; line-height: 1.45; }
 .validation-errors { white-space: pre-wrap; max-height: 180px; overflow: auto; }
+
+.editor-context-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 178px;
+  padding: 5px;
+  border: 1px solid #3a5069;
+  border-radius: 8px;
+  background: #142236;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
+}
+.editor-context-menu[hidden] { display: none; }
+.editor-context-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #e4edf8;
+  padding: 9px 10px;
+  text-align: left;
+  font: 600 11px Inter, sans-serif;
+  cursor: pointer;
+}
+.editor-context-menu-item:hover,
+.editor-context-menu-item:focus-visible {
+  outline: none;
+  background: #29415e;
+  color: #fff;
+}
+.editor-context-menu-shortcut {
+  color: #91a4bc;
+  font: 10px "DM Mono", monospace;
+}

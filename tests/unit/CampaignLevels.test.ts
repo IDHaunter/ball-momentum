@@ -87,7 +87,7 @@ describe('Chapter 1 campaign content', () => {
     expect(home.decorations?.some((item) => item.id === 'home-distress-beacon-glow'
       || item.id === 'home-distress-beacon-core')).toBe(false);
     expect(home.backgroundDecorations?.find((item) => item.id === 'home-distress-signal-asteroid')).toMatchObject({
-      type: 'signalAsteroid', x: 4400, y: 640, opacity: 0.38,
+      type: 'signalAsteroid', x: 4070, y: 420, opacity: 0.38,
     });
   });
 
