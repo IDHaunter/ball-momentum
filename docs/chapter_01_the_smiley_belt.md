@@ -143,11 +143,22 @@ The League's members also quarrel with one another. Their organisation is held t
 
 ### 2.3.1 The Acid League insignia
 
-**Official mark:** the **Acid Crown** — a compact three-point crown with its centre point tallest and a shallow, drip-shaped acid base. The crown is the League's faction emblem and visually echoes the Acid King's crown-like crest.
+**Official mark:** the **Acid Crown** — a compact three-point crown with its centre point tallest and a shallow, drip-shaped acid base. The crown is the League's faction emblem and visually echoes the Acid King's crown-like crest. It is not a radiation symbol and must not be confused with General Rad's radioactive body mark.
 
 **Palette:** luminous acid-lime green enamel (approximately `#A6E34E`) with a dark green outline (`#345B31`), normally placed on a charcoal or weathered olive metal background. Small acid drips may hang from the crown's lower edge, but the silhouette must remain readable at gameplay scale.
 
 **Placement:** show the emblem on physical League property: bolted plaques, gate markers, factory equipment, crates, screens, or flags. A roadside or crater marker must have a visible post, bracket, gate fixing, or other support that connects it to the environment.
+
+### Main-story visual continuity
+
+The global introduction in `public/narrative/level-000.json` establishes how the Acid League occupies the belt:
+
+- The village-takeover panel uses a dark green Acid League flag with the Acid Crown. The flag must be visibly attached to a mast or structure above the captive's cage; it is not a generic red banner.
+- The captive in that panel is the existing sad, bespectacled smiley. Keep the glasses and round face readable through the cage bars.
+- The settlement guards should show the League's visual variety: a red patrol bot alongside a green Glooper, rather than two identical red patrols.
+- The Acid King screen may be guarded by one Red Patrol and one purple Zap Imp, showing that the League also hires or deploys its teleporting troublemakers.
+- The hero-signal panel identifies the distant occupied asteroid with a planted Acid Crown flag and a small acid-processing works. Both must visibly rest on the asteroid surface; neither the flag nor the factory should appear to float in open space.
+- In the opening belt panorama, each small resident and the launch rocket should visibly contact the surface of the asteroid they belong to.
 
 ### 2.3.2 The Acid King
 

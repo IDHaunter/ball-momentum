@@ -107,6 +107,59 @@ function ball(
     </g>`;
 }
 
+/** Draw the in-game Glooper: a soft, lumpy lime body with raised worried brows and a gagging mouth. */
+function glooper(cx: number, cy: number, radius: number, prefix: string, facing: -1 | 1 = 1): string {
+  const key = `${idPart(prefix)}-glooper-${Math.round(cx)}-${Math.round(cy)}`;
+  const eye = (x: number, y: number, size: number, pupilX: number): string => `
+    <ellipse cx="${x + 1}" cy="${y + 1.7}" rx="${size * 0.54}" ry="${size * 0.62}" fill="#1b4024" opacity=".28"/>
+    <ellipse cx="${x}" cy="${y}" rx="${size * 0.5}" ry="${size * 0.58}" fill="#f9fff0" stroke="#28552a" stroke-width="1.1"/>
+    <ellipse cx="${x + pupilX}" cy="${y + radius * 0.045}" rx="${size * 0.22}" ry="${size * 0.28}" fill="#18301b"/>
+    <circle cx="${x + pupilX - size * 0.06}" cy="${y - size * 0.12}" r="${size * 0.075}" fill="#fff"/>`;
+
+  return `<g transform="translate(${cx} ${cy})">
+    <defs><radialGradient id="${key}-body" cx="31%" cy="22%" r="83%"><stop offset="0" stop-color="#b5ee63"/><stop offset=".42" stop-color="#79d23e"/><stop offset=".82" stop-color="#55b735"/><stop offset="1" stop-color="#28572b"/></radialGradient></defs>
+    <ellipse cx="2" cy="${radius * .9}" rx="${radius * .88}" ry="${radius * .2}" fill="#061321" opacity=".32"/>
+    <ellipse rx="${radius * .94}" ry="${radius * .93}" fill="#225128" stroke="#225128" stroke-width="3"/>
+    <ellipse cx="0" cy="-${radius * .04}" rx="${radius * .89}" ry="${radius * .88}" fill="url(#${key}-body)"/>
+    <ellipse cx="-${radius * .18}" cy="-${radius * .24}" rx="${radius * .73}" ry="${radius * .61}" fill="#c0f27a" opacity=".23"/>
+    <ellipse cx="-${radius * .24}" cy="-${radius * .48}" rx="${radius * .48}" ry="${radius * .17}" fill="#e2ff9f" opacity=".28"/>
+    <g fill="#76d43e">
+      <ellipse cx="-${radius * .49}" cy="-${radius * .72}" rx="${radius * .17}" ry="${radius * .15}"/>
+      <ellipse cx="-${radius * .13}" cy="-${radius * .88}" rx="${radius * .14}" ry="${radius * .12}"/>
+      <ellipse cx="${radius * .27}" cy="-${radius * .78}" rx="${radius * .16}" ry="${radius * .14}"/>
+    </g>
+    <ellipse cx="-${radius * .58}" cy="${radius * .2}" rx="${radius * .18}" ry="${radius * .125}" fill="#4eaa36" opacity=".38"/>
+    <ellipse cx="${radius * .56}" cy="${radius * .2}" rx="${radius * .18}" ry="${radius * .125}" fill="#4eaa36" opacity=".38"/>
+    ${eye(-radius * .32, -radius * .26, radius * .44, facing * radius * .035)}
+    ${eye(radius * .23, -radius * .28, radius * .48, facing * radius * .08)}
+    <g fill="none" stroke="#28542b" stroke-width="${Math.max(1.7, radius * .075)}" stroke-linecap="round">
+      <path d="M -${radius * .56} -${radius * .63} Q -${radius * .36} -${radius * .77} -${radius * .17} -${radius * .68}"/>
+      <path d="M ${radius * .05} -${radius * .69} Q ${radius * .28} -${radius * .81} ${radius * .49} -${radius * .61}"/>
+    </g>
+    <ellipse cx="${facing * radius * .22}" cy="${radius * .43}" rx="${radius * .21}" ry="${radius * .245}" fill="#1b3720"/>
+    <ellipse cx="${facing * radius * .22}" cy="${radius * .56}" rx="${radius * .1}" ry="${radius * .055}" fill="#82d93d"/>
+    <ellipse cx="${facing * radius * .5}" cy="${radius * .42}" rx="${radius * .07}" ry="${radius * .045}" fill="#d5fb80" opacity=".95"/>
+    <circle cx="${facing * radius * .72}" cy="${radius * .39}" r="${radius * .065}" fill="#c4f66a" stroke="#6ab43b" stroke-width="1" opacity=".9"/>
+    <circle cx="${facing * radius * .85}" cy="${radius * .2}" r="${radius * .043}" fill="#c4f66a" opacity=".8"/>
+  </g>`;
+}
+
+/** A rescued bespectacled botanist with the same small rotor assembly as the in-game cage escape. */
+function botanistPropeller(cx: number, cy: number, radius: number, prefix: string): string {
+  const motorY = -radius - 6;
+  return `<g>
+    ${ball(cx, cy, radius, '#f4c65f', 'happy', prefix, 'glasses')}
+    <g transform="translate(${cx} ${cy})">
+      <rect x="-${radius * .25}" y="${motorY + 4}" width="${radius * .5}" height="${radius * .45}" rx="1.5" fill="#737b80" stroke="#313d44" stroke-width="1.1"/>
+      <path d="M 0 ${motorY + 4} V ${motorY - 2}" stroke="#626b72" stroke-width="2"/>
+      <path d="M -${radius * .95} ${motorY - 3} Q -${radius * .52} ${motorY - 6} 0 ${motorY - 3} Q ${radius * .52} ${motorY} ${radius * .95} ${motorY - 3}" fill="none" stroke="#3f515d" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M -${radius * .68} ${motorY - 4} Q -${radius * .34} ${motorY - 5} 0 ${motorY - 3} Q ${radius * .34} ${motorY - 1} ${radius * .68} ${motorY - 4}" fill="none" stroke="#e6edf0" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+      <circle cx="0" cy="${motorY - 3}" r="3" fill="#dce3e5" stroke="#3f515d" stroke-width="1"/>
+      <circle cx="-1" cy="${motorY - 4}" r=".8" fill="#fff" opacity=".8"/>
+    </g>
+  </g>`;
+}
+
 /** Draw the same three-blade radioactive trefoil used by the in-game hunter. */
 function radiationTrefoil(cx: number, cy: number, radius: number): string {
   const outerRadius = radius * 0.83;
@@ -199,20 +252,60 @@ function like(cx: number, cy: number, scale = 1): string {
   return `<g transform="translate(${cx} ${cy}) scale(${scale}) rotate(-9)"><path d="M -2 14 C -18 1 -31 -7 -28 -20 C -25 -32 -8 -32 0 -17 C 8 -32 25 -32 28 -20 C 31 -7 18 1 2 14 Z" fill="#7fd6bd" stroke="#285e63" stroke-width="3"/><path d="M -13 -18 Q -7 -27 -1 -18" stroke="#fff" stroke-width="3" opacity=".7" fill="none" stroke-linecap="round"/></g>`;
 }
 
+function acidCrownMark(cx: number, cy: number, scale = 1): string {
+  return `<g transform="translate(${cx} ${cy}) scale(${scale})">
+    <path d="M -17 9 L -14 -8 L -6 0 L 0 -14 L 7 0 L 15 -8 L 18 9 Q 1 16 -17 9 Z" fill="#a6e34e" stroke="#345b31" stroke-width="2.7" stroke-linejoin="round"/>
+    <path d="M -13 8 Q 0 12 14 8" fill="none" stroke="#ddff8b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M -8 12 Q -10 17 -6 18 Q -3 16 -5 12 M 7 12 Q 5 17 9 18 Q 12 16 10 12" fill="#9bdc43" stroke="#4c7934" stroke-width="1.1"/>
+  </g>`;
+}
+
+/** A physical Acid League flag: cloth, crown mark, pole, and a visible ground fixing. */
+function acidLeagueFlag(x: number, groundY: number, scale = 1): string {
+  return `<g transform="translate(${x} ${groundY}) scale(${scale})">
+    <ellipse cx="1" cy="1" rx="13" ry="4" fill="#071321" opacity=".35"/>
+    <path d="M -10 0 L 10 0 L 14 6 L -14 6 Z" fill="#66716a" stroke="#26383a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 0 1 V -91" stroke="#263b3c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 0 -2 V -91" stroke="#aeb59a" stroke-width="2" opacity=".75"/>
+    <circle cx="0" cy="-94" r="5" fill="#d3d4b8" stroke="#26383a" stroke-width="2"/>
+    <path d="M 4 -88 C 22 -95 40 -82 62 -87 L 59 -45 C 39 -51 22 -39 4 -46 Z" fill="#294b39" stroke="#172e2c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 8 -82 Q 30 -87 55 -80" stroke="#83a95a" stroke-width="2.5" fill="none" opacity=".7"/>
+    ${acidCrownMark(32, -66, 0.88)}
+    <path d="M 8 -47 Q 27 -43 58 -48" stroke="#9fcf62" stroke-width="2" fill="none" opacity=".55"/>
+  </g>`;
+}
+
+function acidWorks(x: number, groundY: number, scale = 1): string {
+  return `<g transform="translate(${x} ${groundY}) scale(${scale})">
+    <path d="M -42 0 L -37 -24 L -25 -31 L -12 -27 L -5 -37 L 9 -30 L 25 -34 L 39 -20 L 43 0 Z" fill="#43565a" stroke="#1b303a" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="-31" y="-31" width="19" height="31" rx="5" fill="#596b63" stroke="#20383b" stroke-width="3"/>
+    <path d="M -28 -25 H -15 V -16 H -28 Z" fill="#a6e34e" opacity=".86"/>
+    <rect x="-7" y="-26" width="31" height="26" rx="5" fill="#68766a" stroke="#20383b" stroke-width="3"/>
+    <path d="M -4 -18 H 14" stroke="#a6e34e" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+    <path d="M 20 -26 V -48 H 30 V -25" fill="#53645e" stroke="#20383b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 19 -47 H 31" stroke="#a7e65f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M -39 -4 H 39" stroke="#a6e34e" stroke-width="3" opacity=".75"/>
+    <circle cx="-21" cy="-8" r="3" fill="#c8fa79"/><circle cx="8" cy="-7" r="3" fill="#c8fa79"/>
+    <path d="M 33 -51 Q 44 -62 35 -70" fill="none" stroke="#a7d98b" stroke-width="4" opacity=".45" stroke-linecap="round"/>
+  </g>`;
+}
+
 function balloon(cx: number, cy: number, fill: string, scale = 1): string {
   return `<g transform="translate(${cx} ${cy}) scale(${scale})"><path d="M 0 27 Q -4 40 -1 56" stroke="#d6e5ec" stroke-width="2" fill="none"/><path d="M 0 31 C -31 12 -26 -23 -7 -28 C 7 -34 28 -17 23 5 C 20 18 11 27 0 31 Z" fill="${fill}" stroke="#364b61" stroke-width="3"/><ellipse cx="-9" cy="-13" rx="6" ry="11" fill="#fff" opacity=".37" transform="rotate(-22 -9 -13)"/><path d="M -3 31 l 4 5 l 4 -5" fill="${fill}" stroke="#364b61" stroke-width="2"/></g>`;
 }
 
-function cage(x: number, y: number, width: number, height: number, prefix: string, captive = true): string {
-  const bars = Array.from({ length: 6 }, (_, index) => {
-    const bx = x + 17 + index * ((width - 34) / 5);
+function cage(x: number, y: number, width: number, height: number, prefix: string, captive = true, barCount = 6, captiveRadiusFactor = 0.17): string {
+  const barPositions = barCount === 4
+    ? [x + 17, x + 29, x + width - 29, x + width - 17]
+    : Array.from({ length: barCount }, (_, index) => x + 17 + index * ((width - 34) / Math.max(1, barCount - 1)));
+  const bars = barPositions.map((bx) => {
     return `<path d="M ${bx} ${y + 9} V ${y + height - 8}" stroke="#d3b587" stroke-width="7" stroke-linecap="round"/>`;
   }).join('');
   return `<g>
     <rect x="${x + 7}" y="${y + 8}" width="${width}" height="${height}" rx="11" fill="#071422" opacity=".3"/>
     <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="11" fill="#ae885f" fill-opacity=".16" stroke="#d1ad7d" stroke-width="8"/>
     <path d="M ${x + 8} ${y + 17} H ${x + width - 8} M ${x + 8} ${y + height - 15} H ${x + width - 8}" stroke="#f1d3a7" stroke-width="4" opacity=".52"/>
-    ${captive ? ball(x + width * 0.51, y + height * 0.63, Math.min(height * 0.25, width * 0.17), '#d8c8a9', 'sad', prefix, 'glasses') : ''}
+    ${captive ? ball(x + width * 0.51, y + height * 0.63, Math.min(height * 0.25, width * captiveRadiusFactor), '#d8c8a9', 'sad', prefix, 'glasses') : ''}
     ${bars}
     <path d="M ${x + 5} ${y + height - 1} H ${x + width - 5}" stroke="#6e594a" stroke-width="9" stroke-linecap="round"/>
     <circle cx="${x + width - 16}" cy="${y + height * 0.54}" r="4" fill="#f1d59d"/>
@@ -503,12 +596,12 @@ function background(p: Palette, prefix: string, variant = 'space'): string {
     <g fill="none" stroke="#c6d9e2" stroke-opacity=".12"><path d="M -30 148 Q 180 32 364 106" stroke-width="1.5"/><path d="M 316 52 Q 472 2 682 90" stroke-width="1.2"/></g>`;
 }
 
-function villageBuildings(): string {
+function villageBuildings(withAcidLeagueFlag = false): string {
   return `<g>
     <path d="M 38 257 L 81 206 L 126 222 L 162 188 L 208 214 L 254 204 L 296 229 L 350 191 L 391 220 L 442 200 L 496 227 L 553 204 L 603 254" fill="#293c4f" opacity=".8"/>
     ${house(115, 255, 0.9, 'dark')}${house(286, 242, 0.72, 'dark')}${house(502, 256, 0.84, 'dark')}
     <path d="M 72 285 Q 170 266 250 285 T 449 279 T 590 282" fill="none" stroke="#d5b48b" stroke-opacity=".55" stroke-width="5" stroke-dasharray="3 12"/>
-    <path d="M 318 127 V 195" stroke="#dec9a7" stroke-width="4"/><path d="M 320 130 L 376 145 L 320 164 Z" fill="#d95759" stroke="#713c4c" stroke-width="3"/>
+    ${withAcidLeagueFlag ? acidLeagueFlag(320, 196, 0.72) : '<path d="M 318 127 V 195" stroke="#dec9a7" stroke-width="4"/><path d="M 320 130 L 376 145 L 320 164 Z" fill="#d95759" stroke="#713c4c" stroke-width="3"/>'}
   </g>`;
 }
 
@@ -547,10 +640,10 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
       return `<g>
         <path d="M 54 196 Q 188 85 316 156 T 588 113" fill="none" stroke="#dce7e7" stroke-opacity=".14" stroke-width="3" stroke-dasharray="5 12"/>
         ${asteroid(126, 276, 0.8, '#455f72', '#83a095')}${asteroid(330, 257, 1.12, '#3c596b', '#93ac9a')}${asteroid(548, 277, 0.78, '#536779', '#a5b09c')}
-        ${house(110, 249, 0.52)}${house(322, 222, 0.64)}${rocket(526, 190, 0.58)}
-        ${ball(185, 225, 22, '#f4c65f', 'happy', prefix)}${ball(274, 204, 20, '#ef8b79', 'happy', prefix)}${ball(397, 207, 22, '#83cdb3', 'happy', prefix)}${ball(480, 236, 18, '#e6b9db', 'happy', prefix)}
+        ${house(110, 249, 0.52)}${house(322, 222, 0.64)}${rocket(551, 202, 0.58)}
+        ${ball(155, 222, 22, '#f4c65f', 'happy', prefix)}${ball(274, 204, 20, '#ef8b79', 'happy', prefix)}${ball(397, 207, 22, '#83cdb3', 'happy', prefix)}${ball(510, 222, 18, '#e6b9db', 'happy', prefix)}
         ${like(226, 155, 0.7)}${like(430, 128, 0.55)}
-        <path d="M 170 244 l -15 -19 M 405 228 l 15 -19" stroke="#dce9d9" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 405 228 l 15 -19" stroke="#dce9d9" stroke-width="4" stroke-linecap="round"/>
       </g>`;
     case 'acid-brew':
       return `<g>
@@ -567,13 +660,12 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
         <circle cx="198" cy="133" r="8" fill="#a7e77d" opacity=".5"/><circle cx="454" cy="113" r="5" fill="#a7e77d" opacity=".55"/>
       </g>`;
     case 'village-takeover':
-      return `<g>${villageBuildings()}
+      return `<g>${villageBuildings(true)}
         <path d="M 0 300 Q 148 280 293 300 T 640 288 V 360 H 0 Z" fill="#4e5357"/>
-        ${bot(211, 276, 1.02)}${bot(422, 275, 0.94)}
-        ${cage(285, 172, 83, 99, prefix)}
+        ${bot(211, 276, 1.02)}
+        ${glooper(422, 266, 32, prefix, 1)}
+        ${cage(285, 172, 83, 99, prefix, true, 4, 0.22)}
         <path d="M 60 206 L 98 180 L 134 206 M 484 194 l 28 -23 l 30 23" stroke="#d3ad87" stroke-width="5" opacity=".55" fill="none"/>
-        <path d="M 285 165 H 370" stroke="#d4b68f" stroke-width="5"/><path d="M 327 165 v -22" stroke="#d4b68f" stroke-width="4"/>
-        <circle cx="327" cy="142" r="9" fill="#e5c27e"/><path d="M 327 142 l 0 -12" stroke="#765b4a" stroke-width="3"/>
       </g>`;
     case 'acid-king':
       return `<g>
@@ -585,14 +677,14 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
         <path d="M 257 120 L 273 85 L 301 112 L 320 71 L 340 112 L 367 85 L 385 120" fill="#a0c95d" stroke="#31573e" stroke-width="8" stroke-linejoin="round"/>
         <path d="M 166 294 H 474" stroke="#738c72" stroke-width="10" stroke-linecap="round"/>
         <path d="M 175 119 V 271 M 465 119 V 271" stroke="#66806a" stroke-width="4" opacity=".4"/>
-        ${ball(192, 284, 21, '#dc5a5e', 'angry', prefix)}${ball(448, 284, 21, '#df6260', 'angry', prefix)}
+        ${demon(190, 286, 27.3, prefix, 0.9)}${ball(448, 284, 27.3, '#df6260', 'angry', prefix)}
       </g>`;
     case 'hero-signal':
       return `<g>
         ${asteroid(500, 273, 0.78, '#4d6879', '#8eaa9b')}
-        <path d="M 426 222 V 150" stroke="#ee796d" stroke-width="6"/><path d="M 426 150 L 457 163 L 426 177 Z" fill="#ed786b"/>
-        <circle cx="426" cy="139" r="31" fill="#ffc76d" opacity=".1"/><circle cx="426" cy="139" r="15" fill="#ffd57d" opacity=".28"/><circle cx="426" cy="139" r="7" fill="#fff0a8"/>
-        <path d="M 453 125 Q 495 96 537 120 M 455 150 Q 504 143 553 162" fill="none" stroke="#ffcf80" stroke-width="3" stroke-dasharray="5 8" opacity=".5"/>
+        ${acidLeagueFlag(464, 239, 0.9)}
+        ${acidWorks(516, 250, 0.68)}
+        <circle cx="541" cy="193" r="25" fill="#b1e36c" opacity=".09"/><circle cx="541" cy="193" r="9" fill="#b9ee75" opacity=".45"/>
         <path d="M 0 301 Q 132 247 263 284 T 390 286" fill="none" stroke="#9dc08f" stroke-width="10"/>
         ${ball(232, 227, 43, '#f4c45c', 'surprised', prefix, 'none', -9)}
         <path d="M 271 235 Q 313 220 351 199" stroke="#f4c45c" stroke-width="4" stroke-dasharray="7 8" fill="none" opacity=".75"/>
@@ -602,6 +694,7 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
       return `<g>
         ${asteroid(104, 276, 0.62, '#536d77', '#9eb398')}${asteroid(531, 258, 0.69, '#546b7e', '#97a99b')}
         <path d="M 48 294 Q 185 260 316 288 T 620 280" fill="none" stroke="#b5cf9d" stroke-width="9"/>
+        ${botanistPropeller(104, 221, 17, `${prefix}-rescued-botanist`)}
         <path d="M 425 237 Q 487 190 535 157" stroke="#f6ca7a" stroke-width="4" stroke-dasharray="7 10" fill="none"/>
         ${ball(320, 231, 66, '#f5c55e', 'happy', prefix, 'none', -15)}
         <path d="M 237 243 q -22 7 -30 24 M 389 238 q 28 -4 44 -24" fill="none" stroke="#f5c45e" stroke-width="5" stroke-linecap="round" opacity=".8"/>

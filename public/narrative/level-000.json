@@ -7,7 +7,7 @@
     {
       "id": "belt-wide",
       "art": "belt-wide",
-      "visualDescription": "Wide view of the Smiley Belt: colourful little asteroids, tiny houses, rockets, nests, and round smiling inhabitants waving to one another.",
+      "visualDescription": "Wide view of the Smiley Belt: three distinct inhabited asteroids, tiny houses, a launch rocket, and round smiling residents visibly standing on the rock surfaces rather than floating beside them.",
       "caption": "Far beyond the familiar stars lies the Smiley Belt.",
       "dialogues": [
         {
@@ -43,7 +43,7 @@
     {
       "id": "village-takeover",
       "art": "village-takeover",
-      "visualDescription": "Red Patrols and Gloopers surround a small settlement. A round resident looks out from a wooden rescue cage.",
+      "visualDescription": "Red Patrol and a gagging lime-green Glooper guard a small settlement. The Acid League crown flag is mounted above the village, and a sad bespectacled smiley is clearly visible inside the wooden rescue cage.",
       "caption": "The Acid League soon began taking over the quiet settlements.",
       "dialogues": [
         {
@@ -61,7 +61,7 @@
     {
       "id": "acid-king",
       "art": "acid-king",
-      "visualDescription": "The Acid King appears as a distant dark-green round silhouette with a crown-like acid crest on a large screen. Other angry round characters bow below him.",
+      "visualDescription": "The Acid King appears as a distant dark-green round silhouette with a crown-like acid crest on a large screen. A purple Zap Imp and one red patrol guard stand below him.",
       "caption": "And somewhere behind it all, the Acid King was making plans.",
       "speaker": "Acid King",
       "dialogue": "One belt. One rule. One very sour future."
@@ -69,7 +69,7 @@
     {
       "id": "hero-signal",
       "art": "hero-signal",
-      "visualDescription": "The player smiley stands on a grassy asteroid, sees a distress light blinking on a neighbouring rock, and turns toward it.",
+      "visualDescription": "The player smiley stands on a grassy asteroid and spots a neighbouring occupied rock. A planted Acid League crown flag and a small glowing acid-processing works sit securely on the hostile outpost asteroid.",
       "caption": "But one little smiley decided to roll the other way.",
       "speaker": "Player",
       "dialogue": "That doesn't look like a happy place. Let's fix that."
@@ -77,7 +77,7 @@
     {
       "id": "hero-rollout",
       "art": "hero-rollout",
-      "visualDescription": "The hero rolls toward the camera, with friendly asteroids and a rocket route behind. A few Likes float nearby.",
+      "visualDescription": "The cheerful hero rolls toward the camera. The rescued bespectacled botanist, now equipped with a small propeller, stands on the left asteroid, while a rocket lifts off from the right. A few Likes float nearby.",
       "caption": "A long way to go. A lot of friends to help.",
       "speaker": "Player",
       "dialogue": "Come on. We've got places to be!"
