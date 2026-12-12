@@ -107,6 +107,28 @@ function ball(
     </g>`;
 }
 
+/** Draw the same three-blade radioactive trefoil used by the in-game hunter. */
+function radiationTrefoil(cx: number, cy: number, radius: number): string {
+  const outerRadius = radius * 0.83;
+  const innerRadius = radius * 0.17;
+  const halfAngle = 0.43;
+  const sectorColors = ['#574207', '#71540a', '#574207'];
+  const point = (r: number, angle: number): [number, number] => [
+    Math.cos(angle) * r,
+    Math.sin(angle) * r,
+  ];
+  const blades = sectorColors.map((color, index) => {
+    const angle = -Math.PI / 2 + index * (Math.PI * 2 / 3);
+    const [outerStartX, outerStartY] = point(outerRadius, angle - halfAngle);
+    const [outerEndX, outerEndY] = point(outerRadius, angle + halfAngle);
+    const [innerEndX, innerEndY] = point(innerRadius, angle + halfAngle);
+    const [innerStartX, innerStartY] = point(innerRadius, angle - halfAngle);
+    return `<path d="M ${outerStartX.toFixed(2)} ${outerStartY.toFixed(2)} A ${outerRadius.toFixed(2)} ${outerRadius.toFixed(2)} 0 0 1 ${outerEndX.toFixed(2)} ${outerEndY.toFixed(2)} L ${innerEndX.toFixed(2)} ${innerEndY.toFixed(2)} A ${innerRadius.toFixed(2)} ${innerRadius.toFixed(2)} 0 0 0 ${innerStartX.toFixed(2)} ${innerStartY.toFixed(2)} Z" fill="${color}" stroke="#382a04" stroke-width="${Math.max(0.8, radius * 0.032).toFixed(2)}" stroke-linejoin="round"/>`;
+  }).join('');
+  const hubRadius = radius * 0.295;
+  return `<g transform="translate(${cx} ${cy})"><g>${blades}</g><circle r="${hubRadius.toFixed(2)}" fill="#503b06" stroke="#382a04" stroke-width="${Math.max(0.8, radius * 0.032).toFixed(2)}"/></g>`;
+}
+
 function stars(prefix: string, count = 18, offset = 0): string {
   const points = [
     [28, 38, 1.6], [84, 94, 1.2], [142, 29, 1.8], [204, 68, 1.1], [271, 34, 1.5], [338, 83, 1.3], [405, 30, 1.8], [474, 72, 1.2], [552, 36, 1.6], [612, 112, 1.1],
@@ -899,38 +921,36 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
     case 'general-rad':
       return `<g>
         <circle cx="328" cy="210" r="145" fill="#b8d866" opacity=".08"/>
-        <path d="M 284 177 C 268 135 267 100 282 78 M 376 177 C 393 139 401 103 387 79" fill="none" stroke="#456b49" stroke-width="15" stroke-linecap="round"/>
-        <path d="M 284 164 C 276 127 278 103 286 89 M 376 164 C 389 129 391 105 386 91" fill="none" stroke="#a8d36a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-        <circle cx="283" cy="76" r="23" fill="#8eb957" stroke="#3e6045" stroke-width="7"/>
-        <circle cx="388" cy="75" r="23" fill="#8eb957" stroke="#3e6045" stroke-width="7"/>
-        <ellipse cx="277" cy="76" rx="8" ry="11" fill="#fff8df"/><ellipse cx="382" cy="75" rx="8" ry="11" fill="#fff8df"/>
-        <circle cx="280" cy="77" r="4.5" fill="#263a3c"/><circle cx="385" cy="76" r="4.5" fill="#263a3c"/>
-        <ellipse cx="328" cy="231" rx="108" ry="84" fill="#9bbd59" stroke="#344c43" stroke-width="9"/>
-        <path d="M 246 209 Q 328 151 411 209" fill="none" stroke="#d4ee87" stroke-width="9" opacity=".45"/>
-        <path d="M 328 179 L 345 208 L 378 212 L 353 235 L 360 267 L 328 251 L 296 267 L 303 235 L 278 212 L 311 208 Z" fill="#d7e76d" stroke="#537542" stroke-width="5"/>
-        <circle cx="328" cy="225" r="13" fill="#668a42"/>
-        <path d="M 294 278 Q 328 261 362 278" fill="none" stroke="#354d40" stroke-width="6" stroke-linecap="round"/>
-        <path d="M 246 300 Q 328 329 411 300" fill="none" stroke="#c2d979" stroke-width="7" opacity=".6"/>
-        <path d="M 215 236 Q 194 258 201 280 M 441 236 Q 462 258 455 280" stroke="#71964d" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <path d="M 284 177 C 268 135 267 100 282 78 M 376 177 C 393 139 401 103 387 79" fill="none" stroke="#59420a" stroke-width="15" stroke-linecap="round"/>
+        <path d="M 284 164 C 276 127 278 103 286 89 M 376 164 C 389 129 391 105 386 91" fill="none" stroke="#d4df46" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+        <circle cx="283" cy="76" r="23" fill="#ffd928" stroke="#59420a" stroke-width="7"/>
+        <circle cx="388" cy="75" r="23" fill="#ffd928" stroke="#59420a" stroke-width="7"/>
+        <ellipse cx="277" cy="76" rx="8" ry="11" fill="#fffdf0"/><ellipse cx="382" cy="75" rx="8" ry="11" fill="#fffdf0"/>
+        <circle cx="280" cy="77" r="4.5" fill="#17190e"/><circle cx="385" cy="76" r="4.5" fill="#17190e"/>
+        <ellipse cx="328" cy="231" rx="108" ry="84" fill="#ffd928" stroke="#59420a" stroke-width="9"/>
+        <path d="M 246 209 Q 328 151 411 209" fill="none" stroke="#fff07a" stroke-width="9" opacity=".52"/>
+        ${radiationTrefoil(328, 225, 55)}
+        <path d="M 294 278 Q 328 261 362 278" fill="none" stroke="#59420a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 246 300 Q 328 329 411 300" fill="none" stroke="#e1bd23" stroke-width="7" opacity=".6"/>
+        <path d="M 215 236 Q 194 258 201 280 M 441 236 Q 462 258 455 280" stroke="#b89416" stroke-width="12" stroke-linecap="round" fill="none"/>
       </g>`;
     case 'rad-countdown':
       return `<g>
         <circle cx="320" cy="206" r="139" fill="#b4d75a" opacity=".1"/>
         <circle cx="320" cy="206" r="109" fill="none" stroke="#d8e985" stroke-width="5" stroke-opacity=".28" stroke-dasharray="8 10"/>
-        <circle cx="320" cy="206" r="80" fill="#9cc85d" stroke="#405c44" stroke-width="8"/>
-        <path d="M 320 135 L 338 171 L 378 176 L 348 204 L 356 244 L 320 224 L 284 244 L 292 204 L 262 176 L 302 171 Z" fill="#e1f080" stroke="#668d4d" stroke-width="5"/>
-        <circle cx="320" cy="196" r="19" fill="#6f9c4a"/>
-        <text x="320" y="221" text-anchor="middle" font-size="78" font-weight="950" fill="#f6f0bb" stroke="#344a3c" stroke-width="3" paint-order="stroke" opacity=".94">3</text>
+        <circle cx="320" cy="206" r="80" fill="#ffd928" stroke="#59420a" stroke-width="8"/>
+        <path d="M 265 174 Q 320 135 375 174" fill="none" stroke="#fff07a" stroke-width="8" opacity=".48"/>
+        ${radiationTrefoil(320, 206, 68)}
+        <text x="320" y="229" text-anchor="middle" font-size="78" font-weight="950" fill="#fff1ad" stroke="#382a04" stroke-width="3.5" paint-order="stroke" opacity=".98">3</text>
         <path d="M 230 98 L 250 120 M 411 98 L 392 120 M 235 309 L 255 290 M 407 308 L 388 290" stroke="#e2e98a" stroke-width="8" stroke-linecap="round"/>
       </g>`;
     case 'six-shards':
       return `<g>
         <circle cx="320" cy="205" r="147" fill="#d9ed86" opacity=".11"/>
         <path d="M 320 28 L 354 142 L 472 74 L 398 174 L 570 191 L 406 225 L 497 326 L 365 267 L 320 348 L 278 267 L 143 326 L 235 225 L 70 191 L 242 174 L 166 74 L 286 142 Z" fill="#b6dc65" opacity=".18" stroke="#d9ed8d" stroke-width="5"/>
-        <circle cx="320" cy="205" r="57" fill="#a5c85f" stroke="#4c7448" stroke-width="7"/>
-        <circle cx="320" cy="205" r="33" fill="#d4e778" opacity=".6"/>
-        <path d="M 320 164 L 328 186 L 351 190 L 333 205 L 338 229 L 320 217 L 302 229 L 307 205 L 289 190 L 312 186 Z" fill="#658b49"/>
-        ${ball(320, 205, 37, '#a9ca5c', 'surprised', prefix, 'crest')}
+        <circle cx="320" cy="205" r="39" fill="#ffd928" stroke="#59420a" stroke-width="5"/>
+        <path d="M 292 188 Q 320 163 348 188" fill="none" stroke="#fff07a" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+        ${radiationTrefoil(320, 205, 34)}
         <path d="M 177 95 L 196 130 L 159 137 Z M 465 94 L 446 131 L 484 138 Z M 155 274 L 194 260 L 185 300 Z M 488 265 L 448 257 L 461 302 Z M 312 60 L 341 83 L 307 98 Z M 302 321 L 338 307 L 326 346 Z" fill="#d6e982" stroke="#6a8a53" stroke-width="4"/>
       </g>`;
     case 'fragment-wave':
