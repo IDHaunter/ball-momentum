@@ -1,12 +1,10 @@
-```
 # THE SMILEY BELT
+
 ## Narrative Design Document — Chapter 1: The First Ten Levels
 
 **Project:** Ball Momentum  
 **Document type:** Narrative Design / Level Story Specification  
-**Scope:** Main-menu story, shared world rules, character language, and Levels 01–10  
-**Status:** Proposed narrative direction, designed around the mechanics present in the supplied project build  
-**Primary implementation principle:** Reuse existing character and physics types. Do not introduce a new enemy physics class for Chapter 1.
+**Scope:** Main-menu story, shared world rules, character language, and Levels 01–10
 
 ---
 

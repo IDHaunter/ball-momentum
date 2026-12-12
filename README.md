@@ -624,11 +624,9 @@ The wheel body can be pushed and rotated by the player, rolling stones and other
 
 Coordinates are the wheel-body centre in world pixels. `fireIntervalSeconds` controls the firing cadence; `aimSpeedRadiansPerSecond` limits the barrel traverse speed (defaults to 0.82 rad/s), so fast-moving targets can outrun the cannon's aim; `projectileSpeed` is the maximum launch speed in pixels per second; the aiming solver calculates the required launch velocity (and therefore the needed impulse for the configured projectile mass) for each shot. `maximumRange` and `maximumFlightTimeSeconds` limit the aiming solver. `destructionImpactEnergy` is the critical normal impact energy; higher values make the cannon harder to break. `mass`, `restitution` and `friction` tune how it rolls and responds to impacts. The Physics Sandbox includes a cannon on the central surface-texture gallery.
 
-
 ## Slope interaction
 
 The player can rebound from genuine impacts on inclined terrain using the surface normal, including shallow ramps and near-vertical faces. Ordinary rolling contact is not treated as a wall collision: slope rebounds require a meaningful inward normal speed (at least 14 px/s and 4% of total incoming speed), and do not receive the wall's minimum-outgoing kick. When the player is already grounded and moving uphill, the first ramp contact is treated as a transition onto the slope rather than a wall impact; the solver keeps the tangential motion and spin instead of kicking the ball back down. Grounded left/right input follows the ramp tangent, so steep ramps remain controllable instead of losing most of the input to the contact normal. Airborne impacts still rebound, including immediately after takeoff. Incline rebounds preserve the current spin; near-vertical wall impacts retain the dedicated wall response. Upward-facing slopes up to 85 degrees remain valid support surfaces. Jumps from slopes steeper than 40 degrees launch perpendicular to the surface; launch strength gradually falls with steepness, reaching 58% at 85 degrees. Flat-ground jumps retain their usual vertical direction.
-
 
 # Campaign mode and chapters
 
@@ -659,7 +657,7 @@ The current viewer uses original vector comic artwork keyed by each panel's `art
 
 The `signalAsteroid` background decoration renders a small settlement with an irregular mix of homes, pines, a watchtower, and rock outcrops around a reduced coastal lighthouse. The buildings are intentionally scattered between the upper rim and inner surface rather than arranged as a uniform perimeter ring. Its red beacon and radio-wave rings are animated; the entire decoration is visual-only and does not create physics bodies.
 
-The supplied narrative source is preserved at `docs/THE_SMILEY_BELT_CHAPTER_1_SOURCE.md` for future story, art, and level-layout work.
+The supplied narrative source is preserved at `docs/narative/chapter_01_the_smiley_belt.md` for future story, art, and level-layout work.
 
 ## Chapter 1 — The First Spark of Goodwill
 
@@ -687,7 +685,6 @@ Run the game with `npm run dev`. The visual level editor remains available separ
 The background decoration library includes `signalAsteroid`, a non-physical floating asteroid with a small distress beacon. The rock uses muted semi-transparent vector shading and a tiny, deliberately whimsical settlement made from miniature houses and pine trees reused from the existing background-art library. The beacon lamp, glow, and radio-wave rings blink/pulse through the normal background-decoration tween system; standalone directional streaks are intentionally omitted. It can be placed in any level through `backgroundDecorations` and remains behind all gameplay objects. The Home Rock level uses it as the visual distress signal instead of the former generic circle markers.
 
 Horizontal and vertical `decorations` lines may use a zero height or width respectively. Degenerate lines with both dimensions zero remain invalid; rectangles still require positive dimensions.
-
 
 ## Signal Asteroid village refinement
 
