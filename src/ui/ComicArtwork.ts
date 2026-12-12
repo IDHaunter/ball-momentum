@@ -1,146 +1,1057 @@
 import type { NarrativePanelData } from '../campaign/CampaignTypes';
 
-const ART_PALETTES: Record<string, { sky: string; glow: string; ground: string; accent: string }> = {
-  'belt-wide': { sky: '#172b45', glow: '#e5c779', ground: '#425c72', accent: '#6ed0bd' },
-  'acid-brew': { sky: '#263044', glow: '#8ee06f', ground: '#445164', accent: '#74c94b' },
-  'village-takeover': { sky: '#25354b', glow: '#f2be68', ground: '#5d6670', accent: '#d95656' },
-  'acid-king': { sky: '#101d2d', glow: '#79d36c', ground: '#304050', accent: '#477e4a' },
-  'sourworks-exterior': { sky: '#1e3341', glow: '#89dc80', ground: '#465769', accent: '#83c66a' },
-  'rad-crater': { sky: '#30313a', glow: '#b7e26c', ground: '#56575d', accent: '#a5b84f' },
-  'general-rad': { sky: '#28313b', glow: '#c4e77b', ground: '#49535b', accent: '#a5b84f' },
-  'acid-king-screen': { sky: '#111d2a', glow: '#8ad36c', ground: '#324452', accent: '#477e4a' },
+type Face = 'happy' | 'angry' | 'sad' | 'surprised' | 'nauseated' | 'mischievous' | 'worried' | 'determined';
+type Palette = {
+  sky: string;
+  horizon: string;
+  glow: string;
+  ground: string;
+  groundLight: string;
+  accent: string;
+  shadow: string;
 };
 
-function ball(cx: number, cy: number, radius: number, fill: string, face: 'happy' | 'angry' | 'sad' | 'surprised' | 'nauseated' | 'mischievous' = 'happy', accessory = ''): string {
-  const eyeY = cy - radius * 0.18;
-  const eyeRadius = Math.max(2.4, radius * 0.085);
-  const leftEyeX = cx - radius * 0.31;
-  const rightEyeX = cx + radius * 0.31;
-  let mouth = `<path d="M ${cx - radius * 0.25} ${cy + radius * 0.22} Q ${cx} ${cy + radius * 0.48} ${cx + radius * 0.25} ${cy + radius * 0.22}" fill="none" stroke="#30313a" stroke-width="${Math.max(2, radius * 0.075)}" stroke-linecap="round"/>`;
-  if (face === 'sad') mouth = `<path d="M ${cx - radius * 0.22} ${cy + radius * 0.4} Q ${cx} ${cy + radius * 0.12} ${cx + radius * 0.22} ${cy + radius * 0.4}" fill="none" stroke="#30313a" stroke-width="${Math.max(2, radius * 0.075)}" stroke-linecap="round"/>`;
-  if (face === 'angry') mouth = `<path d="M ${cx - radius * 0.2} ${cy + radius * 0.35} L ${cx + radius * 0.2} ${cy + radius * 0.35}" stroke="#30313a" stroke-width="${Math.max(2, radius * 0.09)}" stroke-linecap="round"/>`;
-  if (face === 'surprised' || face === 'nauseated') mouth = `<ellipse cx="${cx}" cy="${cy + radius * 0.31}" rx="${radius * 0.12}" ry="${radius * 0.16}" fill="#30313a"/>`;
-  const brows = face === 'angry' ? `<path d="M ${leftEyeX - 4} ${eyeY - 5} l 9 3 M ${rightEyeX - 5} ${eyeY - 2} l 9 -3" stroke="#30313a" stroke-width="${Math.max(2, radius * .07)}" stroke-linecap="round"/>` : '';
-  const glasses = accessory === 'glasses'
-    ? `<g fill="none" stroke="#3b4655" stroke-width="${Math.max(2, radius * .07)}"><circle cx="${leftEyeX}" cy="${eyeY}" r="${radius * .17}"/><circle cx="${rightEyeX}" cy="${eyeY}" r="${radius * .17}"/><path d="M ${leftEyeX + radius * .17} ${eyeY} H ${rightEyeX - radius * .17}"/></g>`
-    : '';
-  const horns = accessory === 'horns' ? `<path d="M ${cx-radius*.55} ${cy-radius*.52} l -${radius*.18} -${radius*.46} l ${radius*.39} ${radius*.2} M ${cx+radius*.55} ${cy-radius*.52} l ${radius*.18} -${radius*.46} l -${radius*.39} ${radius*.2}" fill="#b79bef" stroke="#4b3b71" stroke-width="3" stroke-linejoin="round"/>` : '';
-  const crest = accessory === 'crest' ? `<path d="M ${cx-radius*.35} ${cy-radius*.72} l ${radius*.13} -${radius*.37} l ${radius*.17} ${radius*.3} l ${radius*.2} -${radius*.33} l ${radius*.08} ${radius*.4}" fill="#81d78a" stroke="#4f8e57" stroke-width="3"/>` : '';
-  return `<g>${horns}${crest}<circle cx="${cx+2}" cy="${cy+4}" r="${radius}" fill="#07111c" opacity=".22"/><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${fill}" stroke="#263448" stroke-width="3"/><ellipse cx="${cx-radius*.28}" cy="${cy-radius*.46}" rx="${radius*.42}" ry="${radius*.16}" fill="#fff" opacity=".28"/><circle cx="${leftEyeX}" cy="${eyeY}" r="${eyeRadius}" fill="#26313d"/><circle cx="${rightEyeX}" cy="${eyeY}" r="${eyeRadius}" fill="#26313d"/>${brows}${glasses}${mouth}</g>`;
+const PALETTES: Record<string, Palette> = {
+  belt: { sky: '#10243d', horizon: '#274867', glow: '#f8c978', ground: '#344e68', groundLight: '#79958d', accent: '#6ed0bd', shadow: '#091626' },
+  home: { sky: '#172d4a', horizon: '#526b83', glow: '#ffd18a', ground: '#456b63', groundLight: '#9ebc8d', accent: '#8fd5c0', shadow: '#101c2a' },
+  village: { sky: '#1d2b45', horizon: '#4d6170', glow: '#f3bd75', ground: '#655b59', groundLight: '#b38b6c', accent: '#e16b63', shadow: '#101725' },
+  nest: { sky: '#12273f', horizon: '#55788b', glow: '#f6d69d', ground: '#536e70', groundLight: '#a3a889', accent: '#72c7b8', shadow: '#0b1828' },
+  factory: { sky: '#172b3b', horizon: '#405b64', glow: '#a0e37e', ground: '#465662', groundLight: '#82938b', accent: '#8dd36e', shadow: '#0c1824' },
+  launch: { sky: '#27334a', horizon: '#8b6557', glow: '#f3b77b', ground: '#655a55', groundLight: '#b28a68', accent: '#f1a75e', shadow: '#171c2b' },
+  static: { sky: '#211d3d', horizon: '#56517a', glow: '#b69bff', ground: '#4d4d69', groundLight: '#9990a5', accent: '#b59bff', shadow: '#120f27' },
+  beacon: { sky: '#17283e', horizon: '#53697a', glow: '#ffd58b', ground: '#425e5b', groundLight: '#8ba58a', accent: '#a8d89a', shadow: '#0b1828' },
+  cannon: { sky: '#17263d', horizon: '#53677a', glow: '#d8b98b', ground: '#4e5965', groundLight: '#94a0a4', accent: '#d6a86e', shadow: '#0b1524' },
+  rad: { sky: '#1b2935', horizon: '#64705c', glow: '#d4e879', ground: '#4e5a53', groundLight: '#9aa17a', accent: '#b7d65e', shadow: '#0b161d' },
+  outpost: { sky: '#111f2e', horizon: '#3a5a55', glow: '#a8e17a', ground: '#384d55', groundLight: '#738a78', accent: '#8bd276', shadow: '#07111b' },
+};
+
+const DEFAULT_PALETTE = PALETTES.belt;
+
+function idPart(value: string): string {
+  return value.replace(/[^a-zA-Z0-9_-]/g, '-');
 }
 
-function starField(): string {
-  const stars = [[42,38,2],[112,76,1.8],[188,30,1.5],[266,65,2.2],[342,27,1.4],[438,52,2],[526,28,1.5],[592,82,2],[72,164,1.4],[220,130,1.7],[402,152,1.5],[560,168,1.8]];
-  return stars.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff5d5" opacity=".76"/>`).join('');
+function ball(
+  cx: number,
+  cy: number,
+  radius: number,
+  fill: string,
+  face: Face = 'happy',
+  prefix = 'ball',
+  accessory: 'glasses' | 'horns' | 'crest' | 'none' = 'none',
+  tilt = 0,
+): string {
+  const key = `${idPart(prefix)}-${Math.round(cx)}-${Math.round(cy)}`;
+  const eyeY = -radius * 0.17;
+  const eyeX = radius * 0.29;
+  const eyeR = Math.max(2.5, radius * 0.1);
+  const stroke = Math.max(1.7, radius * 0.045);
+  const browWidth = Math.max(1.7, radius * 0.055);
+  let mouth = `<path d="M ${-radius * 0.25} ${radius * 0.2} Q 0 ${radius * 0.48} ${radius * 0.25} ${radius * 0.2}" fill="none" stroke="#25303c" stroke-width="${Math.max(1.9, radius * 0.065)}" stroke-linecap="round"/>`;
+  let brows = '';
+  let extras = '';
+
+  if (face === 'sad') {
+    mouth = `<path d="M ${-radius * 0.25} ${radius * 0.37} Q 0 ${radius * 0.11} ${radius * 0.25} ${radius * 0.37}" fill="none" stroke="#25303c" stroke-width="${Math.max(1.9, radius * 0.065)}" stroke-linecap="round"/>`;
+    extras = `<path d="M ${-radius * 0.39} ${-radius * 0.34} q ${radius * 0.1} ${-radius * 0.1} ${radius * 0.2} 0 M ${radius * 0.19} ${-radius * 0.34} q ${radius * 0.1} ${-radius * 0.1} ${radius * 0.2} 0" fill="none" stroke="#38404b" stroke-width="${browWidth}" stroke-linecap="round" opacity=".8"/>`;
+  } else if (face === 'angry') {
+    mouth = `<path d="M ${-radius * 0.22} ${radius * 0.33} L ${radius * 0.22} ${radius * 0.33}" fill="none" stroke="#25303c" stroke-width="${Math.max(2, radius * 0.07)}" stroke-linecap="round"/>`;
+    brows = `<path d="M ${-radius * 0.47} ${-radius * 0.39} l ${radius * 0.22} ${radius * 0.09} M ${radius * 0.25} ${-radius * 0.3} l ${radius * 0.22} ${-radius * 0.09}" fill="none" stroke="#29313d" stroke-width="${browWidth * 1.35}" stroke-linecap="round"/>`;
+  } else if (face === 'surprised') {
+    mouth = `<ellipse cx="0" cy="${radius * 0.31}" rx="${radius * 0.105}" ry="${radius * 0.15}" fill="#29313d"/>`;
+    brows = `<path d="M ${-radius * 0.43} ${-radius * 0.4} q ${radius * 0.13} ${-radius * 0.12} ${radius * 0.25} 0 M ${radius * 0.18} ${-radius * 0.4} q ${radius * 0.13} ${-radius * 0.12} ${radius * 0.25} 0" fill="none" stroke="#36404a" stroke-width="${browWidth}" stroke-linecap="round"/>`;
+  } else if (face === 'nauseated') {
+    mouth = `<path d="M ${-radius * 0.2} ${radius * 0.33} q ${radius * 0.14} ${-radius * 0.18} ${radius * 0.28} 0" fill="none" stroke="#29313d" stroke-width="${Math.max(2, radius * 0.07)}" stroke-linecap="round"/>`;
+    extras = `<circle cx="${-radius * 0.39}" cy="${radius * 0.12}" r="${radius * 0.055}" fill="#7bcf83"/><circle cx="${radius * 0.39}" cy="${radius * 0.12}" r="${radius * 0.055}" fill="#7bcf83"/>`;
+  } else if (face === 'mischievous') {
+    mouth = `<path d="M ${-radius * 0.23} ${radius * 0.24} Q ${radius * 0.02} ${radius * 0.44} ${radius * 0.27} ${radius * 0.15}" fill="none" stroke="#25303c" stroke-width="${Math.max(2, radius * 0.07)}" stroke-linecap="round"/>`;
+    brows = `<path d="M ${-radius * 0.43} ${-radius * 0.38} l ${radius * 0.22} ${-radius * 0.05} M ${radius * 0.2} ${-radius * 0.42} l ${radius * 0.22} ${radius * 0.02}" fill="none" stroke="#29313d" stroke-width="${browWidth}" stroke-linecap="round"/>`;
+  } else if (face === 'worried') {
+    mouth = `<path d="M ${-radius * 0.17} ${radius * 0.38} Q 0 ${radius * 0.28} ${radius * 0.17} ${radius * 0.38}" fill="none" stroke="#29313d" stroke-width="${Math.max(2, radius * 0.065)}" stroke-linecap="round"/>`;
+    brows = `<path d="M ${-radius * 0.42} ${-radius * 0.45} l ${radius * 0.22} ${radius * 0.1} M ${radius * 0.2} ${-radius * 0.35} l ${radius * 0.22} ${-radius * 0.1}" fill="none" stroke="#36404a" stroke-width="${browWidth}" stroke-linecap="round"/>`;
+  } else if (face === 'determined') {
+    mouth = `<path d="M ${-radius * 0.19} ${radius * 0.31} H ${radius * 0.19}" fill="none" stroke="#29313d" stroke-width="${Math.max(2, radius * 0.07)}" stroke-linecap="round"/>`;
+    brows = `<path d="M ${-radius * 0.43} ${-radius * 0.39} l ${radius * 0.22} ${radius * 0.04} M ${radius * 0.2} ${-radius * 0.35} l ${radius * 0.22} ${-radius * 0.04}" fill="none" stroke="#29313d" stroke-width="${browWidth}" stroke-linecap="round"/>`;
+  }
+
+  if (accessory === 'glasses') {
+    extras += `<g fill="none" stroke="#344456" stroke-width="${Math.max(2, radius * 0.055)}"><circle cx="${-eyeX}" cy="${eyeY}" r="${radius * 0.19}"/><circle cx="${eyeX}" cy="${eyeY}" r="${radius * 0.19}"/><path d="M ${-eyeX + radius * 0.19} ${eyeY} H ${eyeX - radius * 0.19}"/><path d="M ${-radius * 0.49} ${eyeY - 2} l ${-radius * 0.08} ${-radius * 0.02} M ${radius * 0.49} ${eyeY - 2} l ${radius * 0.08} ${-radius * 0.02}"/></g>`;
+  } else if (accessory === 'horns') {
+    extras += `<path d="M ${-radius * 0.56} ${-radius * 0.48} Q ${-radius * 0.72} ${-radius * 1.04} ${-radius * 0.21} ${-radius * 0.73} M ${radius * 0.56} ${-radius * 0.48} Q ${radius * 0.72} ${-radius * 1.04} ${radius * 0.21} ${-radius * 0.73}" fill="#c5a5ff" stroke="#563d83" stroke-width="${Math.max(2, radius * 0.065)}" stroke-linejoin="round"/>`;
+  } else if (accessory === 'crest') {
+    extras += `<path d="M ${-radius * 0.43} ${-radius * 0.68} l ${radius * 0.12} ${-radius * 0.33} l ${radius * 0.28} ${radius * 0.22} l ${radius * 0.2} ${-radius * 0.32} l ${radius * 0.2} ${radius * 0.43}" fill="#9bd46d" stroke="#3f744c" stroke-width="${Math.max(2, radius * 0.06)}" stroke-linejoin="round"/>`;
+  }
+
+  return `
+    <g transform="translate(${cx} ${cy}) rotate(${tilt})">
+      <defs><radialGradient id="${key}-body" cx="29%" cy="22%" r="82%"><stop offset="0" stop-color="${fill}"/><stop offset=".63" stop-color="${fill}"/><stop offset="1" stop-color="#102033"/></radialGradient></defs>
+      <ellipse cx="4" cy="${radius * 0.91}" rx="${radius * 0.82}" ry="${radius * 0.2}" fill="#061321" opacity=".34"/>
+      ${accessory === 'horns' || accessory === 'crest' ? extras : ''}
+      <circle r="${radius}" fill="#071320" opacity=".26" transform="translate(3 5)"/>
+      <circle r="${radius}" fill="url(#${key}-body)" stroke="#24364a" stroke-width="${stroke * 1.55}"/>
+      <circle r="${radius - stroke * 1.6}" fill="none" stroke="#fff8e6" stroke-opacity=".2" stroke-width="${Math.max(1, radius * 0.025)}"/>
+      <path d="M ${-radius * 0.76} ${-radius * 0.34} Q ${-radius * 0.4} ${-radius * 0.9} ${radius * 0.13} ${-radius * 0.8}" fill="none" stroke="#fff" stroke-width="${Math.max(2, radius * 0.12)}" stroke-linecap="round" opacity=".27"/>
+      <ellipse cx="${-radius * 0.53}" cy="${radius * 0.12}" rx="${radius * 0.13}" ry="${radius * 0.07}" fill="#f58a85" opacity=".17"/>
+      <ellipse cx="${radius * 0.53}" cy="${radius * 0.12}" rx="${radius * 0.13}" ry="${radius * 0.07}" fill="#f58a85" opacity=".17"/>
+      <g>
+        <ellipse cx="${-eyeX}" cy="${eyeY}" rx="${eyeR * 1.15}" ry="${eyeR * 1.35}" fill="#fffaf0"/>
+        <ellipse cx="${eyeX}" cy="${eyeY}" rx="${eyeR * 1.15}" ry="${eyeR * 1.35}" fill="#fffaf0"/>
+        <circle cx="${-eyeX + radius * 0.035}" cy="${eyeY + radius * 0.025}" r="${eyeR * 0.68}" fill="#1e2b38"/>
+        <circle cx="${eyeX + radius * 0.035}" cy="${eyeY + radius * 0.025}" r="${eyeR * 0.68}" fill="#1e2b38"/>
+        <circle cx="${-eyeX + radius * 0.015}" cy="${eyeY - radius * 0.005}" r="${eyeR * 0.22}" fill="#fff"/>
+        <circle cx="${eyeX + radius * 0.015}" cy="${eyeY - radius * 0.005}" r="${eyeR * 0.22}" fill="#fff"/>
+      </g>
+      ${brows}${mouth}
+      ${accessory === 'glasses' ? extras : ''}
+      ${accessory === 'none' ? '' : '<path d="M 0 0" fill="none"/>'}
+    </g>`;
 }
 
-function house(x: number, y: number, scale = 1): string {
-  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="M -31 0 L 0 -29 L 32 0 V 39 H -31 Z" fill="#d5a77d" stroke="#573f3e" stroke-width="4"/><path d="M -39 1 L 0 -39 L 40 1" fill="none" stroke="#7c4c49" stroke-width="10" stroke-linejoin="round"/><rect x="-8" y="14" width="16" height="25" rx="3" fill="#394c61"/><rect x="-24" y="9" width="9" height="10" rx="2" fill="#ffdd87"/></g>`;
+function stars(prefix: string, count = 18, offset = 0): string {
+  const points = [
+    [28, 38, 1.6], [84, 94, 1.2], [142, 29, 1.8], [204, 68, 1.1], [271, 34, 1.5], [338, 83, 1.3], [405, 30, 1.8], [474, 72, 1.2], [552, 36, 1.6], [612, 112, 1.1],
+    [55, 174, 1.1], [165, 135, 1.4], [262, 168, 1], [374, 142, 1.2], [489, 164, 1.2], [592, 208, 1], [104, 232, 1], [328, 220, 1.1], [520, 250, 1],
+  ];
+  return points.slice(0, count).map(([x, y, r], index) => {
+    const twinkle = index % 4 === 0 ? `<path d="M ${x - 3} ${y} H ${x + 3} M ${x} ${y - 3} V ${y + 3}" stroke="#fff4d7" stroke-width=".7" opacity=".55"/>` : '';
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff4db" opacity="${0.38 + ((index + offset) % 4) * 0.12}"/>${twinkle}`;
+  }).join('');
 }
 
-function rocket(x: number, y: number, scale = 1): string {
-  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="M 0 -61 C 35 -40 31 16 0 42 C -31 16 -35 -40 0 -61 Z" fill="#e6e9ed" stroke="#35455a" stroke-width="4"/><path d="M -23 14 L -43 43 L -12 35 M 23 14 L 43 43 L 12 35" fill="#e16b58" stroke="#773e43" stroke-width="4"/><circle cx="0" cy="-7" r="11" fill="#65c8e8" stroke="#34546b" stroke-width="4"/><path d="M -10 42 L -5 61 L 0 49 L 6 65 L 11 42" fill="#f5b942"/></g>`;
+function distantPlanet(x: number, y: number, r: number, color: string): string {
+  return `<g opacity=".7"><circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><path d="M ${x - r * 0.82} ${y - r * 0.12} Q ${x} ${y - r * 0.52} ${x + r * 0.75} ${y - r * 0.05}" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="${Math.max(2, r * 0.12)}"/><circle cx="${x - r * 0.3}" cy="${y + r * 0.2}" r="${r * 0.12}" fill="#10243d" opacity=".17"/></g>`;
 }
 
-function cannon(x: number, y: number): string {
-  return `<g transform="translate(${x} ${y})"><circle cx="0" cy="10" r="27" fill="#5b6571" stroke="#253447" stroke-width="4"/><circle cx="-7" cy="4" r="5" fill="#eef2f6"/><path d="M 10 -8 L 69 -32 L 77 -12 L 18 10 Z" fill="#9a7e58" stroke="#473e3b" stroke-width="5"/><circle cx="-1" cy="-1" r="3" fill="#26313d"/></g>`;
+function asteroid(x: number, y: number, scale: number, fill: string, top = '#8ea59b'): string {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <path d="M -96 -8 L -72 -39 L -28 -55 L 12 -51 L 64 -28 L 93 1 L 80 37 L 37 53 L -22 49 L -77 28 Z" fill="${fill}" stroke="#142438" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M -72 -37 L -28 -55 L 12 -51 L 64 -28 L 44 -12 L -1 -4 L -51 -13 Z" fill="${top}" opacity=".75"/>
+    <path d="M -77 9 L -43 -3 L -30 16 L -47 30 M 18 21 L 42 3 L 67 15" fill="none" stroke="#d5ded0" stroke-opacity=".16" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="-18" cy="23" r="9" fill="#182c40" opacity=".2"/><circle cx="54" cy="-4" r="6" fill="#172b3c" opacity=".2"/>
+  </g>`;
 }
 
-function drawExtra(art: string): string {
+function terrain(p: Palette, variant: 'ledge' | 'rolling' | 'ridge' | 'industrial' = 'ledge'): string {
+  const shapes = {
+    ledge: 'M 0 294 Q 86 274 154 285 Q 237 297 301 276 Q 380 256 448 283 Q 535 311 640 278 V 360 H 0 Z',
+    rolling: 'M 0 305 Q 70 263 150 280 Q 235 299 309 270 Q 404 247 475 281 Q 562 315 640 270 V 360 H 0 Z',
+    ridge: 'M 0 314 L 89 278 L 151 290 L 225 246 L 308 279 L 390 229 L 475 276 L 556 245 L 640 284 V 360 H 0 Z',
+    industrial: 'M 0 310 L 72 275 L 148 289 L 215 264 L 291 281 L 365 250 L 448 279 L 534 258 L 640 292 V 360 H 0 Z',
+  };
+  return `<path d="${shapes[variant]}" fill="${p.ground}" stroke="#14263a" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 0 307 Q 90 280 161 292 T 309 280 T 474 290 T 640 284" fill="none" stroke="${p.groundLight}" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+    <path d="M 0 338 Q 132 318 250 338 T 500 329 T 640 337 V 360 H 0 Z" fill="#101b2a" opacity=".24"/>
+    <g fill="#d5dfcf" opacity=".23"><path d="M 76 286 l 13 -15 l 7 15 Z"/><path d="M 422 277 l 12 -17 l 8 17 Z"/><path d="M 576 285 l 12 -13 l 7 13 Z"/></g>`;
+}
+
+function house(x: number, y: number, scale = 1, mood: 'warm' | 'dark' = 'warm'): string {
+  const window = mood === 'warm' ? '#ffd98d' : '#425365';
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <ellipse cx="0" cy="42" rx="48" ry="10" fill="#071321" opacity=".3"/>
+    <path d="M -34 -2 L -28 -20 L 0 -43 L 35 -17 L 33 37 L -34 37 Z" fill="#d6ab81" stroke="#503f43" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -42 -17 L -1 -53 L 44 -17 L 35 -11 L 0 -40 L -34 -10 Z" fill="#995d58" stroke="#4c3a43" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M -28 -16 L -1 -39 L 27 -17" fill="none" stroke="#e9c09a" stroke-width="3" opacity=".58"/>
+    <rect x="-8" y="8" width="17" height="29" rx="3" fill="#47596a" stroke="#624b46" stroke-width="3"/>
+    <rect x="-25" y="-1" width="12" height="13" rx="2" fill="${window}" stroke="#76574b" stroke-width="3"/>
+    <rect x="15" y="-2" width="11" height="13" rx="2" fill="${window}" stroke="#76574b" stroke-width="3"/>
+    <path d="M -32 37 H 34" stroke="#443d43" stroke-width="5" stroke-linecap="round"/>
+    <path d="M -18 -27 l 13 -11 l 10 8" fill="none" stroke="#fff0cc" stroke-width="3" opacity=".26"/>
+  </g>`;
+}
+
+function rocket(x: number, y: number, scale = 1, flame = false): string {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    ${flame ? '<path d="M -12 54 Q -30 88 -8 112 Q 0 95 8 118 Q 27 82 12 54 Z" fill="#ffb34e" opacity=".95"/><path d="M -5 58 Q -14 84 1 98 Q 13 79 5 58 Z" fill="#fff0ac"/>' : ''}
+    <path d="M 0 -76 C 37 -49 39 13 0 59 C -39 13 -37 -49 0 -76 Z" fill="#e6edf2" stroke="#35485c" stroke-width="5"/>
+    <path d="M 0 -72 C 18 -45 24 -7 17 20 L 0 46 L -17 20 C -24 -8 -18 -45 0 -72 Z" fill="#f9f0df" opacity=".62"/>
+    <path d="M -25 17 L -53 56 L -13 45 L -6 33 M 25 17 L 53 56 L 13 45 L 6 33" fill="#df685b" stroke="#733f47" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M -11 43 L -7 69 L 0 55 L 8 71 L 12 43" fill="#f0aa51" stroke="#8f5b48" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="0" cy="-14" r="14" fill="#6fc5dc" stroke="#344f67" stroke-width="5"/>
+    <circle cx="-4" cy="-19" r="4" fill="#f4ffff" opacity=".8"/>
+    <path d="M -6 -56 Q 0 -65 7 -57" stroke="#fff" stroke-width="3" opacity=".65" fill="none"/>
+    <path d="M -21 9 L -29 30 M 21 9 L 29 30" stroke="#9caebb" stroke-width="3" opacity=".8"/>
+  </g>`;
+}
+
+function like(cx: number, cy: number, scale = 1): string {
+  return `<g transform="translate(${cx} ${cy}) scale(${scale}) rotate(-9)"><path d="M -2 14 C -18 1 -31 -7 -28 -20 C -25 -32 -8 -32 0 -17 C 8 -32 25 -32 28 -20 C 31 -7 18 1 2 14 Z" fill="#7fd6bd" stroke="#285e63" stroke-width="3"/><path d="M -13 -18 Q -7 -27 -1 -18" stroke="#fff" stroke-width="3" opacity=".7" fill="none" stroke-linecap="round"/></g>`;
+}
+
+function balloon(cx: number, cy: number, fill: string, scale = 1): string {
+  return `<g transform="translate(${cx} ${cy}) scale(${scale})"><path d="M 0 27 Q -4 40 -1 56" stroke="#d6e5ec" stroke-width="2" fill="none"/><path d="M 0 31 C -31 12 -26 -23 -7 -28 C 7 -34 28 -17 23 5 C 20 18 11 27 0 31 Z" fill="${fill}" stroke="#364b61" stroke-width="3"/><ellipse cx="-9" cy="-13" rx="6" ry="11" fill="#fff" opacity=".37" transform="rotate(-22 -9 -13)"/><path d="M -3 31 l 4 5 l 4 -5" fill="${fill}" stroke="#364b61" stroke-width="2"/></g>`;
+}
+
+function cage(x: number, y: number, width: number, height: number, prefix: string, captive = true): string {
+  const bars = Array.from({ length: 6 }, (_, index) => {
+    const bx = x + 17 + index * ((width - 34) / 5);
+    return `<path d="M ${bx} ${y + 9} V ${y + height - 8}" stroke="#d3b587" stroke-width="7" stroke-linecap="round"/>`;
+  }).join('');
+  return `<g>
+    <rect x="${x + 7}" y="${y + 8}" width="${width}" height="${height}" rx="11" fill="#071422" opacity=".3"/>
+    <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="11" fill="#ae885f" fill-opacity=".16" stroke="#d1ad7d" stroke-width="8"/>
+    <path d="M ${x + 8} ${y + 17} H ${x + width - 8} M ${x + 8} ${y + height - 15} H ${x + width - 8}" stroke="#f1d3a7" stroke-width="4" opacity=".52"/>
+    ${captive ? ball(x + width * 0.51, y + height * 0.63, Math.min(height * 0.25, width * 0.17), '#d8c8a9', 'sad', prefix, 'glasses') : ''}
+    ${bars}
+    <path d="M ${x + 5} ${y + height - 1} H ${x + width - 5}" stroke="#6e594a" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="${x + width - 16}" cy="${y + height * 0.54}" r="4" fill="#f1d59d"/>
+  </g>`;
+}
+
+function smallCrystals(x: number, y: number, color: string): string {
+  return `<g fill="${color}" opacity=".65"><path d="M ${x} ${y} l 7 -19 l 6 19 Z"/><path d="M ${x + 13} ${y + 2} l 5 -12 l 6 12 Z"/><path d="M ${x - 10} ${y + 3} l 4 -9 l 5 9 Z"/></g>`;
+}
+
+function smoke(x: number, y: number, color = '#b7c8c0'): string {
+  return `<path d="M ${x} ${y} C ${x - 18} ${y - 18} ${x + 18} ${y - 30} ${x + 2} ${y - 46} C ${x - 14} ${y - 61} ${x + 16} ${y - 71} ${x + 19} ${y - 86}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" opacity=".42"/>`;
+}
+
+function statue(x: number, y: number, scale: number, lit: boolean, prefix: string): string {
+  const key = `${idPart(prefix)}-beacon-${Math.round(x)}-${Math.round(y)}`;
+  const tentacles = [
+    { path: 'M -17 -99 C -27 -82 -38 -49 -37 -22', color: '#376b69', light: '#9bc8bd', suckers: [[-23, -78], [-30, -61], [-35, -44]] },
+    { path: 'M -11 -99 C -20 -80 -28 -48 -25 -22', color: '#548d87', light: '#9bc8bd', suckers: [[-16, -77], [-22, -59], [-25, -42]] },
+    { path: 'M -4 -99 C -9 -77 -16 -47 -15 -22', color: '#659f98', light: '#b2d8ca', suckers: [[-8, -76], [-13, -58], [-15, -41]] },
+    { path: 'M 4 -99 C 12 -77 18 -48 16 -22', color: '#548d87', light: '#9bc8bd', suckers: [[8, -76], [14, -58], [16, -41]] },
+    { path: 'M 11 -99 C 24 -80 31 -48 28 -22', color: '#659f98', light: '#b2d8ca', suckers: [[17, -77], [25, -59], [28, -42]] },
+    { path: 'M 17 -99 C 31 -82 43 -49 38 -22', color: '#376b69', light: '#9bc8bd', suckers: [[24, -78], [34, -60], [38, -43]] },
+  ].map((arm) => `
+    <path d="${arm.path}" fill="none" stroke="#304b57" stroke-width="13" stroke-linecap="round"/>
+    <path d="${arm.path}" fill="none" stroke="${arm.color}" stroke-width="9" stroke-linecap="round"/>
+    <path d="${arm.path}" fill="none" stroke="${arm.light}" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>
+    ${arm.suckers.map(([sx, sy]) => `<circle cx="${sx}" cy="${sy}" r="1.45" fill="#b9d9c9"/>`).join('')}
+  `).join('');
+  const face = lit
+    ? `<path d="M -8 -111 Q 0 -101 8 -111 Q 7 -99 0 -99 Q -7 -99 -8 -111 Z" fill="#493d50" stroke="#304b57" stroke-width="1.5"/><path d="M -4 -109 L -1 -103 H 1 L 4 -109" fill="#fff0cf" stroke="#304b57" stroke-width=".7"/>`
+    : `<path d="M -8 -105 Q 0 -113 8 -105" fill="none" stroke="#2f5a5a" stroke-width="2.6" stroke-linecap="round"/>`;
+  const brows = lit
+    ? `<path d="M -16 -132 q 6 -4 12 -1 M 4 -133 q 6 -3 12 1" fill="none" stroke="#2f5a5a" stroke-width="1.7" stroke-linecap="round"/>`
+    : `<path d="M -17 -133 l 7 -3 l 6 3 M 4 -133 l 6 -3 l 7 3" fill="none" stroke="#2f5a5a" stroke-width="2.1" stroke-linecap="round"/>`;
+  const torch = lit
+    ? `<path d="M -41 -172 C -58 -194 -41 -210 -38 -224 C -19 -204 -21 -187 -41 -172 Z" fill="#ff922f" stroke="#9b5838" stroke-width="2.2"/><path d="M -40 -178 C -48 -193 -38 -201 -35 -207 C -27 -194 -31 -184 -40 -178 Z" fill="#ffd95e"/><path d="M -39 -182 Q -42 -194 -36 -199" fill="none" stroke="#fff8bd" stroke-width="2" stroke-linecap="round"/>`
+    : `<path d="M -41 -171 C -52 -184 -32 -193 -40 -206 M -44 -170 C -34 -184 -49 -193 -43 -199 M -36 -171 C -28 -181 -38 -189 -33 -196" fill="none" stroke="#aab9b2" stroke-width="2.4" stroke-linecap="round" opacity=".66"/>`;
+  const bird = lit
+    ? `<g transform="translate(45 -180) rotate(-17)">
+         <path d="M -4 0 Q -19 -17 -22 -4 Q -14 2 -7 5 M 4 -1 Q 18 -18 21 -5 Q 13 3 6 5" fill="#2388a9" stroke="#17384b" stroke-width="1.7"/>
+         <circle cx="0" cy="3" r="9.2" fill="#f0d99a" stroke="#17384b" stroke-width="1.8"/>
+         <ellipse cx="1" cy="5" rx="5.4" ry="4.2" fill="#f4d69a"/>
+         <path d="M -3 -5 l -2 -8 l 5 5 l 4 -6 l 2 9" fill="#f3c34e" stroke="#17384b" stroke-width="1.2"/>
+         <circle cx="4" cy="-1" r="1.8" fill="#fffdf2"/><circle cx="4.6" cy="-.7" r=".8" fill="#172c3d"/>
+         <path d="M 8 2 l 7 2 l -7 2 Z" fill="#f5a43b" stroke="#75442c" stroke-width=".8"/>
+         <path d="M -4 10 l -1 4 m 5 -4 l 2 4" stroke="#b96e32" stroke-width="1.5" stroke-linecap="round"/>
+       </g>
+       <path d="M 19 -190 q 12 -9 20 -3 M 22 -175 q 13 -4 19 3" fill="none" stroke="#fff0bd" stroke-width="1.8" stroke-dasharray="3 4" opacity=".7"/>`
+    : `<g transform="translate(0 -30)">
+         <path d="M -5 1 Q -17 -8 -19 0 Q -11 5 -6 6 M 4 0 Q 15 -9 17 0 Q 11 5 5 6" fill="#2388a9" stroke="#17384b" stroke-width="1.3"/>
+         <circle r="8.5" fill="#f0d99a" stroke="#17384b" stroke-width="1.6"/>
+         <ellipse cx="1" cy="3" rx="5" ry="4" fill="#f4d69a"/>
+         <path d="M -3 -7 l -2 -6 l 5 3 l 4 -5 l 2 8" fill="#f3c34e" stroke="#17384b" stroke-width="1.1"/>
+         <circle cx="3.6" cy="-2" r="1.8" fill="#fffdf2"/><circle cx="4" cy="-1.6" r=".8" fill="#172c3d"/>
+         <path d="M 7 1 l 7 2 l -7 2 Z" fill="#f5a43b" stroke="#75442c" stroke-width=".8"/>
+         <path d="M -3 8 v 3 m 5 -3 l 1 3" stroke="#b96e32" stroke-width="1.4" stroke-linecap="round"/>
+       </g>`;
+
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <ellipse cx="0" cy="2" rx="47" ry="8" fill="#081625" opacity=".28"/>
+    <g transform="scale(.75 1)">
+      <path d="M -40 -22 L -37 -4 L -31 0 H 31 L 37 -4 L 40 -22 Z" fill="#6d7069" stroke="#304b57" stroke-width="2.2"/>
+      <path d="M -36 -21 L -33 -6 H 33 L 36 -21 Z" fill="#9a9587" stroke="#304b57" stroke-width="1.4"/>
+      <path d="M -31 -18 H 31" stroke="#e0d4bd" stroke-width="1.5" opacity=".85"/>
+      <path d="M -35 -4 H 35 L 40 0 H -40 Z" fill="#c3bba6" stroke="#304b57" stroke-width="1.8"/>
+      ${tentacles}
+      <path d="M -20 -101 L -13 -108 L 0 -111 L 13 -108 L 20 -101 L 13 -92 L 0 -95 L -13 -92 Z" fill="#548d87" stroke="#304b57" stroke-width="2"/>
+      <path d="M -15 -104 Q 0 -98 15 -104" fill="none" stroke="#9bc8bd" stroke-width="1.8"/>
+      <path d="M -15 -109 C -28 -117 -36 -133 -37 -145" fill="none" stroke="#304b57" stroke-width="12" stroke-linecap="round"/>
+      <path d="M -15 -109 C -28 -117 -36 -133 -37 -145" fill="none" stroke="#548d87" stroke-width="8" stroke-linecap="round"/>
+      <path d="M -40 -143 L -41 -159 L -43 -171 M -43 -159 l 5 -1 M -46 -166 l 7 -1" fill="none" stroke="#654b3f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M -47 -166 l 8 0 M -49 -171 l 12 0" stroke="#e7bd58" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M -51 -174 L -48 -168 L -38 -168 L -35 -174 L -40 -172 L -43 -176 L -47 -172 Z" fill="#b88639" stroke="#304b57" stroke-width="1.3"/>
+      <path d="M -48 -173 L -43 -175 L -38 -173" fill="none" stroke="#ffdf8a" stroke-width="1.2"/>
+      ${torch}
+      <path d="M 15 -119 C 24 -123 30 -122 37 -119" fill="none" stroke="#304b57" stroke-width="10" stroke-linecap="round"/>
+      <path d="M 15 -119 C 24 -123 30 -122 37 -119" fill="none" stroke="#548d87" stroke-width="6.8" stroke-linecap="round"/>
+      <g transform="translate(66 -119) scale(.82 ${lit ? '.82' : '-.82'})">
+        <path d="M -35 -8 H -17 Q -11 -8 -10 -13 Q -9 -22 -4 -25 Q 2 -28 6 -23 Q 8 -19 5 -13 L 7 -11 Q 18 -13 22 -7 Q 26 -3 22 1 Q 25 6 20 10 Q 15 14 8 11 L -8 8 H -35 Z" fill="#659f98" stroke="#304b57" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M -36 -9 H -27 V 9 H -36 Z" fill="#e7bd58" stroke="#304b57" stroke-width="1.5"/>
+        <path d="M -34 -7 V 7" stroke="#ffdf8a" stroke-width="1.2"/>
+        <path d="M 15 -7 q 4 1 5 4 M 16 -1 q 4 1 5 4 M 13 5 q 4 1 5 4" stroke="#2f5a5a" stroke-width="1.2" fill="none" opacity=".8"/>
+        <path d="M -7 -23 Q -2 -26 2 -23" fill="none" stroke="#9bc8bd" stroke-width="1.5"/>
+      </g>
+      <circle cx="0" cy="-119" r="27.5" fill="#376b69" stroke="#304b57" stroke-width="2.5"/>
+      <circle cx="0" cy="-119" r="26" fill="#659f98" stroke="#304b57" stroke-width="1.8"/>
+      <ellipse cx="-8" cy="-132" rx="9.5" ry="4.5" fill="#9bc8bd" opacity=".5"/>
+      <g fill="#493d50" stroke="#304b57" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M -25 -135 L -31 -149 L -23 -147 L -20 -159 L -13 -147 L -9 -164 L -3 -148 L 3 -165 L 9 -147 L 16 -158 L 18 -145 L 26 -149 L 22 -134 Z"/>
+      </g>
+      <path d="M -24 -133 Q 0 -142 24 -133" fill="none" stroke="#b88639" stroke-width="4.1" stroke-linecap="round"/>
+      <path d="M -22 -134 Q 0 -141 22 -134" fill="none" stroke="#ffdf8a" stroke-width="1.1"/>
+      <g fill="#ffdf8a"><circle cx="-15" cy="-137" r="1.25"/><circle cx="-7" cy="-139" r="1.25"/><circle cx="1" cy="-139" r="1.25"/><circle cx="9" cy="-138" r="1.25"/><circle cx="17" cy="-136" r="1.25"/></g>
+      <ellipse cx="-9" cy="-121" rx="6.3" ry="7" fill="#f2e5bf" stroke="#304b57" stroke-width="1.1"/>
+      <ellipse cx="9" cy="-121" rx="6.3" ry="7" fill="#f2e5bf" stroke="#304b57" stroke-width="1.1"/>
+      <circle cx="-8.6" cy="-120" r="2.65" fill="#2f5a5a"/><circle cx="9.4" cy="-120" r="2.65" fill="#2f5a5a"/>
+      <circle cx="-9.5" cy="-121" r=".9" fill="#fff"/><circle cx="8.5" cy="-121" r=".9" fill="#fff"/>
+      ${brows}${face}
+    </g>
+    ${bird}
+  </g>`;
+}
+
+function bird(x: number, y: number, scale: number, pose: 'wide' | 'soar' | 'alert' = 'wide'): string {
+  const wingRaise = pose === 'soar' ? -1 : pose === 'alert' ? -0.78 : -0.5;
+  const beak = pose === 'alert'
+    ? `<path d="M 26 -2 L 43 2 L 28 7 Z" fill="#f29a32" stroke="#75442c" stroke-width="2"/><path d="M 27 7 L 41 10 L 28 11 Z" fill="#d96b27" stroke="#75442c" stroke-width="1.6"/>`
+    : `<path d="M 26 -3 L 43 2 L 27 6 Z" fill="#f5a43b" stroke="#75442c" stroke-width="2"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${scale * 0.84})">
+    <ellipse cx="3" cy="26" rx="35" ry="7" fill="#081522" opacity=".25"/>
+    <path d="M -12 7 L -36 2 L -28 15 L -13 13 Z" fill="#2388a9" stroke="#17384b" stroke-width="2.4"/>
+    <path d="M -13 9 L -43 13 L -28 22 L -9 15 Z" fill="#f1bd4f" stroke="#17384b" stroke-width="2.2"/>
+    <path d="M -11 9 L -38 25 L -18 24 L -6 15 Z" fill="#45bcd0" stroke="#17384b" stroke-width="2.2"/>
+    <g transform="translate(-5 -7) rotate(${wingRaise * 40})">
+      <path d="M 0 7 Q -15 -13 -30 -42 Q -15 -49 -7 -34 Q -5 -52 8 -44 Q 15 -56 21 -36 Q 33 -39 31 -15 Q 23 -4 10 13 Z" fill="#187b9c" stroke="#155d7a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M -4 3 Q -18 -14 -26 -38 M 1 0 Q -5 -21 8 -41 M 8 7 Q 14 -14 26 -31" fill="none" stroke="#55c8d7" stroke-width="2.1" stroke-linecap="round" opacity=".85"/>
+    </g>
+    <g transform="translate(2 5) rotate(${pose === 'soar' ? -12 : 12})">
+      <path d="M 0 4 Q 13 -20 34 -35 Q 45 -25 32 -9 Q 47 -8 43 8 Q 36 21 17 22 Z" fill="#45bcd0" stroke="#176b88" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M 6 7 Q 22 -7 37 -25 M 13 13 Q 29 5 42 2 M 18 17 Q 34 15 38 14" fill="none" stroke="#9ce4e4" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <ellipse cx="1.8" cy="6.6" rx="31.2" ry="25.9" fill="#102e40" opacity=".22"/>
+    <ellipse cx="0" cy="1.5" rx="30.5" ry="25.4" fill="#2388a9" stroke="#17384b" stroke-width="3"/>
+    <ellipse cx="-3.8" cy="-2.2" rx="25.7" ry="19.7" fill="#36b0c8"/>
+    <ellipse cx="-5.8" cy="-9" rx="14.7" ry="6.5" fill="#8edbe0" opacity=".5"/>
+    <ellipse cx="7" cy="8.8" rx="18.9" ry="16.7" fill="#f4d69a"/>
+    <path d="M 1 9 l -2 5 M 9 10 l -2 5 M 17 9 l -2 5" stroke="#b5e9df" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>
+    <g>
+      <ellipse cx="5.8" cy="-9.9" rx="8.4" ry="9.8" fill="#fffdf2" stroke="#17384b" stroke-width="1.7"/>
+      <ellipse cx="19" cy="-6.6" rx="7.2" ry="8.4" fill="#fffdf2" stroke="#17384b" stroke-width="1.7"/>
+      <circle cx="7" cy="-8.8" r="3.8" fill="#172c3d"/><circle cx="20.2" cy="-5.8" r="3.3" fill="#172c3d"/>
+      <circle cx="5.9" cy="-10.3" r="1.1" fill="#fff"/><circle cx="18.9" cy="-7.1" r="1" fill="#fff"/>
+      <path d="M -2 -21 L 6 -23.5 L 14 -21 M 14 -17.5 L 20 -18.5 L 26 -15" fill="none" stroke="#243746" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    ${beak}
+    <path d="M 2 -18 L 0 -29 L 7 -20 L 10 -26 L 14 -17 Z" fill="#f3c34e" stroke="#17384b" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M -12 21 L -13 28 L -21 30 M 8 24 L 10 30 L 17 31" fill="none" stroke="#b96e32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+}
+
+function cannon(x: number, y: number, scale = 1, aim = 0): string {
+  const spokes = Array.from({ length: 10 }, (_, index) => {
+    const angle = (index * Math.PI) / 5 + Math.PI / 10;
+    const x1 = Math.cos(angle) * 9;
+    const y1 = Math.sin(angle) * 9;
+    const x2 = Math.cos(angle) * 29;
+    const y2 = Math.sin(angle) * 29;
+    return `<path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)}" stroke="#653a25" stroke-width="4.2" stroke-linecap="round"/>`;
+  }).join('');
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <ellipse cx="7" cy="45" rx="49" ry="12" fill="#081522" opacity=".32"/>
+    <g transform="translate(5 -17) rotate(${aim})">
+      <path d="M -8 -10.8 L 51 -8.2 L 69 -9.5 L 73 -7.5 L 73 7.5 L 69 9.5 L 51 8.2 L -8 10.8 Z" fill="#151c1e"/>
+      <path d="M -5 -8.1 L 50 -6.4 L 68 -7.3 L 70 -5.8 L 70 5.8 L 68 7.3 L 50 6.4 L -5 8.1 Z" fill="#40584d" stroke="#17221e" stroke-width="1.6"/>
+      <path d="M 3 -6.4 L 39 -5.2 L 45 -5.1 L 11 -4.1 Z" fill="#82968a" opacity=".88"/>
+      <rect x="6" y="-10.4" width="5" height="20.8" rx="1.6" fill="#b88e50"/>
+      <rect x="58" y="-9.9" width="7" height="19.8" rx="1.8" fill="#d0a361"/>
+      <path d="M 60 -8.8 V 8.8 M 67.5 -7.8 V 7.8" stroke="#553b27" stroke-width="1"/>
+      <path d="M 67.5 -7.8 V 7.8" stroke="#e2bc76" stroke-width="1.6"/>
+      <rect x="70.2" y="-4.4" width="2.4" height="8.8" rx="1" fill="#080d0f"/>
+    </g>
+    <circle r="42" fill="#252b30" stroke="#11171b" stroke-width="3.2"/>
+    <circle r="36.5" fill="#8c542f" stroke="#d1a05a" stroke-width="2.2"/>
+    <circle cx="-1" cy="-1.5" r="31.7" fill="#b77843"/>
+    <circle cx="-7" cy="-10" r="21" fill="#d19a58" opacity=".42"/>
+    ${spokes}
+    <circle r="29.8" fill="none" stroke="#e0b476" stroke-width="1.2" opacity=".78"/>
+    <circle r="12.5" fill="#543322"/><circle r="9.5" fill="#d7ad69" stroke="#684326" stroke-width="1.8"/>
+    <circle cx="-2.4" cy="-3" r="2.4" fill="#f0cd88" opacity=".85"/>
+    <g fill="#e3bd79">${Array.from({ length: 8 }, (_, index) => {
+      const a = index * Math.PI / 4;
+      return `<circle cx="${(Math.cos(a) * 34).toFixed(2)}" cy="${(Math.sin(a) * 34).toFixed(2)}" r="1.45"/>`;
+    }).join('')}</g>
+    <circle cx="10" cy="-18" r="10.2" fill="#3c2a20" stroke="#211c19" stroke-width="1.8"/>
+    <circle cx="10" cy="-18" r="7.1" fill="#b98549" stroke="#f0c77d" stroke-width="1.2"/>
+    <circle cx="10" cy="-18" r="3.2" fill="#503425"/><circle cx="8.2" cy="-20" r="1.35" fill="#f0cd88"/>
+    <g>
+      <path d="M -12 -24 L -12.5 -47 L -13 -54" fill="none" stroke="#302a25" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M -12 -24 L -12.5 -47 L -13 -54" fill="none" stroke="#92754c" stroke-width="6.8" stroke-linecap="round"/>
+      <path d="M -13.1 -27 L -13.1 -43 M -11.5 -48 L -14.8 -55" fill="none" stroke="#e1c48b" stroke-width="1.8" opacity=".85"/>
+      <circle cx="-12.2" cy="-45.8" r="6.1" fill="#332820"/><circle cx="-12.2" cy="-45.8" r="4.4" fill="#c49b5c"/><circle cx="-12.2" cy="-45.8" r="2.4" fill="#5e4932"/>
+      <circle cx="-12.1" cy="-27.8" r="5.6" fill="#332820"/><circle cx="-12.1" cy="-27.8" r="3.9" fill="#d2ab6e"/><circle cx="-12.1" cy="-27.8" r="2.1" fill="#4c3828"/>
+      <circle cx="-13" cy="-69" r="12.6" fill="#3d2c22"/><circle cx="-13" cy="-69" r="11.5" fill="#d6ad6b"/>
+      <circle cx="-13" cy="-69.3" r="9.5" fill="#fdf8e8" stroke="#6a4b35" stroke-width="1.2"/>
+      <circle cx="-9.2" cy="-68.4" r="5.1" fill="#23526a"/><circle cx="-8.5" cy="-68.1" r="3.3" fill="#101b23"/>
+      <circle cx="-11" cy="-70.3" r="1.8" fill="#fff"/><circle cx="-6.4" cy="-66.5" r=".8" fill="#fff" opacity=".65"/>
+      <path d="M -20.5 -79.5 L -7.5 -80.7" stroke="#533b2a" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  </g>`;
+}
+
+function bot(x: number, y: number, scale: number): string {
+  const key = `comic-patrol-${Math.round(x)}-${Math.round(y)}`;
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <defs><radialGradient id="${key}-shell" cx="31%" cy="23%" r="82%"><stop offset="0" stop-color="#ffdce7"/><stop offset=".2" stop-color="#f58ba8"/><stop offset=".52" stop-color="#e96b91"/><stop offset=".82" stop-color="#cf4d79"/><stop offset="1" stop-color="#9b315b"/></radialGradient></defs>
+    <ellipse cx="3" cy="31" rx="28" ry="7" fill="#071421" opacity=".28"/>
+    <circle r="29" fill="#5b2637" stroke="#371e2c" stroke-width="2.5"/>
+    <circle r="26.8" fill="url(#${key}-shell)"/>
+    <ellipse cx="-8" cy="-15" rx="12" ry="5" fill="#fff0f3" opacity=".3" transform="rotate(-22 -8 -15)"/>
+    <ellipse cx="-17" cy="7" rx="4" ry="2.2" fill="#ffbacb" opacity=".23"/>
+    <ellipse cx="17" cy="7" rx="4" ry="2.2" fill="#8e294f" opacity=".14"/>
+    <g>
+      <ellipse cx="-8" cy="-7" rx="6.3" ry="7.2" fill="#fffbf7" stroke="#6d2543" stroke-width=".75"/>
+      <ellipse cx="8" cy="-7" rx="6.3" ry="7.2" fill="#fffbf7" stroke="#6d2543" stroke-width=".75"/>
+      <circle cx="-6.2" cy="-6.5" r="3.25" fill="#21131d"/><circle cx="6.2" cy="-6.5" r="3.25" fill="#21131d"/>
+      <circle cx="-7.1" cy="-7.7" r="1" fill="#fff"/><circle cx="5.3" cy="-7.7" r="1" fill="#fff"/>
+    </g>
+    <path d="M -17 -15 L -6 -11 M 6 -11 L 17 -15" fill="none" stroke="#65263f" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M -10 14 Q 0 7 10 14" fill="none" stroke="#512b3c" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M -11 -29 Q 0 -33 11 -29 L 9 -24 H -9 Z" fill="#f4b65b" stroke="#6a3943" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M -8 -28 Q 0 -30 8 -28" fill="none" stroke="#ffe2a0" stroke-width="1.3" stroke-linecap="round"/>
+  </g>`;
+}
+
+function acidKing(x: number, y: number, radius: number, prefix: string): string {
+  const key = `${idPart(prefix)}-acid-king-${Math.round(x)}-${Math.round(y)}`;
+  return `<g transform="translate(${x} ${y})">
+    <defs><radialGradient id="${key}-body" cx="31%" cy="23%" r="82%"><stop offset="0" stop-color="#8ab66b"/><stop offset=".28" stop-color="#477d4c"/><stop offset=".72" stop-color="#315f3d"/><stop offset="1" stop-color="#183b2c"/></radialGradient></defs>
+    <ellipse cx="4" cy="${radius * .91}" rx="${radius * .84}" ry="${radius * .18}" fill="#061321" opacity=".3"/>
+    <path d="M ${-radius * .68} ${-radius * .62} L ${-radius * .78} ${-radius * 1.08} L ${-radius * .36} ${-radius * .77} L ${-radius * .12} ${-radius * 1.28} L ${radius * .1} ${-radius * .76} L ${radius * .43} ${-radius * 1.08} L ${radius * .7} ${-radius * .61} L ${radius * .48} ${-radius * .48} H ${-radius * .48} Z" fill="#a0c95d" stroke="#31573e" stroke-width="${Math.max(3, radius * .075)}" stroke-linejoin="round"/>
+    <circle r="${radius}" fill="url(#${key}-body)" stroke="#244a34" stroke-width="${Math.max(3, radius * .065)}"/>
+    <ellipse cx="${-radius * .22}" cy="${-radius * .43}" rx="${radius * .42}" ry="${radius * .18}" fill="#c0e18a" opacity=".2"/>
+    <ellipse cx="${-radius * .27}" cy="${-radius * .2}" rx="${radius * .12}" ry="${radius * .15}" fill="#fbf5d8"/>
+    <ellipse cx="${radius * .27}" cy="${-radius * .2}" rx="${radius * .12}" ry="${radius * .15}" fill="#fbf5d8"/>
+    <circle cx="${-radius * .24}" cy="${-radius * .18}" r="${radius * .064}" fill="#20342c"/><circle cx="${radius * .3}" cy="${-radius * .18}" r="${radius * .064}" fill="#20342c"/>
+    <circle cx="${-radius * .26}" cy="${-radius * .23}" r="${radius * .022}" fill="#fff"/><circle cx="${radius * .28}" cy="${-radius * .23}" r="${radius * .022}" fill="#fff"/>
+    <path d="M ${-radius * .46} ${-radius * .38} L ${-radius * .12} ${-radius * .31} M ${radius * .1} ${-radius * .31} L ${radius * .46} ${-radius * .38}" fill="none" stroke="#203d2c" stroke-width="${Math.max(2.5, radius * .075)}" stroke-linecap="round"/>
+    <path d="M ${-radius * .56} ${radius * .17} C ${-radius * .42} ${radius * .03} ${-radius * .2} ${radius * .08} 0 ${radius * .19} C ${radius * .2} ${radius * .08} ${radius * .42} ${radius * .03} ${radius * .56} ${radius * .17} C ${radius * .43} ${radius * .22} ${radius * .33} ${radius * .34} ${radius * .18} ${radius * .31} C ${radius * .07} ${radius * .29} ${radius * .04} ${radius * .24} 0 ${radius * .23} C ${-radius * .04} ${radius * .24} ${-radius * .07} ${radius * .29} ${-radius * .18} ${radius * .31} C ${-radius * .33} ${radius * .34} ${-radius * .43} ${radius * .22} ${-radius * .56} ${radius * .17} Z" fill="#203f2c" stroke="#173628" stroke-width="${Math.max(2, radius * .045)}" stroke-linejoin="round"/>
+    <path d="M ${-radius * .09} ${radius * .36} H ${radius * .08}" stroke="#193a2b" stroke-width="${Math.max(2, radius * .04)}" stroke-linecap="round"/>
+    <path d="M ${-radius * .77} ${-radius * .31} Q ${-radius * .98} ${-radius * .2} ${-radius * .91} ${radius * .02} M ${radius * .77} ${-radius * .31} Q ${radius * .98} ${-radius * .2} ${radius * .91} ${radius * .02}" fill="none" stroke="#74a95b" stroke-width="${Math.max(2, radius * .035)}" opacity=".55"/>
+  </g>`;
+}
+
+function demon(x: number, y: number, radius: number, prefix: string, scale = 1): string {
+  const key = `${idPart(prefix)}-zap-imp-${Math.round(x)}-${Math.round(y)}`;
+  const wing = (side: -1 | 1): string => `<g transform="translate(${side * radius * .58} ${-radius * .12}) scale(${side} 1)">
+    <path d="M 0 0 L ${radius * .42} ${-radius * .62} L ${radius * .78} ${-radius * .94} L ${radius * 1.48} ${-radius * .56} L ${radius * 1.31} ${-radius * .24} L ${radius * 1.16} ${radius * .03} L ${radius * .99} ${-radius * .13} L ${radius * .82} ${radius * .23} L ${radius * .62} ${radius * .02} L ${radius * .43} ${radius * .34} L ${radius * .25} ${radius * .12} Z" fill="#35104d" stroke="#260b39" stroke-width="${Math.max(2, radius * .065)}" stroke-linejoin="round"/>
+    <path d="M ${radius * .08} ${radius * .01} L ${radius * .44} ${-radius * .53} L ${radius * .78} ${-radius * .82} L ${radius * 1.35} ${-radius * .53} L ${radius * 1.19} ${-radius * .25} L ${radius * 1.03} ${-radius * .04} L ${radius * .83} ${radius * .13} L ${radius * .63} ${-radius * .06} L ${radius * .44} ${radius * .23} L ${radius * .27} ${radius * .06} Z" fill="#65218a"/>
+    <path d="M ${radius * .08} ${radius * .02} L ${radius * .78} ${-radius * .88} M ${radius * .08} ${radius * .02} L ${radius * 1.42} ${-radius * .53} M ${radius * .08} ${radius * .02} L ${radius * 1.12} 0 M ${radius * .08} ${radius * .02} L ${radius * .82} ${radius * .2} M ${radius * .08} ${radius * .02} L ${radius * .43} ${radius * .31}" fill="none" stroke="#c276e5" stroke-width="${Math.max(1.2, radius * .045)}" stroke-linecap="round" opacity=".9"/>
+    <path d="M ${radius * .42} ${-radius * .62} L ${radius * .78} ${-radius * .94}" fill="none" stroke="#e0a0f5" stroke-width="${Math.max(1, radius * .035)}" stroke-linecap="round"/>
+  </g>`;
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <defs><radialGradient id="${key}-body" cx="30%" cy="22%" r="82%"><stop offset="0" stop-color="#d991f0"/><stop offset=".25" stop-color="#b45be0"/><stop offset=".7" stop-color="#7f31b5"/><stop offset="1" stop-color="#4b176d"/></radialGradient></defs>
+    ${wing(-1)}${wing(1)}
+    <path d="M ${-radius * .72} ${radius * .46} L ${-radius * 1.05} ${radius * .63} L ${-radius * 1.16} ${radius * .38}" fill="none" stroke="#35104d" stroke-width="${Math.max(2, radius * .095)}" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="${-radius * 1.15}" cy="${radius * .35}" rx="${radius * .1}" ry="${radius * .085}" fill="#9a4bd0"/>
+    <path d="M ${-radius * .42} ${-radius * .6} L ${-radius * .32} ${-radius * 1.04} Q ${-radius * .62} ${-radius * 1.39} ${-radius * .8} ${-radius * 1.39} Q ${-radius * .7} ${-radius * 1.15} ${-radius * .68} ${-radius * .88} L ${-radius * .54} ${-radius * .52} Z M ${radius * .42} ${-radius * .6} L ${radius * .32} ${-radius * 1.04} Q ${radius * .62} ${-radius * 1.39} ${radius * .8} ${-radius * 1.39} Q ${radius * .7} ${-radius * 1.15} ${radius * .68} ${-radius * .88} L ${radius * .54} ${-radius * .52} Z" fill="#e6c6f2" stroke="#35104d" stroke-width="${Math.max(1.6, radius * .06)}" stroke-linejoin="round"/>
+    <circle r="${radius}" fill="#35104d" stroke="#260b39" stroke-width="${Math.max(2, radius * .065)}"/>
+    <circle r="${radius * .95}" fill="#4b176d"/>
+    <ellipse cx="${-radius * .13}" cy="${-radius * .16}" rx="${radius * .84}" ry="${radius * .8}" fill="url(#${key}-body)"/>
+    <ellipse cx="${-radius * .22}" cy="${-radius * .4}" rx="${radius * .6}" ry="${radius * .365}" fill="#b45be0" opacity=".3"/>
+    <ellipse cx="${-radius * .31}" cy="${-radius * .59}" rx="${radius * .36}" ry="${radius * .12}" fill="#e5b3ff" opacity=".4"/>
+    <ellipse cx="${-radius * .31}" cy="${-radius * .2}" rx="${radius * .26}" ry="${radius * .27}" fill="#fff8ff" stroke="#35104d" stroke-width="${Math.max(1.2, radius * .045)}"/>
+    <ellipse cx="${radius * .25}" cy="${-radius * .23}" rx="${radius * .29}" ry="${radius * .3}" fill="#fff8ff" stroke="#35104d" stroke-width="${Math.max(1.2, radius * .045)}"/>
+    <ellipse cx="${-radius * .16}" cy="${-radius * .16}" rx="${radius * .11}" ry="${radius * .13}" fill="#211029"/><ellipse cx="${radius * .21}" cy="${-radius * .19}" rx="${radius * .13}" ry="${radius * .15}" fill="#211029"/>
+    <circle cx="${-radius * .2}" cy="${-radius * .23}" r="${radius * .04}" fill="#fff"/><circle cx="${radius * .17}" cy="${-radius * .27}" r="${radius * .04}" fill="#fff"/>
+    <path d="M ${-radius * .57} ${-radius * .53} L ${-radius * .13} ${-radius * .59} M ${radius * .03} ${-radius * .6} L ${radius * .53} ${-radius * .51}" fill="none" stroke="#35104d" stroke-width="${Math.max(2, radius * .09)}" stroke-linecap="round"/>
+    <ellipse cx="${radius * .06}" cy="${radius * .37}" rx="${radius * .295}" ry="${radius * .16}" fill="#230b2e"/>
+    <path d="M ${-radius * .13} ${radius * .27} L ${-radius * .02} ${radius * .27} L ${-radius * .1} ${radius * .43} Z M ${radius * .2} ${radius * .28} L ${radius * .32} ${radius * .28} L ${radius * .25} ${radius * .43} Z" fill="#ffe9fa"/>
+    <path d="M ${-radius * .19} ${radius * .48} L ${radius * .22} ${radius * .5}" stroke="#4a155d" stroke-width="${Math.max(1, radius * .045)}" stroke-linecap="round"/>
+    <path d="M ${radius * .95} ${radius * .55} L ${radius * 1.17} ${-radius * 1.28}" stroke="#3a2546" stroke-width="${Math.max(2, radius * .085)}" stroke-linecap="round"/>
+    <path d="M ${radius * .93} ${radius * .38} L ${radius * 1.15} ${-radius * 1.2}" stroke="#f4c8ff" stroke-width="${Math.max(1, radius * .045)}" stroke-linecap="round" opacity=".9"/>
+    <path d="M ${radius * 1.17} ${-radius * .76} L ${radius * .83} ${-radius * 1.18} L ${radius * .85} ${-radius * .73} L ${radius * 1.17} ${-radius * 1.04} L ${radius * 1.46} ${-radius * .73} L ${radius * 1.44} ${-radius * 1.18} L ${radius * 1.17} ${-radius * .76}" fill="none" stroke="#a44bd2" stroke-width="${Math.max(2, radius * .075)}" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${radius * 1.17}" cy="${-radius * 1.2}" r="${radius * .065}" fill="#f5d8ff"/>
+    <ellipse cx="${radius * .93}" cy="${radius * .32}" rx="${radius * .115}" ry="${radius * .1}" fill="#f1a1e8" stroke="#35104d" stroke-width="${Math.max(1, radius * .04)}"/>
+  </g>`;
+}
+
+function acidPool(x: number, y: number, width: number): string {
+  return `<g><path d="M ${x} ${y} Q ${x + width * 0.18} ${y - 16} ${x + width * 0.34} ${y} T ${x + width * 0.68} ${y} T ${x + width} ${y} L ${x + width - 13} ${y + 17} H ${x + 13} Z" fill="#88db69" opacity=".8" stroke="#3f8b57" stroke-width="4"/><path d="M ${x + 25} ${y + 5} Q ${x + width * 0.42} ${y - 5} ${x + width - 30} ${y + 7}" fill="none" stroke="#d7f99e" stroke-width="5" opacity=".65" stroke-linecap="round"/></g>`;
+}
+
+function lightning(x: number, y: number, scale = 1, color = '#c4a4ff'): string {
+  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="M 10 -68 L -24 2 H 7 L -7 68 L 49 -12 H 18 L 42 -68 Z" fill="${color}" stroke="#644a9a" stroke-width="5" stroke-linejoin="round"/><path d="M 5 -48 L -10 -4 H 15 L 7 29" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+
+function background(p: Palette, prefix: string, variant = 'space'): string {
+  const planets = variant === 'home'
+    ? `${distantPlanet(92, 82, 27, '#526d87')}${distantPlanet(548, 83, 46, '#516b7f')}`
+    : variant === 'industrial'
+      ? `${distantPlanet(83, 92, 35, '#344f62')}${distantPlanet(557, 70, 24, '#526a71')}`
+      : `${distantPlanet(84, 87, 22, '#506982')}${distantPlanet(560, 105, 37, '#384f69')}`;
+  return `<rect width="640" height="360" fill="url(#${prefix}-sky)"/>
+    <circle cx="${variant === 'home' ? 485 : 500}" cy="${variant === 'home' ? 135 : 90}" r="190" fill="url(#${prefix}-glow)"/>
+    <path d="M 0 220 Q 125 155 245 202 T 476 190 T 640 201" fill="none" stroke="#a9c5d6" stroke-opacity=".045" stroke-width="44"/>
+    ${planets}${stars(prefix, variant === 'space' ? 19 : 14, prefix.length)}
+    <g fill="none" stroke="#c6d9e2" stroke-opacity=".12"><path d="M -30 148 Q 180 32 364 106" stroke-width="1.5"/><path d="M 316 52 Q 472 2 682 90" stroke-width="1.2"/></g>`;
+}
+
+function villageBuildings(): string {
+  return `<g>
+    <path d="M 38 257 L 81 206 L 126 222 L 162 188 L 208 214 L 254 204 L 296 229 L 350 191 L 391 220 L 442 200 L 496 227 L 553 204 L 603 254" fill="#293c4f" opacity=".8"/>
+    ${house(115, 255, 0.9, 'dark')}${house(286, 242, 0.72, 'dark')}${house(502, 256, 0.84, 'dark')}
+    <path d="M 72 285 Q 170 266 250 285 T 449 279 T 590 282" fill="none" stroke="#d5b48b" stroke-opacity=".55" stroke-width="5" stroke-dasharray="3 12"/>
+    <path d="M 318 127 V 195" stroke="#dec9a7" stroke-width="4"/><path d="M 320 130 L 376 145 L 320 164 Z" fill="#d95759" stroke="#713c4c" stroke-width="3"/>
+  </g>`;
+}
+
+function factoryExterior(p: Palette): string {
+  return `<g>
+    <path d="M 42 275 L 73 226 L 115 205 L 151 222 L 195 181 L 247 203 L 284 171 L 328 205 L 385 171 L 425 202 L 470 181 L 520 214 L 594 242 L 625 293 Z" fill="#2a4050" stroke="#172a3a" stroke-width="6"/>
+    <rect x="97" y="175" width="447" height="119" rx="9" fill="#485966" stroke="#253c4a" stroke-width="8"/>
+    <path d="M 118 174 V 133 H 185 V 175 M 424 175 V 120 H 492 V 175" fill="none" stroke="#7abf77" stroke-width="15" stroke-linejoin="round"/>
+    <path d="M 119 134 H 185 M 424 121 H 492" stroke="#b4e782" stroke-width="5" opacity=".6"/>
+    <rect x="213" y="195" width="86" height="96" rx="35" fill="#75bf79" stroke="#2e664e" stroke-width="6"/><rect x="225" y="207" width="62" height="32" rx="13" fill="#b0e98a" opacity=".75"/>
+    <rect x="329" y="210" width="73" height="81" rx="25" fill="#6fbc79" stroke="#2e664e" stroke-width="6"/><path d="M 339 232 H 392" stroke="#d3f0aa" stroke-width="8" opacity=".5"/>
+    <path d="M 151 178 V 151 Q 151 138 164 138 H 199 M 466 175 V 157 Q 466 146 480 146 H 528" fill="none" stroke="#94dc83" stroke-width="8"/>
+    <g fill="#9fe179"><circle cx="136" cy="200" r="5"/><circle cx="155" cy="200" r="5"/><circle cx="174" cy="200" r="5"/></g>
+    <path d="M 83 293 H 568" stroke="#a8d48a" stroke-width="6" opacity=".4"/>
+  </g>`;
+}
+
+function outpostStructure(): string {
+  return `<g>
+    <path d="M 38 277 L 63 225 L 118 196 L 160 212 L 210 172 L 259 200 L 312 153 L 357 185 L 412 153 L 462 191 L 515 166 L 598 226 L 623 291 Z" fill="#293c4b" stroke="#172b3a" stroke-width="7"/>
+    <rect x="54" y="190" width="534" height="112" rx="10" fill="#405565" stroke="#172a3a" stroke-width="8"/>
+    <path d="M 90 190 V 115 H 178 V 190 M 438 190 V 101 H 530 V 190" fill="#394c5a" stroke="#83c878" stroke-width="10"/>
+    <path d="M 92 116 H 178 M 440 102 H 530" stroke="#b5e68b" stroke-width="5"/>
+    <path d="M 275 190 V 119 H 361 V 190" fill="#142a38" stroke="#91d37b" stroke-width="7"/>
+    <path d="M 289 178 V 136 H 347 V 178" fill="#243d49" stroke="#334c57" stroke-width="4"/>
+    <g fill="#b3e582"><circle cx="78" cy="218" r="7"/><circle cx="102" cy="218" r="7"/><circle cx="126" cy="218" r="7"/><circle cx="514" cy="218" r="7"/></g>
+    <g stroke="#8bd17c" stroke-width="8" fill="none"><path d="M 211 300 V 265 Q 211 250 227 250 H 266 V 219"/><path d="M 395 300 V 263 Q 395 248 411 248 H 451 V 219"/></g>
+    <g fill="#c4d48b"><circle cx="232" cy="263" r="4"/><circle cx="430" cy="262" r="4"/></g>
+    <path d="M 51 300 H 591" stroke="#9dcf81" stroke-width="6" opacity=".5"/>
+  </g>`;
+}
+
+function sceneFor(art: string, p: Palette, prefix: string): string {
   switch (art) {
     case 'belt-wide':
-      return `<g><ellipse cx="95" cy="266" rx="96" ry="34" fill="#6e8d9c"/><ellipse cx="310" cy="242" rx="122" ry="43" fill="#587d83"/><ellipse cx="520" cy="268" rx="90" ry="30" fill="#697e9d"/>${house(90,244,.65)}${house(310,222,.75)}${rocket(530,190,.75)}${ball(156,208,19,'#f5c451')}${ball(362,194,18,'#f5c451')}${ball(475,226,16,'#f5c451')}</g>`;
+      return `<g>
+        <path d="M 54 196 Q 188 85 316 156 T 588 113" fill="none" stroke="#dce7e7" stroke-opacity=".14" stroke-width="3" stroke-dasharray="5 12"/>
+        ${asteroid(126, 276, 0.8, '#455f72', '#83a095')}${asteroid(330, 257, 1.12, '#3c596b', '#93ac9a')}${asteroid(548, 277, 0.78, '#536779', '#a5b09c')}
+        ${house(110, 249, 0.52)}${house(322, 222, 0.64)}${rocket(526, 190, 0.58)}
+        ${ball(185, 225, 22, '#f4c65f', 'happy', prefix)}${ball(274, 204, 20, '#ef8b79', 'happy', prefix)}${ball(397, 207, 22, '#83cdb3', 'happy', prefix)}${ball(480, 236, 18, '#e6b9db', 'happy', prefix)}
+        ${like(226, 155, 0.7)}${like(430, 128, 0.55)}
+        <path d="M 170 244 l -15 -19 M 405 228 l 15 -19" stroke="#dce9d9" stroke-width="4" stroke-linecap="round"/>
+      </g>`;
     case 'acid-brew':
-      return `<g><path d="M 230 258 L 250 210 L 241 166 L 275 166 L 266 210 L 285 258 Z" fill="#7acb64" stroke="#34563e" stroke-width="5"/><rect x="245" y="151" width="28" height="18" rx="4" fill="#8b7055"/><circle cx="258" cy="224" r="15" fill="#d8f39b" opacity=".8"/>${ball(145,233,38,'#e65b61','angry')}${ball(398,233,38,'#72c65c','nauseated')}</g>`;
-    case 'acid-king':
-    case 'acid-king-screen':
-      return `<g><rect x="150" y="56" width="340" height="235" rx="18" fill="#080f19" stroke="#6c8c69" stroke-width="9"/><rect x="166" y="72" width="308" height="202" rx="10" fill="#183326"/><circle cx="320" cy="173" r="112" fill="#80d36c" opacity=".12"/>${ball(320,180,76,'#397b42','mischievous','crest')}<path d="M 259 102 L 275 68 L 300 94 L 320 55 L 340 94 L 365 68 L 381 102" fill="#93bf55" stroke="#31553b" stroke-width="7" stroke-linejoin="round"/><path d="M 185 292 H 455" stroke="#637c68" stroke-width="9" stroke-linecap="round"/></g>`;
+      return `<g>
+        <path d="M 50 284 Q 70 200 156 185 Q 225 125 315 156 Q 428 94 566 193 L 614 305 Z" fill="#263a4d" stroke="#172b3b" stroke-width="7"/>
+        <path d="M 108 263 Q 177 214 245 242 T 399 238 T 553 267" stroke="#60727a" stroke-width="15" fill="none" opacity=".75"/>
+        <ellipse cx="326" cy="266" rx="135" ry="24" fill="#071522" opacity=".45"/>
+        <path d="M 262 280 L 282 228 L 271 184 Q 268 171 281 171 H 358 Q 369 171 366 185 L 354 228 L 377 280 Z" fill="#718378" stroke="#263c48" stroke-width="7"/>
+        <path d="M 280 229 H 355 L 371 276 H 264 Z" fill="#8ad76a" stroke="#3c7952" stroke-width="5"/>
+        ${acidPool(270, 244, 94)}
+        <path d="M 294 172 V 145 H 338 V 172" fill="#9c815e" stroke="#4d5148" stroke-width="5"/><rect x="290" y="135" width="52" height="14" rx="5" fill="#b69b6b" stroke="#4d5148" stroke-width="4"/>
+        <path d="M 303 112 Q 278 82 310 64 Q 335 43 314 22 M 360 130 Q 388 104 365 80" fill="none" stroke="#a3e77b" stroke-width="7" opacity=".35" stroke-linecap="round"/>
+        ${ball(148, 239, 42, '#e76567', 'angry', prefix)}${ball(489, 237, 43, '#79c66c', 'nauseated', prefix)}
+        ${ball(319, 299, 18, '#f1c766', 'surprised', prefix)}
+        <circle cx="198" cy="133" r="8" fill="#a7e77d" opacity=".5"/><circle cx="454" cy="113" r="5" fill="#a7e77d" opacity=".55"/>
+      </g>`;
     case 'village-takeover':
-    case 'village':
-    case 'village-patrol':
-      return `<g>${house(116,252,.72)}${house(500,248,.64)}<path d="M 305 88 L 305 170" stroke="#e9d4b0" stroke-width="4"/><path d="M 305 89 L 368 108 L 305 128 Z" fill="#d95757"/>${ball(208,236,30,'#df5c61','angry')}${ball(420,232,28,'#70c65a','nauseated')}</g>`;
-    case 'captive-cage':
-    case 'beacon-cage':
-      return `<g><rect x="225" y="126" width="190" height="148" rx="12" fill="#9a714c" fill-opacity=".25" stroke="#c99b69" stroke-width="8"/>${[245,280,315,350,385].map(x=>`<path d="M ${x} 132 V 270" stroke="#c99b69" stroke-width="8"/>`).join('')}${ball(318,216,40,'#d7c6a9','sad','glasses')}</g>`;
-    case 'bird-nestline':
-    case 'bird-guardian':
-    case 'bird-boundary':
-      return `<g><path d="M 100 262 Q 180 208 270 262" stroke="#8e664a" stroke-width="18" fill="none"/><path d="M 390 260 Q 475 210 555 262" stroke="#8e664a" stroke-width="18" fill="none"/><path d="M 420 252 q 18 -50 38 0 q 20 -48 38 0" fill="none" stroke="#d6c6a2" stroke-width="8"/>${ball(278,172,40,'#49b6a4','surprised') }<path d="M 309 172 l 32 10 l -32 10 Z" fill="#e8b35a"/></g>`;
-    case 'sourworks-exterior':
-    case 'sourworks-vats':
-    case 'sourworks-guards':
-      return `<g><rect x="85" y="166" width="470" height="110" rx="14" fill="#445564" stroke="#293d4f" stroke-width="7"/><path d="M 120 165 V 112 H 190 V 166 M 440 165 V 105 H 505 V 166" fill="none" stroke="#85c979" stroke-width="12"/><rect x="225" y="182" width="82" height="80" rx="18" fill="#83d06c" opacity=".8"/><rect x="335" y="190" width="72" height="72" rx="18" fill="#8ad67b" opacity=".62"/>${ball(165,232,25,'#79c85e','nauseated')}${ball(465,228,27,'#de5d62','angry')}</g>`;
-    case 'old-launchpad':
-    case 'rocket-helium-sign':
-    case 'helium-balloons':
-    case 'rocket-button':
-      return `<g><path d="M 90 278 H 560" stroke="#9b8a70" stroke-width="15"/><rect x="175" y="251" width="150" height="24" rx="7" fill="#6c7d8c"/><path d="M 390 245 H 470" stroke="#9caebb" stroke-width="9"/><circle cx="455" cy="232" r="14" fill="#e45e55" stroke="#6b3436" stroke-width="5"/>${rocket(250,198,.88)}<path d="M 430 148 q -24 -34 0 -58 q 26 26 0 58 M 510 165 q -22 -32 1 -56 q 22 28 -1 56" fill="none" stroke="#83d6f1" stroke-width="5"/>`+ball(486,100,15,'#f06b8f')+`</g>`;
-    case 'lever-bridge':
-      return `<g><path d="M 65 275 H 250 M 390 275 H 575" stroke="#75869a" stroke-width="26"/><path d="M 260 275 L 350 220 L 438 275" stroke="#9caebe" stroke-width="12" fill="none" stroke-dasharray="9 7"/><rect x="275" y="205" width="150" height="20" rx="7" fill="#8ca0b2" stroke="#45596d" stroke-width="5"/><path d="M 105 265 L 146 160 L 158 165 L 125 270" fill="#d6a64f" stroke="#654d35" stroke-width="5"/><circle cx="146" cy="158" r="10" fill="#f0c96e"/>${ball(505,220,30,'#f5c451','happy')}</g>`;
-    case 'static-ridge-arrival':
-    case 'zap-imp':
-    case 'static-ridge-switch':
-    case 'zap-warning':
-      return `<g><path d="M 125 270 L 220 205 L 300 257 L 390 185 L 560 270" fill="none" stroke="#738398" stroke-width="28" stroke-linejoin="round"/><path d="M 420 90 l -34 70 h 32 l -21 54 l 70 -88 h -36 l 27 -36" fill="#c39aff" stroke="#694d9c" stroke-width="4"/>${ball(310,198,38,'#9b79d6','mischievous','horns')}</g>`;
-    case 'beacon-garden':
-    case 'beacon-awakening':
-    case 'beacon-restored':
-      return `<g><path d="M 120 270 Q 300 190 535 270" fill="none" stroke="#6da77c" stroke-width="30"/><g fill="#9b8dba" stroke="#594f78" stroke-width="5"><path d="M 210 248 v -75 q 0 -34 34 -34 q 34 0 34 34 v 75 M 380 250 v -74 q 0 -32 32 -32 q 32 0 32 32 v 74"/></g><path d="M 242 128 q -18 -34 0 -58 q 20 30 0 58 M 412 125 q -18 -33 0 -56 q 20 28 0 56" fill="none" stroke="#ffcc6a" stroke-width="8"/>${ball(244,178,22,'#b7a3d8','sad')}${ball(412,177,22,'#b7a3d8','happy')}</g>`;
-    case 'cannon-relay':
-    case 'cannon-target':
-    case 'cannonball-cover':
-    case 'relay-crossing':
-      return `<g><path d="M 70 274 H 570" stroke="#788696" stroke-width="22"/>${cannon(220,225)}${cannon(458,225)}<circle cx="340" cy="135" r="13" fill="#d2d8e0" stroke="#7b8795" stroke-width="4"/><path d="M 340 135 l 45 -22" stroke="#c0c8d2" stroke-width="4" stroke-dasharray="5 5"/></g>`;
-    case 'general-rad':
-    case 'rad-crater':
-    case 'rad-countdown':
-    case 'six-shards':
-    case 'fragment-wave':
-      return `<g><circle cx="320" cy="210" r="82" fill="#8aaf51" opacity=".17"/><path d="M 320 105 l 15 26 l 31 -4 l -13 29 l 19 24 l -34 1 l -18 29 l -17 -29 l -34 -1 l 19 -24 l -13 -29 l 31 4 Z" fill="#a8d75c" stroke="#5d8748" stroke-width="4" opacity=".9"/>${ball(320,210,48,'#a8c85b','surprised','crest')}<path d="M 220 95 l 18 15 l -15 20 M 422 115 l -20 17 l 19 17 M 235 305 l 16 -17 l 13 20 M 410 296 l -17 -15 l 21 -10" stroke="#d8e58e" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
-    case 'league-outpost':
-    case 'outpost-patrol':
-    case 'outpost-rocket-launch':
-      return `<g><rect x="72" y="175" width="490" height="100" rx="12" fill="#405464" stroke="#26394b" stroke-width="7"/><path d="M 120 175 V 120 H 190 V 175 M 420 175 V 100 H 510 V 175" stroke="#8bc777" stroke-width="11" fill="none"/><path d="M 300 176 V 118 H 355 V 176" fill="#1f2c3b" stroke="#8bd078" stroke-width="5"/>${ball(195,230,30,'#dc5c61','angry')}${ball(360,226,28,'#9b79d6','mischievous','horns')}${rocket(500,208,.72)}</g>`;
-    case 'outpost-captives':
-      return `<g><rect x="80" y="186" width="480" height="94" rx="12" fill="#405464" stroke="#26394b" stroke-width="7"/><path d="M 150 186 V 128 H 215 V 186 M 425 186 V 116 H 490 V 186" stroke="#8bc777" stroke-width="10" fill="none"/><rect x="105" y="120" width="95" height="82" rx="9" fill="#9a714c" fill-opacity=".2" stroke="#c99b69" stroke-width="6"/>${ball(152,165,23,'#d7c6a9','sad','glasses')}${ball(300,215,26,'#b7a3d8','sad')}${ball(455,215,26,'#b7a3d8','sad')}</g>`;
-    case 'home-rock':
-      return `<g><ellipse cx="320" cy="285" rx="310" ry="70" fill="#6b997c"/><path d="M 0 295 Q 150 252 305 287 T 640 280" stroke="#9bc78a" stroke-width="13" fill="none"/>${house(130,254,.78)}${house(520,260,.55)}${ball(306,233,38,'#f5c451','happy')}<path d="M 0 100 L 95 78 M 480 78 L 570 48" stroke="#f5d17b" stroke-width="4" stroke-linecap="round"/></g>`;
-    case 'distress-signal':
-      return `<g><ellipse cx="125" cy="275" rx="108" ry="32" fill="#557a83"/><ellipse cx="505" cy="240" rx="82" ry="24" fill="#748ca0"/><path d="M 500 218 V 152" stroke="#e66c67" stroke-width="6"/><path d="M 500 152 L 530 164 L 500 175 Z" fill="#e66c67"/><circle cx="500" cy="142" r="17" fill="#f5c451" opacity=".8"/><circle cx="500" cy="142" r="34" fill="#f5c451" opacity=".12"/>${ball(118,228,27,'#f5c451','surprised')}<path d="M 170 216 Q 285 155 422 190" stroke="#f5c451" stroke-width="3" stroke-dasharray="7 9" fill="none"/></g>`;
+      return `<g>${villageBuildings()}
+        <path d="M 0 300 Q 148 280 293 300 T 640 288 V 360 H 0 Z" fill="#4e5357"/>
+        ${bot(211, 276, 1.02)}${bot(422, 275, 0.94)}
+        ${cage(285, 172, 83, 99, prefix)}
+        <path d="M 60 206 L 98 180 L 134 206 M 484 194 l 28 -23 l 30 23" stroke="#d3ad87" stroke-width="5" opacity=".55" fill="none"/>
+        <path d="M 285 165 H 370" stroke="#d4b68f" stroke-width="5"/><path d="M 327 165 v -22" stroke="#d4b68f" stroke-width="4"/>
+        <circle cx="327" cy="142" r="9" fill="#e5c27e"/><path d="M 327 142 l 0 -12" stroke="#765b4a" stroke-width="3"/>
+      </g>`;
+    case 'acid-king':
+      return `<g>
+        <path d="M 92 287 V 115 Q 92 79 129 79 H 512 Q 548 79 548 115 V 287" fill="#182b3d" stroke="#344c5c" stroke-width="14"/>
+        <path d="M 115 271 V 123 Q 115 101 140 101 H 500 Q 525 101 525 123 V 271" fill="#0c1825" stroke="#71836c" stroke-width="6"/>
+        <path d="M 137 263 V 135 Q 137 121 152 121 H 488 Q 503 121 503 135 V 263" fill="#173528" stroke="#294d3f" stroke-width="4"/>
+        <circle cx="320" cy="188" r="113" fill="#9cdf70" opacity=".07"/><circle cx="320" cy="188" r="92" fill="none" stroke="#a2dd70" stroke-opacity=".17" stroke-width="3"/>
+        ${acidKing(320, 196, 74, prefix)}
+        <path d="M 257 120 L 273 85 L 301 112 L 320 71 L 340 112 L 367 85 L 385 120" fill="#a0c95d" stroke="#31573e" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M 166 294 H 474" stroke="#738c72" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 175 119 V 271 M 465 119 V 271" stroke="#66806a" stroke-width="4" opacity=".4"/>
+        ${ball(192, 284, 21, '#dc5a5e', 'angry', prefix)}${ball(448, 284, 21, '#df6260', 'angry', prefix)}
+      </g>`;
     case 'hero-signal':
-    case 'hero-edge':
+      return `<g>
+        ${asteroid(500, 273, 0.78, '#4d6879', '#8eaa9b')}
+        <path d="M 426 222 V 150" stroke="#ee796d" stroke-width="6"/><path d="M 426 150 L 457 163 L 426 177 Z" fill="#ed786b"/>
+        <circle cx="426" cy="139" r="31" fill="#ffc76d" opacity=".1"/><circle cx="426" cy="139" r="15" fill="#ffd57d" opacity=".28"/><circle cx="426" cy="139" r="7" fill="#fff0a8"/>
+        <path d="M 453 125 Q 495 96 537 120 M 455 150 Q 504 143 553 162" fill="none" stroke="#ffcf80" stroke-width="3" stroke-dasharray="5 8" opacity=".5"/>
+        <path d="M 0 301 Q 132 247 263 284 T 390 286" fill="none" stroke="#9dc08f" stroke-width="10"/>
+        ${ball(232, 227, 43, '#f4c45c', 'surprised', prefix, 'none', -9)}
+        <path d="M 271 235 Q 313 220 351 199" stroke="#f4c45c" stroke-width="4" stroke-dasharray="7 8" fill="none" opacity=".75"/>
+        ${house(105, 254, 0.48)}${smallCrystals(366, 283, '#c2d49b')}
+      </g>`;
     case 'hero-rollout':
-      return `<g><path d="M 0 290 Q 155 250 295 281 T 640 275 V 360 H 0 Z" fill="#6f997d"/><ellipse cx="310" cy="274" rx="74" ry="18" fill="#0c1928" opacity=".24"/>${ball(310,220,43,'#f5c451','happy')}<path d="M 380 246 Q 430 206 484 175" stroke="#f5c451" stroke-width="4" stroke-dasharray="7 8" fill="none"/><ellipse cx="515" cy="165" rx="76" ry="22" fill="#607d8e"/><circle cx="515" cy="143" r="8" fill="#e66c67"/>${house(95,246,.55)}${house(555,132,.42)}</g>`;
+      return `<g>
+        ${asteroid(104, 276, 0.62, '#536d77', '#9eb398')}${asteroid(531, 258, 0.69, '#546b7e', '#97a99b')}
+        <path d="M 48 294 Q 185 260 316 288 T 620 280" fill="none" stroke="#b5cf9d" stroke-width="9"/>
+        <path d="M 425 237 Q 487 190 535 157" stroke="#f6ca7a" stroke-width="4" stroke-dasharray="7 10" fill="none"/>
+        ${ball(320, 231, 66, '#f5c55e', 'happy', prefix, 'none', -15)}
+        <path d="M 237 243 q -22 7 -30 24 M 389 238 q 28 -4 44 -24" fill="none" stroke="#f5c45e" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        ${like(190, 135, 0.85)}${like(457, 111, 0.68)}${like(511, 201, 0.5)}
+        ${rocket(536, 153, 0.38)}
+        <path d="M 248 305 Q 320 324 401 302" fill="none" stroke="#fff0bd" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+      </g>`;
+    case 'home-rock':
+      return `<g>
+        ${asteroid(325, 293, 1.65, '#3d625e', '#9ab88e')}
+        <path d="M 0 289 Q 105 259 192 286 T 377 279 T 640 275 V 360 H 0 Z" fill="#527968"/>
+        <path d="M 0 287 Q 106 258 190 285 T 379 278 T 640 274" fill="none" stroke="#b1cd8f" stroke-width="8"/>
+        ${house(150, 247, 0.73)}${house(523, 259, 0.48)}
+        ${ball(315, 231, 41, '#f4c55d', 'happy', prefix)}
+        ${smallCrystals(244, 284, '#d0d5a1')}${smallCrystals(404, 278, '#c4d29a')}
+        <path d="M 60 115 Q 150 89 228 115 M 430 84 Q 516 59 587 82" stroke="#ffdb9a" stroke-opacity=".28" stroke-width="3" fill="none"/>
+        <circle cx="520" cy="107" r="19" fill="#ffe0a2" opacity=".08"/>
+      </g>`;
+    case 'distress-signal':
+      return `<g>
+        ${asteroid(126, 276, 0.9, '#4b6579', '#94a99d')}${asteroid(511, 251, 0.72, '#5b7083', '#a5b49b')}
+        <path d="M 507 207 V 136" stroke="#e46f6c" stroke-width="6"/><path d="M 507 137 L 536 149 L 507 162 Z" fill="#e46f6c"/>
+        <circle cx="507" cy="128" r="42" fill="#f6c56e" opacity=".08"/><circle cx="507" cy="128" r="24" fill="#f6c56e" opacity=".16"/><circle cx="507" cy="128" r="10" fill="#ffe39a"/>
+        <path d="M 482 105 Q 445 73 418 97 M 533 97 Q 573 63 600 90 M 469 130 Q 420 125 392 151 M 548 128 Q 587 132 616 157" fill="none" stroke="#ffd58a" stroke-width="3" opacity=".46" stroke-linecap="round"/>
+        ${ball(130, 228, 28, '#f5c65d', 'surprised', prefix)}
+        <path d="M 167 215 Q 277 151 412 177" fill="none" stroke="#f8d68e" stroke-width="3" stroke-dasharray="5 11" opacity=".55"/>
+        <path d="M 0 308 Q 100 284 202 303" fill="none" stroke="#98b395" stroke-width="8"/>
+      </g>`;
+    case 'hero-edge':
+      return `<g>
+        <path d="M 0 284 Q 70 263 153 276 L 263 292 L 314 272 L 365 298 L 424 310 L 640 310 V 360 H 0 Z" fill="#466b65" stroke="#1a3040" stroke-width="6"/>
+        <path d="M 0 283 Q 83 261 153 275 L 262 291" fill="none" stroke="#a6c58e" stroke-width="9"/>
+        ${ball(267, 221, 52, '#f5c45d', 'determined', prefix, 'none', 10)}
+        <path d="M 324 258 Q 375 239 420 208" fill="none" stroke="#f6c76d" stroke-width="4" stroke-dasharray="7 8"/>
+        ${asteroid(523, 282, 0.76, '#536e7d', '#a6b69b')}
+        <path d="M 0 307 L 125 295 L 239 310" stroke="#d3d8b1" stroke-width="3" opacity=".32" fill="none"/>
+        <path d="M 448 227 l 20 -11 l 8 13 M 482 206 l 19 -10 l 7 13" stroke="#e8d7ac" stroke-width="4" fill="none" opacity=".6"/>
+      </g>`;
+    case 'village':
+      return `<g>${villageBuildings()}
+        <path d="M 0 312 Q 110 276 220 304 T 450 294 T 640 298 V 360 H 0 Z" fill="#685b56"/>
+        <path d="M 320 131 V 197" stroke="#d4bb9b" stroke-width="4"/><path d="M 321 133 L 370 146 L 321 162 Z" fill="#df5f60" stroke="#743f4b" stroke-width="3"/>
+        <circle cx="119" cy="256" r="7" fill="#536675"/><circle cx="505" cy="261" r="7" fill="#536675"/>
+        <path d="M 250 282 Q 315 265 383 282" stroke="#e4c69f" stroke-width="4" opacity=".35" fill="none"/>
+      </g>`;
+    case 'village-patrol':
+      return `<g>
+        ${villageBuildings()}
+        <path d="M 0 302 Q 154 273 290 299 T 640 288 V 360 H 0 Z" fill="#565b5a"/>
+        ${bot(160, 272, 1.18)}${bot(330, 265, 1.05)}
+        ${ball(500, 236, 35, '#76c66d', 'nauseated', prefix)}
+        <path d="M 486 269 Q 497 283 512 271" stroke="#8ee276" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="532" cy="281" r="5" fill="#9fe66f"/><circle cx="551" cy="269" r="4" fill="#9fe66f"/><circle cx="524" cy="294" r="3" fill="#9fe66f"/>
+      </g>`;
+    case 'captive-cage':
+      return `<g>
+        <path d="M 85 298 Q 180 257 291 276 T 558 279" stroke="#8c887f" stroke-width="22" fill="none"/>
+        <rect x="185" y="95" width="275" height="218" rx="22" fill="#a58b6f" opacity=".13" stroke="#d2b286" stroke-width="10"/>
+        ${ball(322, 220, 69, '#d6c6a9', 'sad', prefix, 'glasses')}
+        <path d="M 198 114 V 295 M 246 105 V 302 M 294 100 V 307 M 342 100 V 307 M 390 105 V 302 M 438 114 V 295" stroke="#d2b286" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 190 123 H 455 M 190 287 H 455" stroke="#f2d4a8" stroke-width="6" opacity=".55"/>
+        <circle cx="445" cy="201" r="7" fill="#f2d7a8"/><path d="M 445 201 l 0 13" stroke="#8f765d" stroke-width="3"/>
+      </g>`;
     case 'village-rescue-route':
-      return `<g>${house(95,250,.58)}${house(545,247,.58)}<path d="M 120 286 H 540" stroke="#c2a079" stroke-width="20"/><rect x="250" y="155" width="140" height="116" rx="10" fill="#9a714c" fill-opacity=".22" stroke="#c99b69" stroke-width="7"/>${ball(320,218,30,'#d7c6a9','sad','glasses')}${ball(195,236,25,'#f5c451','happy')}${ball(465,235,27,'#df5c61','angry')}</g>`;
+      return `<g>
+        ${house(104, 254, 0.62)}${house(542, 251, 0.59)}
+        <path d="M 0 301 Q 156 266 283 296 T 640 286 V 360 H 0 Z" fill="#665d58"/>
+        ${bot(457, 271, 0.86)}
+        ${cage(259, 156, 122, 129, prefix)}
+        ${ball(176, 236, 33, '#f3c45d', 'determined', prefix)}
+        <path d="M 208 247 Q 242 222 255 209" fill="none" stroke="#ffe0a2" stroke-width="4" stroke-dasharray="5 8"/>
+        <path d="M 92 286 Q 183 274 230 286 M 404 291 Q 480 277 555 287" stroke="#d8c29c" stroke-width="4" opacity=".35" fill="none"/>
+      </g>`;
+    case 'bird-nestline':
+      return `<g>
+        <path d="M 0 298 L 48 251 L 112 259 L 166 194 L 236 220 L 301 162 L 375 198 L 434 160 L 505 213 L 570 197 L 640 254 V 360 H 0 Z" fill="#506a70" stroke="#182f41" stroke-width="7"/>
+        <path d="M 0 303 L 48 260 L 112 267 L 166 204 L 236 229 L 301 173 L 375 207 L 434 170 L 505 222 L 570 207 L 640 263" fill="none" stroke="#b4b99a" stroke-width="8"/>
+        <g fill="#745e51" stroke="#d4bc92" stroke-width="4"><path d="M 120 237 q 42 -32 81 0 q -10 22 -41 22 q -28 0 -40 -22 Z"/><path d="M 362 199 q 36 -30 72 0 q -8 21 -36 21 q -26 0 -36 -21 Z"/></g>
+        <ellipse cx="161" cy="229" rx="13" ry="7" fill="#e6d5aa"/><ellipse cx="166" cy="224" rx="8" ry="5" fill="#fff0cf"/>
+        <path d="M 82 188 q 22 -20 38 0 M 520 150 q 21 -21 38 0" stroke="#e7d8b8" stroke-width="4" fill="none"/>
+        ${bird(291, 130, 0.64, 'soar')}
+        <path d="M 240 104 Q 213 77 191 97 M 389 115 Q 417 79 442 98" stroke="#d6e7dc" stroke-width="3" fill="none" stroke-dasharray="4 8" opacity=".48"/>
+      </g>`;
+    case 'bird-guardian':
+      return `<g>
+        <path d="M 0 298 Q 130 272 254 286 T 640 280 V 360 H 0 Z" fill="#455f68"/>
+        ${bird(325, 196, 1.55, 'alert')}
+        <path d="M 223 122 Q 168 85 122 128 M 423 122 Q 481 83 524 126" fill="none" stroke="#8de0d0" stroke-width="5" stroke-linecap="round" opacity=".32"/>
+        <path d="M 291 236 L 310 254 L 327 236 M 347 236 L 366 254 L 383 236" fill="none" stroke="#edd39b" stroke-width="5" opacity=".6"/>
+        <circle cx="325" cy="192" r="137" fill="none" stroke="#e8cf99" stroke-opacity=".15" stroke-width="4"/>
+        ${smallCrystals(92, 307, '#c1d6b7')}${smallCrystals(532, 307, '#c1d6b7')}
+      </g>`;
+    case 'bird-boundary':
+      return `<g>
+        <path d="M 0 301 L 95 276 L 175 294 L 251 263 L 328 280 L 408 246 L 484 272 L 560 244 L 640 270 V 360 H 0 Z" fill="#4e6b70" stroke="#172b3b" stroke-width="6"/>
+        <path d="M 0 301 L 95 276 L 175 294 L 251 263" fill="none" stroke="#a8b99a" stroke-width="9"/>
+        ${ball(158, 264, 31, '#f5c45e', 'worried', prefix)}
+        <path d="M 210 260 Q 258 236 303 256" stroke="#f3d28e" stroke-width="4" stroke-dasharray="6 8" fill="none"/>
+        <path d="M 396 258 L 436 225 L 479 249 L 527 241 L 570 262 V 284 H 396 Z" fill="#647c78" stroke="#263e4d" stroke-width="6"/>
+        <path d="M 409 253 Q 455 224 501 254 Q 482 274 455 270 Q 427 270 409 253 Z" fill="#705b4e" stroke="#d2b88b" stroke-width="5"/>
+        <ellipse cx="457" cy="250" rx="8" ry="5" fill="#f0dfb8"/><ellipse cx="474" cy="251" rx="7" ry="4" fill="#f0dfb8"/>
+        <rect x="506" y="267" width="102" height="17" rx="6" fill="#a8b6b5" stroke="#465d69" stroke-width="5"/>
+        <path d="M 519 287 V 298 M 594 287 V 298" stroke="#899da3" stroke-width="5"/>
+        ${bird(382, 154, 0.92, 'alert')}
+        <path d="M 455 176 Q 499 157 530 179" fill="none" stroke="#d4e0ce" stroke-width="4" opacity=".6" stroke-dasharray="4 8"/>
+      </g>`;
+    case 'lever-bridge':
+      return `<g>
+        <path d="M 0 298 H 193 M 451 298 H 640" stroke="#7f8e98" stroke-width="27"/>
+        <path d="M 193 298 L 286 240 L 367 259 L 451 298" stroke="#a4b3b3" stroke-width="13" fill="none" stroke-dasharray="10 8" opacity=".65"/>
+        <rect x="265" y="225" width="155" height="23" rx="8" fill="#9fb0b4" stroke="#455969" stroke-width="6" transform="rotate(-6 342 236)"/>
+        <path d="M 88 298 L 131 166 L 143 170 L 112 300" fill="#d6a65b" stroke="#654d3e" stroke-width="6"/>
+        <circle cx="138" cy="164" r="13" fill="#f3d27b" stroke="#76583e" stroke-width="4"/>
+        <path d="M 126 167 L 150 160" stroke="#fff0bd" stroke-width="3"/>
+        ${ball(521, 241, 31, '#f5c35f', 'determined', prefix)}
+        <path d="M 165 287 Q 190 269 209 278" stroke="#f6d58d" stroke-width="4" fill="none" stroke-dasharray="5 7"/>
+      </g>`;
+    case 'sourworks-exterior':
+      return `<g>${factoryExterior(p)}
+        <path d="M 50 311 H 590" stroke="#a1da7d" stroke-width="4" opacity=".55"/>
+        <circle cx="155" cy="118" r="8" fill="#b3e88b" opacity=".75"/><circle cx="479" cy="105" r="8" fill="#b3e88b" opacity=".75"/>
+        <path d="M 145 121 V 92 M 468 108 V 82" stroke="#8dd578" stroke-width="4" opacity=".5"/>
+      </g>`;
+    case 'sourworks-vats':
+      return `<g>
+        ${factoryExterior(p)}
+        <path d="M 0 310 H 640" stroke="#8ed67e" stroke-width="10" opacity=".24"/>
+        ${ball(180, 236, 31, '#7bc56e', 'nauseated', prefix)}${ball(458, 234, 30, '#78c96f', 'worried', prefix)}
+        ${smoke(180, 194, '#9ede8a')}${smoke(467, 192, '#9ede8a')}
+        <circle cx="502" cy="274" r="5" fill="#9be778"/><circle cx="518" cy="260" r="4" fill="#9be778"/><circle cx="487" cy="286" r="3" fill="#9be778"/>
+      </g>`;
+    case 'sourworks-guards':
+      return `<g>
+        ${factoryExterior(p)}
+        <path d="M 70 224 H 575" stroke="#bbd3d0" stroke-width="5" opacity=".45"/>
+        <path d="M 67 180 V 305 M 579 180 V 305" stroke="#9bb0b5" stroke-width="8" opacity=".45"/>
+        ${bot(250, 265, 0.9)}${bot(400, 267, 0.9)}
+        <rect x="285" y="267" width="82" height="36" rx="5" fill="#6c7d83" stroke="#314452" stroke-width="5"/><path d="M 294 279 H 356 M 294 290 H 342" stroke="#c6d0c3" stroke-width="3" opacity=".45"/>
+      </g>`;
     case 'helium-shipment-label':
-      return `<g><rect x="120" y="130" width="400" height="170" rx="15" fill="#90704e" stroke="#463e3a" stroke-width="8"/><rect x="150" y="155" width="340" height="118" rx="8" fill="#eee2c9" stroke="#594d42" stroke-width="4"/><path d="M 178 185 H 460 M 178 205 H 410 M 178 225 H 440" stroke="#6b6257" stroke-width="7" stroke-linecap="round"/><text x="320" y="250" text-anchor="middle" font-size="20" font-weight="800" fill="#3a4b5a">HELIUM DEPOT</text>${ball(105,270,24,'#f5c451','happy')}</g>`;
+      return `<g>
+        <path d="M 92 301 L 104 158 L 143 122 H 521 L 548 161 L 557 301 Z" fill="#8f704f" stroke="#3b4146" stroke-width="9"/>
+        <path d="M 115 160 L 145 139 H 510 L 530 161" fill="none" stroke="#c19a70" stroke-width="8"/>
+        <rect x="151" y="161" width="340" height="120" rx="8" fill="#eee3ca" stroke="#5d4d41" stroke-width="6"/>
+        <path d="M 177 188 H 465 M 177 205 H 410" stroke="#8b8172" stroke-width="5" stroke-linecap="round"/>
+        <text x="321" y="244" text-anchor="middle" font-size="25" font-weight="900" letter-spacing="2" fill="#344656">HELIUM DEPOT</text>
+        <path d="M 179 258 H 462" stroke="#8b8172" stroke-width="4" stroke-dasharray="4 5"/>
+        <circle cx="132" cy="184" r="8" fill="#d7c6a9"/><circle cx="510" cy="184" r="8" fill="#d7c6a9"/>
+        ${ball(76, 283, 25, '#f4c55e', 'happy', prefix)}
+      </g>`;
+    case 'old-launchpad':
+      return `<g>
+        <path d="M 45 300 H 595" stroke="#9b8a73" stroke-width="20"/><path d="M 95 295 V 260 H 545 V 295" fill="#586773" stroke="#293d4d" stroke-width="7"/>
+        <path d="M 122 263 L 150 217 H 487 L 523 263" fill="#6c7573" stroke="#3c4b50" stroke-width="7"/>
+        <path d="M 166 215 V 177 H 220 V 215 M 421 215 V 161 H 470 V 215" stroke="#a8795d" stroke-width="12" fill="none"/>
+        <path d="M 184 177 H 218 M 437 162 H 468" stroke="#e2ac76" stroke-width="4"/>
+        ${rocket(310, 184, 0.9)}
+        <rect x="420" y="237" width="87" height="38" rx="9" fill="#667a89" stroke="#334657" stroke-width="5"/><circle cx="464" cy="234" r="15" fill="#e75d57" stroke="#743c43" stroke-width="5"/>
+        <path d="M 93 255 H 538" stroke="#d5b18a" stroke-width="5" opacity=".35" stroke-dasharray="7 8"/>
+      </g>`;
+    case 'rocket-helium-sign':
+      return `<g>
+        <path d="M 190 326 L 229 277 L 411 277 L 452 326" fill="#596a76" stroke="#293e4f" stroke-width="8"/>
+        ${rocket(312, 172, 1.75)}
+        <rect x="378" y="115" width="127" height="91" rx="12" fill="#d6c9a9" stroke="#4b5964" stroke-width="7" transform="rotate(-7 442 160)"/>
+        <text x="442" y="151" text-anchor="middle" font-size="13" font-weight="900" fill="#3b4a54" transform="rotate(-7 442 151)">HELIUM</text>
+        <text x="442" y="184" text-anchor="middle" font-size="38" font-weight="950" fill="#d85e59" transform="rotate(-7 442 184)">3</text>
+        ${balloon(144, 143, '#ee7894', 0.62)}${balloon(188, 94, '#75cce4', 0.5)}
+        <path d="M 229 286 H 394" stroke="#b4c3c0" stroke-width="5" opacity=".4"/>
+      </g>`;
+    case 'helium-balloons':
+      return `<g>
+        <path d="M 0 304 Q 104 264 207 286 T 416 280 T 640 292 V 360 H 0 Z" fill="#655d5a"/>
+        <path d="M 70 298 H 570" stroke="#a98c71" stroke-width="12"/>
+        ${rocket(310, 237, 0.7)}
+        ${balloon(150, 161, '#e97997', 0.9)}${balloon(235, 87, '#72cbe3', 0.74)}${balloon(393, 143, '#efc56b', 0.82)}${balloon(505, 62, '#8bcf9c', 0.7)}
+        <path d="M 158 224 Q 174 258 181 285 M 239 135 Q 263 199 283 238 M 397 198 Q 385 236 372 264 M 508 117 Q 483 193 438 241" stroke="#d4e3e5" stroke-width="2" fill="none" stroke-dasharray="4 6" opacity=".6"/>
+        <path d="M 86 276 L 103 240 L 120 276 M 529 274 L 546 237 L 562 274" fill="#6e7d84" stroke="#344b58" stroke-width="4"/>
+      </g>`;
+    case 'rocket-button':
+      return `<g>
+        <path d="M 0 306 Q 120 280 231 297 T 640 289 V 360 H 0 Z" fill="#5b6669"/>
+        <path d="M 410 296 V 245 Q 410 229 430 229 H 527 Q 545 229 545 246 V 296 Z" fill="#7e8a8b" stroke="#354b56" stroke-width="7"/>
+        <ellipse cx="479" cy="235" rx="46" ry="18" fill="#e45f59" stroke="#713b43" stroke-width="7"/>
+        <path d="M 442 232 Q 478 208 514 232" stroke="#ffaaa0" stroke-width="5" fill="none"/>
+        ${ball(298, 166, 42, '#f4c65c', 'determined', prefix, 'none', -14)}
+        <path d="M 328 190 Q 384 215 423 231" fill="none" stroke="#f4cc7c" stroke-width="4" stroke-dasharray="7 8"/>
+        ${rocket(145, 216, 0.57)}
+        <path d="M 77 303 H 570" stroke="#d0b38b" stroke-width="7" opacity=".35"/>
+      </g>`;
+    case 'static-ridge-arrival':
+      return `<g>
+        <path d="M 0 308 L 71 263 L 149 282 L 230 217 L 298 252 L 389 195 L 475 250 L 547 213 L 640 265 V 360 H 0 Z" fill="#4d4b68" stroke="#1d243c" stroke-width="7"/>
+        <path d="M 0 314 L 71 272 L 149 290 L 230 228 L 298 261 L 389 207 L 475 261 L 547 225 L 640 274" fill="none" stroke="#aaa0b9" stroke-width="8"/>
+        ${rocket(160, 235, 0.64, true)}
+        ${lightning(472, 113, 1.05)}
+        <path d="M 412 68 Q 477 34 541 78" stroke="#c6adff" stroke-width="4" fill="none" opacity=".25"/>
+        <circle cx="477" cy="113" r="61" fill="#c7a6ff" opacity=".08"/>
+      </g>`;
+    case 'zap-imp':
+      return `<g>
+        <circle cx="324" cy="197" r="145" fill="#a889ed" opacity=".09"/>
+        <circle cx="324" cy="197" r="113" fill="none" stroke="#bba0fa" stroke-opacity=".18" stroke-width="4" stroke-dasharray="7 11"/>
+        ${lightning(125, 162, 0.55)}${lightning(526, 140, 0.65)}
+        ${demon(324, 196, 58, prefix)}
+      </g>`;
+    case 'static-ridge-switch':
+      return `<g>
+        <path d="M 0 298 L 74 258 L 163 280 L 249 229 L 338 262 L 422 219 L 511 264 L 588 246 L 640 274 V 360 H 0 Z" fill="#4d4d69"/>
+        ${bot(151, 270, 0.93)}
+        ${ball(456, 224, 29, '#9f7bd7', 'mischievous', prefix, 'horns')}
+        <path d="M 235 296 L 320 238 L 410 296" stroke="#a3a5b6" stroke-width="13" fill="none" stroke-dasharray="9 8"/>
+        <rect x="276" y="226" width="136" height="19" rx="7" fill="#a5afb8" stroke="#4a5065" stroke-width="5" transform="rotate(-8 344 235)"/>
+        <path d="M 65 298 L 100 197 L 111 200 L 86 300" fill="#d3a65c" stroke="#654f4a" stroke-width="5"/><circle cx="106" cy="195" r="11" fill="#e8c67d" stroke="#68524a" stroke-width="4"/>
+        ${lightning(520, 117, 0.45)}
+      </g>`;
+    case 'zap-warning':
+      return `<g>
+        <path d="M 0 305 Q 137 273 238 291 T 438 275 T 640 293 V 360 H 0 Z" fill="#4d4d68"/>
+        <path d="M 115 287 H 258 M 394 286 H 554" stroke="#a7a5b9" stroke-width="21" stroke-linecap="round"/>
+        <path d="M 316 107 L 343 154 L 397 161 L 357 198 L 367 252 L 316 226 L 267 252 L 276 198 L 236 161 L 290 154 Z" fill="#a986e8" fill-opacity=".16" stroke="#c8aeff" stroke-width="6" stroke-dasharray="7 6"/>
+        ${lightning(316, 180, 0.65)}
+        ${ball(171, 264, 29, '#f2c55e', 'determined', prefix)}
+        <path d="M 216 253 Q 258 222 282 203" fill="none" stroke="#f4d18c" stroke-width="4" stroke-dasharray="5 8"/>
+        <circle cx="316" cy="181" r="91" fill="#a786eb" opacity=".07"/>
+      </g>`;
+    case 'beacon-garden':
+      return `<g>
+        <path d="M 0 288 Q 157 243 314 278 T 640 280 V 360 H 0 Z" fill="#405f58"/>
+        <path d="M 0 291 Q 157 249 314 282 T 640 283" fill="none" stroke="#a3bc8d" stroke-width="9"/>
+        <g fill="#8a7aa7" opacity=".3"><circle cx="112" cy="235" r="72"/><circle cx="520" cy="233" r="74"/></g>
+        ${statue(200, 277, 0.88, false, prefix)}${statue(447, 277, 0.88, false, prefix)}
+        ${smallCrystals(73, 294, '#a9d19a')}${smallCrystals(553, 293, '#a9d19a')}
+        <path d="M 295 288 q 24 -31 47 0 M 316 286 v -18" stroke="#9bc890" stroke-width="6" fill="none" stroke-linecap="round"/>
+        ${stars(prefix, 10, 4)}
+      </g>`;
+    case 'beacon-cage':
+      return `<g>
+        ${statue(125, 311, 0.78, false, prefix)}${statue(525, 311, 0.78, false, prefix)}
+        <path d="M 0 309 Q 320 270 640 310 V 360 H 0 Z" fill="#3e5e58"/>
+        ${cage(224, 113, 193, 185, prefix)}
+        <path d="M 205 119 H 436" stroke="#ffe0a2" stroke-width="3" opacity=".2"/>
+        <circle cx="321" cy="102" r="52" fill="#c2b3df" opacity=".06"/>
+      </g>`;
+    case 'beacon-awakening':
+      return `<g>
+        <path d="M 0 306 Q 160 274 300 299 T 640 285 V 360 H 0 Z" fill="#405f59"/>
+        <circle cx="337" cy="140" r="154" fill="#ffd47b" opacity=".1"/>
+        ${statue(390, 288, 1.12, true, prefix)}
+        ${ball(281, 258, 34, '#f5c55e', 'happy', prefix)}
+        <path d="M 313 251 Q 326 236 346 252" fill="none" stroke="#ffe4a0" stroke-width="5" stroke-dasharray="5 7"/>
+        <path d="M 388 110 Q 350 78 385 38 Q 430 83 388 110" fill="#ffbd5c" opacity=".28"/>
+        <path d="M 64 301 Q 103 286 130 301 M 510 298 Q 549 278 580 297" stroke="#a1c88d" stroke-width="7" fill="none"/>
+      </g>`;
+    case 'beacon-restored':
+      return `<g>
+        <path d="M 0 305 Q 160 270 318 292 T 640 283 V 360 H 0 Z" fill="#405f59"/>
+        <circle cx="205" cy="153" r="128" fill="#ffc86e" opacity=".11"/>
+        ${statue(205, 288, 0.97, true, prefix)}${statue(492, 288, 0.84, false, prefix)}
+        ${cage(316, 186, 98, 102, prefix, false)}
+        ${ball(84, 250, 29, '#f4c45d', 'happy', prefix)}
+        <path d="M 229 114 Q 283 86 330 112" stroke="#ffe2a0" stroke-width="4" stroke-dasharray="4 8" fill="none" opacity=".55"/>
+      </g>`;
+    case 'cannon-relay':
+      return `<g>
+        <path d="M 0 298 Q 150 269 306 288 T 640 279 V 360 H 0 Z" fill="#4e5c68"/>
+        <path d="M 70 282 H 575" stroke="#a2aab0" stroke-width="8" opacity=".3"/>
+        ${cannon(205, 251, 0.94, -8)}${cannon(461, 246, 0.88, -12)}
+        <path d="M 280 227 Q 350 193 413 215" stroke="#d2d7d4" stroke-width="3" stroke-dasharray="4 8" fill="none" opacity=".45"/>
+        ${distantPlanet(552, 93, 28, '#526a7c')}
+      </g>`;
+    case 'cannon-target':
+      return `<g>
+        ${cannon(380, 261, 1.65, -17)}
+        <path d="M 92 90 L 230 164 L 283 189" stroke="#f1d79d" stroke-width="3" stroke-dasharray="7 8" fill="none" opacity=".45"/>
+        ${ball(143, 243, 35, '#f3c45e', 'worried', prefix)}
+        <circle cx="520" cy="119" r="53" fill="none" stroke="#e3be80" stroke-opacity=".35" stroke-width="4"/><circle cx="520" cy="119" r="36" fill="none" stroke="#e3be80" stroke-opacity=".5" stroke-width="3"/>
+        <path d="M 520 64 V 88 M 520 150 V 174 M 465 119 H 489 M 551 119 H 575" stroke="#e3be80" stroke-width="4" opacity=".55"/>
+        <circle cx="520" cy="119" r="7" fill="#f2d48e"/>
+      </g>`;
+    case 'cannonball-cover':
+      return `<g>
+        <path d="M 0 303 Q 112 271 244 296 T 640 286 V 360 H 0 Z" fill="#4e5c68"/>
+        ${ball(327, 260, 37, '#f4c45d', 'worried', prefix)}
+        <circle cx="147" cy="127" r="29" fill="#071522" opacity=".25"/>
+        <circle cx="147" cy="127" r="27" fill="#2b3948" stroke="#c2d0d2" stroke-width="6"/>
+        <circle cx="137" cy="116" r="9" fill="#e6eeea" opacity=".82"/>
+        <path d="M 164 138 Q 177 144 183 153" stroke="#8e9da3" stroke-width="3" opacity=".65" fill="none"/>
+        <path d="M 84 116 Q 117 74 162 98 Q 198 113 236 105" fill="none" stroke="#d4d8d1" stroke-width="9" stroke-linecap="round" opacity=".23"/>
+        <path d="M 185 116 Q 244 145 273 205" stroke="#e4e6dc" stroke-width="4" stroke-dasharray="7 10" fill="none" opacity=".48"/>
+        <rect x="352" y="213" width="153" height="93" rx="12" fill="#8a7358" stroke="#3f4850" stroke-width="8"/>
+        <path d="M 367 223 L 486 223 M 367 242 L 486 242" stroke="#c8a679" stroke-width="5" opacity=".55"/>
+        <path d="M 306 283 Q 326 267 345 272" stroke="#eecb83" stroke-width="4" fill="none"/>
+      </g>`;
+    case 'relay-crossing':
+      return `<g>
+        <path d="M 0 300 L 94 266 L 177 284 L 250 244 L 317 259 L 401 220 L 481 255 L 563 236 L 640 275 V 360 H 0 Z" fill="#4b5c68"/>
+        <path d="M 0 298 H 171 M 479 282 H 640" stroke="#96a3a6" stroke-width="20"/>
+        <path d="M 171 298 L 237 229 L 302 238 L 363 206 L 425 225 L 479 282" stroke="#a6b4b5" stroke-width="12" fill="none" stroke-dasharray="8 7"/>
+        <path d="M 230 222 L 427 222" stroke="#d0d9d4" stroke-width="5" opacity=".5"/>
+        ${cannon(535, 247, 0.54, -10)}
+        <circle cx="320" cy="169" r="84" fill="#f0d7a5" opacity=".05"/>
+        <path d="M 92 250 Q 165 202 230 209" stroke="#e6d6ad" stroke-width="3" fill="none" stroke-dasharray="5 10" opacity=".48"/>
+      </g>`;
+    case 'rad-crater':
+      return `<g>
+        <path d="M 0 315 L 55 281 L 118 288 L 176 237 L 233 256 L 291 209 L 362 238 L 422 199 L 493 242 L 568 222 L 640 272 V 360 H 0 Z" fill="#4f5b53" stroke="#1b2b36" stroke-width="7"/>
+        <ellipse cx="337" cy="275" rx="114" ry="35" fill="#1e2a2a" stroke="#859169" stroke-width="8"/>
+        <ellipse cx="337" cy="271" rx="80" ry="19" fill="#9ccc58" opacity=".32"/>
+        <path d="M 271 271 Q 337 242 402 271" fill="none" stroke="#d3eb81" stroke-width="5" opacity=".55"/>
+        <path d="M 106 222 V 151 H 179 V 222" fill="#6f756a" stroke="#303f43" stroke-width="7"/>
+        <circle cx="142" cy="185" r="25" fill="#e2d6a5" stroke="#4e5b4b" stroke-width="5"/>
+        <path d="M 142 164 L 149 180 L 165 185 L 149 192 L 142 208 L 135 192 L 119 185 L 135 180 Z" fill="#6e8f4b" stroke="#456344" stroke-width="2"/>
+        <path d="M 473 150 Q 505 125 533 150" stroke="#cfdd88" stroke-width="4" fill="none" opacity=".38"/>
+        ${smallCrystals(551, 294, '#c6d878')}
+      </g>`;
+    case 'general-rad':
+      return `<g>
+        <circle cx="328" cy="210" r="145" fill="#b8d866" opacity=".08"/>
+        <path d="M 284 177 C 268 135 267 100 282 78 M 376 177 C 393 139 401 103 387 79" fill="none" stroke="#456b49" stroke-width="15" stroke-linecap="round"/>
+        <path d="M 284 164 C 276 127 278 103 286 89 M 376 164 C 389 129 391 105 386 91" fill="none" stroke="#a8d36a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <circle cx="283" cy="76" r="23" fill="#8eb957" stroke="#3e6045" stroke-width="7"/>
+        <circle cx="388" cy="75" r="23" fill="#8eb957" stroke="#3e6045" stroke-width="7"/>
+        <ellipse cx="277" cy="76" rx="8" ry="11" fill="#fff8df"/><ellipse cx="382" cy="75" rx="8" ry="11" fill="#fff8df"/>
+        <circle cx="280" cy="77" r="4.5" fill="#263a3c"/><circle cx="385" cy="76" r="4.5" fill="#263a3c"/>
+        <ellipse cx="328" cy="231" rx="108" ry="84" fill="#9bbd59" stroke="#344c43" stroke-width="9"/>
+        <path d="M 246 209 Q 328 151 411 209" fill="none" stroke="#d4ee87" stroke-width="9" opacity=".45"/>
+        <path d="M 328 179 L 345 208 L 378 212 L 353 235 L 360 267 L 328 251 L 296 267 L 303 235 L 278 212 L 311 208 Z" fill="#d7e76d" stroke="#537542" stroke-width="5"/>
+        <circle cx="328" cy="225" r="13" fill="#668a42"/>
+        <path d="M 294 278 Q 328 261 362 278" fill="none" stroke="#354d40" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 246 300 Q 328 329 411 300" fill="none" stroke="#c2d979" stroke-width="7" opacity=".6"/>
+        <path d="M 215 236 Q 194 258 201 280 M 441 236 Q 462 258 455 280" stroke="#71964d" stroke-width="12" stroke-linecap="round" fill="none"/>
+      </g>`;
+    case 'rad-countdown':
+      return `<g>
+        <circle cx="320" cy="206" r="139" fill="#b4d75a" opacity=".1"/>
+        <circle cx="320" cy="206" r="109" fill="none" stroke="#d8e985" stroke-width="5" stroke-opacity=".28" stroke-dasharray="8 10"/>
+        <circle cx="320" cy="206" r="80" fill="#9cc85d" stroke="#405c44" stroke-width="8"/>
+        <path d="M 320 135 L 338 171 L 378 176 L 348 204 L 356 244 L 320 224 L 284 244 L 292 204 L 262 176 L 302 171 Z" fill="#e1f080" stroke="#668d4d" stroke-width="5"/>
+        <circle cx="320" cy="196" r="19" fill="#6f9c4a"/>
+        <text x="320" y="221" text-anchor="middle" font-size="78" font-weight="950" fill="#f6f0bb" stroke="#344a3c" stroke-width="3" paint-order="stroke" opacity=".94">3</text>
+        <path d="M 230 98 L 250 120 M 411 98 L 392 120 M 235 309 L 255 290 M 407 308 L 388 290" stroke="#e2e98a" stroke-width="8" stroke-linecap="round"/>
+      </g>`;
+    case 'six-shards':
+      return `<g>
+        <circle cx="320" cy="205" r="147" fill="#d9ed86" opacity=".11"/>
+        <path d="M 320 28 L 354 142 L 472 74 L 398 174 L 570 191 L 406 225 L 497 326 L 365 267 L 320 348 L 278 267 L 143 326 L 235 225 L 70 191 L 242 174 L 166 74 L 286 142 Z" fill="#b6dc65" opacity=".18" stroke="#d9ed8d" stroke-width="5"/>
+        <circle cx="320" cy="205" r="57" fill="#a5c85f" stroke="#4c7448" stroke-width="7"/>
+        <circle cx="320" cy="205" r="33" fill="#d4e778" opacity=".6"/>
+        <path d="M 320 164 L 328 186 L 351 190 L 333 205 L 338 229 L 320 217 L 302 229 L 307 205 L 289 190 L 312 186 Z" fill="#658b49"/>
+        ${ball(320, 205, 37, '#a9ca5c', 'surprised', prefix, 'crest')}
+        <path d="M 177 95 L 196 130 L 159 137 Z M 465 94 L 446 131 L 484 138 Z M 155 274 L 194 260 L 185 300 Z M 488 265 L 448 257 L 461 302 Z M 312 60 L 341 83 L 307 98 Z M 302 321 L 338 307 L 326 346 Z" fill="#d6e982" stroke="#6a8a53" stroke-width="4"/>
+      </g>`;
+    case 'fragment-wave':
+      return `<g>
+        <path d="M 0 309 Q 120 270 236 295 T 463 287 T 640 284 V 360 H 0 Z" fill="#4d5b53"/>
+        ${ball(234, 247, 42, '#f3c55f', 'determined', prefix, 'none', -17)}
+        <path d="M 285 256 Q 355 224 410 183" stroke="#f7d88e" stroke-width="5" stroke-dasharray="6 9" fill="none"/>
+        <g fill="#b9d66b" stroke="#516e4d" stroke-width="4">
+          <path d="M 411 104 L 446 143 L 400 151 Z"/><path d="M 522 177 L 556 206 L 513 222 Z"/><path d="M 444 267 L 476 294 L 431 302 Z"/><path d="M 570 83 L 597 115 L 559 128 Z"/><path d="M 348 54 L 376 84 L 340 94 Z"/><path d="M 531 298 L 554 327 L 516 333 Z"/>
+        </g>
+        <g stroke="#d5e98a" stroke-width="4" fill="none" opacity=".65"><path d="M 410 104 l 24 -26 M 522 177 l 26 -20 M 444 267 l 23 -21 M 570 83 l 18 -26 M 348 54 l 18 -19 M 531 298 l 19 -20"/></g>
+        <path d="M 0 285 H 90" stroke="#94ac80" stroke-width="7" opacity=".5"/>
+      </g>`;
+    case 'league-outpost':
+      return `<g>${outpostStructure()}
+        <path d="M 0 314 Q 170 275 310 302 T 640 288 V 360 H 0 Z" fill="#354d53"/>
+        ${rocket(527, 220, 0.58)}
+        ${bot(120, 276, 0.72)}${bot(492, 277, 0.72)}
+        ${smallCrystals(67, 315, '#8ecb7d')}
+        <circle cx="324" cy="145" r="11" fill="#a6df7a" opacity=".6"/>
+      </g>`;
+    case 'outpost-patrol':
+      return `<g>${outpostStructure()}
+        <path d="M 0 308 Q 180 274 320 300 T 640 289 V 360 H 0 Z" fill="#354d53"/>
+        ${bot(174, 276, 1.05)}${bot(339, 276, 0.95)}
+        <path d="M 464 174 Q 427 122 443 91 Q 466 67 489 102" stroke="#c0a3f4" stroke-width="10" fill="none" opacity=".46"/>
+        ${demon(489, 153, 25, prefix, 0.92)}
+      </g>`;
+    case 'outpost-captives':
+      return `<g>${outpostStructure()}
+        <path d="M 0 314 Q 168 284 319 306 T 640 290 V 360 H 0 Z" fill="#354c52"/>
+        ${cage(248, 146, 145, 146, prefix)}
+        ${statue(118, 307, 0.62, false, prefix)}${statue(524, 307, 0.62, false, prefix)}
+        <path d="M 85 187 H 221 M 419 185 H 555" stroke="#d3e29a" stroke-width="4" opacity=".35" stroke-dasharray="5 8"/>
+      </g>`;
+    case 'acid-king-screen':
+      return `<g>
+        <rect x="62" y="36" width="516" height="291" rx="24" fill="#0b1722" stroke="#506c62" stroke-width="12"/>
+        <rect x="82" y="56" width="476" height="251" rx="14" fill="#163629" stroke="#273f3b" stroke-width="6"/>
+        <path d="M 95 74 H 545" stroke="#8dd77a" stroke-width="3" opacity=".4"/>
+        <path d="M 106 98 H 534 M 106 292 H 534" stroke="#a2da75" stroke-opacity=".12" stroke-width="2"/>
+        <circle cx="320" cy="184" r="111" fill="#91d56d" opacity=".08"/>
+        ${acidKing(320, 198, 83, prefix)}
+        <path d="M 248 117 L 264 75 L 292 107 L 320 58 L 348 107 L 378 75 L 393 117" fill="#9ec95e" stroke="#31583e" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M 106 81 L 120 96 M 534 81 L 520 96 M 106 281 L 120 266 M 534 281 L 520 266" stroke="#c0f091" stroke-width="5" opacity=".45"/>
+        <path d="M 128 165 H 164 M 476 165 H 512" stroke="#9edb77" stroke-width="5" opacity=".2"/>
+      </g>`;
+    case 'outpost-rocket-launch':
+      return `<g>${outpostStructure()}
+        <path d="M 0 315 Q 160 283 321 306 T 640 287 V 360 H 0 Z" fill="#354b52"/>
+        <path d="M 458 296 V 246 H 580 V 296" fill="#667b82" stroke="#2e4550" stroke-width="7"/>
+        <circle cx="520" cy="241" r="17" fill="#e45f58" stroke="#783d45" stroke-width="6"/>
+        ${rocket(280, 145, 0.85, true)}
+        ${balloon(421, 117, '#ed7796', 0.55)}${balloon(482, 81, '#75cde2', 0.48)}
+        <path d="M 243 242 Q 212 275 243 295 M 319 227 Q 347 260 328 296" stroke="#ffb34e" stroke-width="5" fill="none" opacity=".5"/>
+        <path d="M 248 80 Q 280 45 313 80" stroke="#d5e7db" stroke-width="4" fill="none" opacity=".45"/>
+      </g>`;
     default:
-      return `<g>${house(130,250,.7)}${ball(315,214,44,'#f5c451','happy')}${ball(485,225,29,'#de5d62','angry')}</g>`;
+      return `<g>${terrain(p)}${house(142, 251, 0.65)}${ball(324, 229, 45, '#f4c45e', 'happy', prefix)}</g>`;
   }
+}
+
+function paletteFor(art: string): Palette {
+  if (['belt-wide'].includes(art)) return PALETTES.belt;
+  if (['home-rock', 'hero-signal', 'hero-rollout', 'hero-edge', 'distress-signal'].includes(art)) return PALETTES.home;
+  if (['village-takeover', 'village', 'village-patrol', 'captive-cage', 'village-rescue-route'].includes(art)) return PALETTES.village;
+  if (['bird-nestline', 'bird-guardian', 'bird-boundary', 'lever-bridge'].includes(art)) return PALETTES.nest;
+  if (['acid-brew', 'acid-king', 'sourworks-exterior', 'sourworks-vats', 'sourworks-guards', 'helium-shipment-label'].includes(art)) return PALETTES.factory;
+  if (['old-launchpad', 'rocket-helium-sign', 'helium-balloons', 'rocket-button'].includes(art)) return PALETTES.launch;
+  if (['static-ridge-arrival', 'zap-imp', 'static-ridge-switch', 'zap-warning'].includes(art)) return PALETTES.static;
+  if (['beacon-garden', 'beacon-cage', 'beacon-awakening', 'beacon-restored'].includes(art)) return PALETTES.beacon;
+  if (['cannon-relay', 'cannon-target', 'cannonball-cover', 'relay-crossing'].includes(art)) return PALETTES.cannon;
+  if (['rad-crater', 'general-rad', 'rad-countdown', 'six-shards', 'fragment-wave'].includes(art)) return PALETTES.rad;
+  if (['league-outpost', 'outpost-patrol', 'outpost-captives', 'acid-king-screen', 'outpost-rocket-launch'].includes(art)) return PALETTES.outpost;
+  return DEFAULT_PALETTE;
+}
+
+function sceneDefs(p: Palette, prefix: string): string {
+  return `
+    <linearGradient id="${prefix}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky}"/><stop offset=".58" stop-color="${p.horizon}"/><stop offset="1" stop-color="${p.shadow}"/></linearGradient>
+    <radialGradient id="${prefix}-glow"><stop offset="0" stop-color="${p.glow}" stop-opacity=".36"/><stop offset=".42" stop-color="${p.glow}" stop-opacity=".12"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${prefix}-vignette"><stop offset=".55" stop-color="#06111f" stop-opacity="0"/><stop offset="1" stop-color="#06111f" stop-opacity=".48"/></radialGradient>
+    <linearGradient id="${prefix}-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7e0dc"/><stop offset=".28" stop-color="#7d9097"/><stop offset="1" stop-color="#344b5c"/></linearGradient>
+    <radialGradient id="${prefix}-ball-0-0" cx="30%" cy="25%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".19" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0c1724" stop-opacity=".28"/></radialGradient>
+    <filter id="${prefix}-soft-shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="5"/></filter>
+    <pattern id="${prefix}-grain" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r=".8" fill="#fff" opacity=".08"/><circle cx="18" cy="17" r=".7" fill="#fff" opacity=".07"/><path d="M 11 2 l 2 1" stroke="#fff" stroke-opacity=".06"/></pattern>
+    <radialGradient id="${prefix}-ball-gradient" cx="29%" cy="23%" r="84%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".22" stop-color="#fff" stop-opacity=".07"/><stop offset=".64" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#071522" stop-opacity=".28"/></radialGradient>
+    <linearGradient id="${prefix}-warm-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bb"/><stop offset="1" stop-color="#ecae5b"/></linearGradient>
+  `;
 }
 
 export function createComicArtwork(panel: NarrativePanelData): SVGSVGElement {
   const svgNs = 'http://www.w3.org/2000/svg';
   const wrapper = document.createElementNS(svgNs, 'svg');
+  const artKey = panel.art ?? 'belt-wide';
+  const prefix = `comic-${idPart(panel.id || artKey)}`;
+  const palette = paletteFor(artKey);
   wrapper.setAttribute('viewBox', '0 0 640 360');
   wrapper.setAttribute('role', 'img');
   wrapper.setAttribute('aria-label', panel.visualDescription);
   wrapper.setAttribute('class', 'comic-art-svg');
-  const artKey = panel.art ?? 'belt-wide';
-  const palette = ART_PALETTES[artKey] ?? { sky: '#1c3048', glow: '#f5c451', ground: '#526276', accent: '#72c8b7' };
-  const extra = drawExtra(artKey);
+  wrapper.setAttribute('focusable', 'false');
+
+  // Each panel is drawn as a self-contained SVG, keeping every illustration crisp and lightweight.
+  const sceneVariant = ['home-rock', 'hero-signal', 'hero-rollout', 'hero-edge', 'distress-signal'].includes(artKey)
+    ? 'home'
+    : ['sourworks-exterior', 'sourworks-vats', 'sourworks-guards', 'league-outpost', 'outpost-patrol', 'outpost-captives', 'acid-king-screen'].includes(artKey)
+      ? 'industrial'
+      : 'space';
+
   wrapper.innerHTML = `
     <defs>
-      <linearGradient id="comic-sky-${panel.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${palette.sky}"/><stop offset="1" stop-color="#101b2b"/></linearGradient>
-      <radialGradient id="comic-glow-${panel.id}"><stop offset="0" stop-color="${palette.glow}" stop-opacity=".35"/><stop offset="1" stop-color="${palette.glow}" stop-opacity="0"/></radialGradient>
+      ${sceneDefs(palette, prefix)}
+      <radialGradient id="${prefix}-body" cx="29%" cy="22%" r="82%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".63" stop-color="${palette.accent}" stop-opacity="0"/><stop offset="1" stop-color="#0a1724" stop-opacity=".32"/></radialGradient>
     </defs>
-    <rect width="640" height="360" fill="url(#comic-sky-${panel.id})"/>
-    <circle cx="500" cy="95" r="150" fill="url(#comic-glow-${panel.id})"/>
-    ${starField()}
-    <path d="M 0 306 Q 120 270 245 300 T 490 291 T 640 302 V 360 H 0 Z" fill="${palette.ground}" opacity=".8"/>
-    ${extra}
-    <path d="M 0 338 Q 140 315 280 340 T 640 334 V 360 H 0 Z" fill="#0e1828" opacity=".28"/>
+    ${background(palette, prefix, sceneVariant)}
+    ${sceneFor(artKey, palette, prefix)}
+    <rect width="640" height="360" fill="url(#${prefix}-grain)" opacity=".6"/>
+    <rect width="640" height="360" fill="url(#${prefix}-vignette)"/>
+    <rect x="5" y="5" width="630" height="350" rx="12" fill="none" stroke="#e7eef0" stroke-opacity=".18" stroke-width="2"/>
+    <path d="M 18 34 V 18 H 34 M 606 18 H 622 V 34 M 18 326 V 342 H 34 M 606 342 H 622 V 326" fill="none" stroke="#f4dfb6" stroke-opacity=".32" stroke-width="2"/>
   `;
   return wrapper;
 }
