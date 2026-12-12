@@ -912,9 +912,30 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
         <ellipse cx="337" cy="275" rx="114" ry="35" fill="#1e2a2a" stroke="#859169" stroke-width="8"/>
         <ellipse cx="337" cy="271" rx="80" ry="19" fill="#9ccc58" opacity=".32"/>
         <path d="M 271 271 Q 337 242 402 271" fill="none" stroke="#d3eb81" stroke-width="5" opacity=".55"/>
-        <path d="M 106 222 V 151 H 179 V 222" fill="#6f756a" stroke="#303f43" stroke-width="7"/>
-        <circle cx="142" cy="185" r="25" fill="#e2d6a5" stroke="#4e5b4b" stroke-width="5"/>
-        <path d="M 142 164 L 149 180 L 165 185 L 149 192 L 142 208 L 135 192 L 119 185 L 135 180 Z" fill="#6e8f4b" stroke="#456344" stroke-width="2"/>
+
+        <!-- A planted, bolted League marker: its support visibly meets the crater rock. -->
+        <path d="M 128 211 L 128 292 L 146 292 L 146 211 Z" fill="#35433f" stroke="#1d2b31" stroke-width="5"/>
+        <path d="M 134 219 L 134 285" stroke="#9aa38c" stroke-width="4" opacity=".58"/>
+        <path d="M 116 289 L 158 289 L 164 299 L 109 299 Z" fill="#59635a" stroke="#27363a" stroke-width="4"/>
+        <path d="M 112 297 L 104 304 M 160 297 L 168 304" stroke="#26343a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 116 224 L 98 230 M 158 224 L 176 230" stroke="#66766c" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 116 224 L 98 230 M 158 224 L 176 230" stroke="#c2c8a9" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+
+        <path d="M 82 125 L 192 125 L 204 137 L 204 211 L 192 223 L 82 223 L 70 211 L 70 137 Z" fill="#202f31" stroke="#131f29" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M 84 132 L 190 132 L 197 140 L 197 208 L 190 216 L 84 216 L 77 208 L 77 140 Z" fill="#59645b" stroke="#b0b99a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M 87 137 H 187 L 191 142 H 83 Z" fill="#d5d7b6" opacity=".42"/>
+        <path d="M 86 205 H 188" stroke="#263a37" stroke-width="4" opacity=".8"/>
+        <g fill="#d3d4b8" stroke="#303e3e" stroke-width="2">
+          <circle cx="88" cy="143" r="4"/><circle cx="186" cy="143" r="4"/>
+          <circle cx="88" cy="205" r="4"/><circle cx="186" cy="205" r="4"/>
+        </g>
+        <g fill="#303d36" opacity=".85"><circle cx="88" cy="143" r="1.2"/><circle cx="186" cy="143" r="1.2"/><circle cx="88" cy="205" r="1.2"/><circle cx="186" cy="205" r="1.2"/></g>
+        <text x="137" y="153" text-anchor="middle" font-size="10" font-weight="950" letter-spacing="1.25" fill="#e0e5c4">ACID LEAGUE</text>
+        <path d="M 96 190 L 102 163 L 119 176 L 137 156 L 155 176 L 172 163 L 178 190 Q 137 201 96 190 Z" fill="#a6e34e" stroke="#345b31" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M 102 188 Q 137 197 172 188" fill="none" stroke="#d9ff83" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+        <path d="M 112 193 Q 109 199 114 202 Q 118 199 116 194 M 158 193 Q 155 199 160 202 Q 164 199 162 194" fill="#9bdc43" stroke="#4c7934" stroke-width="1.5"/>
+        <circle cx="137" cy="160" r="3" fill="#e5ff9b"/>
+        <path d="M 95 229 L 95 237 M 180 229 L 180 237" stroke="#27363a" stroke-width="4" stroke-linecap="round"/>
         <path d="M 473 150 Q 505 125 533 150" stroke="#cfdd88" stroke-width="4" fill="none" opacity=".38"/>
         ${smallCrystals(551, 294, '#c6d878')}
       </g>`;

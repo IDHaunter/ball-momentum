@@ -141,7 +141,15 @@ The brew does not create a new species. It changes the behaviour and appearance 
 
 The League's members also quarrel with one another. Their organisation is held together by fear, noisy orders, and the promise that the Acid King will make them the rulers of the belt.
 
-### 2.3.1 The Acid King
+### 2.3.1 The Acid League insignia
+
+**Official mark:** the **Acid Crown** — a compact three-point crown with its centre point tallest and a shallow, drip-shaped acid base. The crown is the League's faction emblem and visually echoes the Acid King's crown-like crest.
+
+**Palette:** luminous acid-lime green enamel (approximately `#A6E34E`) with a dark green outline (`#345B31`), normally placed on a charcoal or weathered olive metal background. Small acid drips may hang from the crown's lower edge, but the silhouette must remain readable at gameplay scale.
+
+**Placement:** show the emblem on physical League property: bolted plaques, gate markers, factory equipment, crates, screens, or flags. A roadside or crater marker must have a visible post, bracket, gate fixing, or other support that connects it to the environment.
+
+### 2.3.2 The Acid King
 
 The Acid King is the unseen leader of the League during Chapter 1.
 
