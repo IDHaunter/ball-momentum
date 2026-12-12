@@ -1,4 +1,6 @@
-# Procedural Surface Texture Library
+# Procedural surface textures
+
+This document is the single reference for the built-in face-texture patterns and decorative terrain-edge treatments.
 
 Surface textures are a visual layer independent of the physics material. They do not change friction, restitution, mass, collision geometry, breakability, or spring behavior.
 
@@ -63,8 +65,6 @@ Stone-style upper edges (`borders.top: "stone"` on boxes or a stone-styled polyg
 ## Ice top-edge coating
 
 Ice-style upper edges (`borders.top: "ice"` on boxes or an ice-styled polygon edge with an upward-facing outward normal) receive an additional playful crust of rounded blue-white ice chunks, small faceted crystals and occasional snowflake sparkles. Like the stone coating, it is a deterministic decorative overlay only: the original edge remains the sole rolling/contact plane, and the Matter body, geometry, friction, restitution and ball movement are unchanged. The `ice-strata` face texture uses broad translucent ice veins and sparse larger crystalline planes instead of dense snow flecks. Vertical and bottom ice borders use a slim, low-opacity glass-like rim with a few diffuse reflections and no diagonal scratch marks; the expressive ice-and-snow coating remains exclusive to upper edges.
-
-The end of `physics-sandbox` contains a labelled ten-sample display row covering every current gallery pattern: stone fragments, stone strata, snow drifts and ice chips, concrete paving blocks, polished metal, brick masonry, glass facets, concrete grain, warm wood grain, and sand specks. The goal trigger is placed after the gallery so players can inspect every sample before finishing the level. The brick and wood samples use their own material base colours, while the concrete paver and metal samples use the neutral material so their appearance remains independent of physical material tuning.
 
 ## Glass border finish
 

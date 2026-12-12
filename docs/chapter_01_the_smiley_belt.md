@@ -6,6 +6,8 @@
 **Document type:** Narrative Design / Level Story Specification  
 **Scope:** Main-menu story, shared world rules, character language, and Levels 01–10
 
+**Canonical source:** This file owns the Chapter 1 story, character canon, continuity, and narrative design requirements. It is not the source of truth for the current physics layout or runtime comic JSON. Current level geometry is in `public/levels/`; the implemented comic copy and panel data are in `public/narrative/`; runtime progression and comic data format are documented in [`campaign_runtime.md`](./campaign_runtime.md).
+
 ---
 
 ## 0. Purpose and Design Constraints
@@ -233,27 +235,15 @@ The cages hold round residents. The captive is sad and wears glasses. When the p
 
 ## 3.1 Main-menu Story comic
 
-Add a **STORY** button to the main menu. It opens a short six-panel comic titled **A Little Light in the Belt**.
+The approved global introduction is a short six-panel comic titled **A Little Light in the Belt**. This subsection defines the story intent; the runtime access flow and JSON format are documented in [`campaign_runtime.md`](./campaign_runtime.md).
 
-The comic must be optional, replayable, and understandable without gameplay knowledge. Suggested reading time: 20–35 seconds.
+The comic must remain optional and understandable without gameplay knowledge. Suggested reading time: 20–35 seconds.
 
-### Main Story Comic — exact panel script
+The approved six-panel sequence, including all captions, dialogue, visual descriptions, art keys, and end-card copy, is maintained only in `public/narrative/level-000.json`. Do not duplicate its player-facing text in this design brief.
 
-| Panel | Visual / composition | Caption | Dialogue |
-|---|---|---|---|
-| 1 | Wide view of the Smiley Belt: many small colourful asteroids, tiny houses, rockets, nests, and round smiling inhabitants waving to one another. | **Far beyond the familiar stars lies the Smiley Belt.** | Resident: “Morning!” / Another resident: “See you on the next asteroid!” |
-| 2 | A group of round red and green smileys gather around glowing green bottles. Their faces become angry and overconfident. | **Then some smileys discovered a strange acid brew.** | Red smiley: “I feel unstoppable!” / Green smiley: “I feel… a little weird.” |
-| 3 | Red Patrols and Gloopers surround a small settlement. A round resident looks out from a cage. | **The Acid League soon began taking over the quiet settlements.** | Guard: “No more fun. Acid League rules!” / Captive: “Can anyone hear me?” |
-| 4 | The Acid King appears as a distant silhouette on a large screen. Other angry round characters bow or cheer below him. | **And somewhere behind it all, the Acid King was making plans.** | Acid King: “One belt. One rule. One very sour future.” |
-| 5 | The player smiley stands alone on a grassy asteroid, sees a distress light blinking on a neighbouring rock, and turns toward it. | **But one little smiley decided to roll the other way.** | Player: “That doesn't look like a happy place. Let's fix that.” |
-| 6 | The hero rolls toward the camera, with friendly asteroids and a rocket route behind. A few Likes float nearby. | **A long way to go. A lot of friends to help.** | Player: “Come on. We've got places to be!” |
+## 3.2 Per-level Story content
 
-**End card:** `BALL MOMENTUM — THE SMILEY BELT`  
-**Button:** `LET'S ROLL` (returns to the main menu or level selection).
-
-## 3.2 Per-level Story button
-
-Each level should expose a **STORY** or **MISSION STORY** button before play. It opens the level's comic. The player must be able to close it without starting the level.
+Each designed level may have an optional **MISSION STORY** comic. This subsection defines its intended content and pacing, not the UI flow or runtime data format; those are documented in [`campaign_runtime.md`](./campaign_runtime.md).
 
 Recommended format:
 
@@ -267,21 +257,7 @@ Recommended format:
 
 The comic should use the level's actual art assets or a consistent illustration style. If full comic illustrations are not ready, use static compositions made from the same character renders, background props, and short dialogue cards. Do not delay level implementation on elaborate cinematics.
 
-## 3.3 Suggested story content structure
-
-The following is a content-design suggestion, not a claim that the current project already has a story viewer or story-data schema.
-
-Each story entry should be data-driven and contain:
-
-- `storyId`;
-- `title`;
-- `panels[]`;
-- for each panel: `visualDescription`, `caption`, `speaker`, `dialogue`, and optional `speakerEmotion`;
-- optional `closingObjective`.
-
-Level geometry and enemy placement should remain in the existing level JSON. Story text should be stored separately so dialogue changes do not require editing physics layouts.
-
-## 3.4 In-level narrative delivery
+## 3.3 In-level narrative delivery
 
 Do not interrupt normal rolling and jumping with long dialogue. Use:
 
@@ -308,18 +284,18 @@ The Acid King is revealed as the organiser behind the League, but is not fought 
 
 ## 4.3 Level map at a glance
 
-| Level | Title | Location | Main narrative beat | Main existing gameplay elements |
-|---:|---|---|---|---|
-| 01 | First Momentum | Home Rock | The hero notices a distress signal | Tutorial terrain, checkpoint, goal, optional Likes / helium |
-| 02 | Red Signal Village | Pebbleton | First occupied settlement and first rescue | `bots`, `vomitEnemies`, `rescueCages`, Likes |
-| 03 | Nestline Pass | The Nestline asteroid | Birds defend their territory; the hero learns not every obstacle is evil | `birds`, `platformSwitches`, Likes |
-| 04 | The Sourworks | Acid processing asteroid | The League's industrial operation is discovered | `vomitEnemies`, `bots`, breakable glass, movable blocks |
-| 05 | The Old Launchpad | Rusted Launch Moon | The first helium-powered rocket is restored | `collectibles`, `rockets`, `partyPoppers`, checkpoints |
-| 06 | Static Ridge | Signal Ridge | Hired purple zappers guard the route | `demonEnemies`, `bots`, `platformSwitches` |
-| 07 | The Beacon Garden | Garden of Beacons | The player reconnects the old goodwill network | `statues`, `rescueCages`, Likes |
-| 08 | The Cannon Relay | Iron Relay | The League uses artillery to control travel lanes | `artilleryCannons`, `bombs`, movable blocks, breakable glass |
-| 09 | The Six-Shard Hunter | Rad's Crater | The first elite encounter with General Rad | `radiationEnemies`, arena geometry, checkpoint |
-| 10 | The Last Outpost | League Outpost 01 | The local outpost is opened; the Acid King's larger plan is revealed | `bots`, `demonEnemies`, `statues`, `rescueCages`, `rockets`, goal portal |
+| Level | Title | Location | Main narrative beat |
+|---:|---|---|---|
+| 01 | First Momentum | Home Rock | The hero notices a distress signal |
+| 02 | Red Signal Village | Pebbleton | First occupied settlement and first rescue |
+| 03 | Nestline Pass | The Nestline asteroid | Birds defend their territory; the hero learns not every obstacle is evil |
+| 04 | The Sourworks | Acid processing asteroid | The League's industrial operation is discovered |
+| 05 | The Old Launchpad | Rusted Launch Moon | The first helium-powered rocket is restored |
+| 06 | Static Ridge | Signal Ridge | Hired purple zappers guard the route |
+| 07 | The Beacon Garden | Garden of Beacons | The player reconnects the old goodwill network |
+| 08 | The Cannon Relay | Iron Relay | The League uses artillery to control travel lanes |
+| 09 | The Six-Shard Hunter | Rad's Crater | The first elite encounter with General Rad |
+|  10  |  The Last Outpost  |  League Outpost 01  |  The local outpost is opened; the Acid King's larger plan is revealed  |
 
 ## 4.4 Chapter progression rules
 
@@ -346,22 +322,9 @@ The player starts on a peaceful, grassy asteroid. The world is quiet and welcomi
 
 This level should remain a friendly movement tutorial. Do not introduce enemies here. The player should have room to learn rolling, jumping, mid-air boost, slopes, and basic momentum.
 
-### Pre-level comic — 3 panels
+### Runtime comic source
 
-**Panel 1 — A quiet morning**  
-Visual: Wide view of Home Rock. The player smiley rests on a grassy ledge. Small houses and stars sit in the distance.  
-Caption: “Home Rock. A quiet corner of the Smiley Belt.”  
-Player: “Lovely day for a roll.”
-
-**Panel 2 — A strange signal**  
-Visual: A small light blinks repeatedly on a neighbouring asteroid. A faint red warning beacon is visible in the distance.  
-Caption: “Then a signal flashes from the next asteroid.”  
-Player: “Hmm. That doesn't look like a party invitation.”
-
-**Panel 3 — Off we go**  
-Visual: The player leans forward at the edge of the starting ledge, ready to roll toward the course.  
-Caption: “One little signal is enough to start a big adventure.”  
-Player: “Let's see who needs a hand!”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-001.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -410,27 +373,9 @@ The player reaches Pebbleton, a small settlement that used to welcome passing tr
 
 The Red Patrols and Gloopers are not new enemy classes. They are the first clear examples of the League's existing round, emoji-like foot soldiers.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — Pebbleton**  
-Visual: A colourful little asteroid village with small round houses. Most windows are dark; a League warning flag hangs over the entrance.  
-Caption: “The signal came from Pebbleton, once a friendly stop for travellers.”  
-Player: “It looks quieter than the message sounded.”
-
-**Panel 2 — The patrol**  
-Visual: Two red angry-faced patrol bots roll between houses. A green Glooper sits beside a gate, gagging and releasing a few slime droplets.  
-Caption: “The Acid League has moved in.”  
-Red Patrol: “Keep rolling. No smiling on duty!”
-
-**Panel 3 — Someone needs help**  
-Visual: A round resident with glasses looks out through the bars of a rescue cage.  
-Captive: “Hey! Could you give this cage a proper bump?”  
-Player: “I was hoping you'd say that.”
-
-**Panel 4 — The first rescue**  
-Visual: The player faces the village route. The cage and guards are visible deeper in the level.  
-Caption: “A clear route. A locked cage. A very grumpy welcome committee.”  
-Player: “Let's make this place friendly again.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-002.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -484,26 +429,9 @@ Nestline Pass is a natural corridor between two asteroid shelves. Large round-bo
 
 The player must cross carefully, using the terrain and a paired lever/moving platform to reach the far side.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — The narrow route**  
-Visual: A beautiful asteroid ridge with nests built into high ledges. Small eggs and feathers are visible; birds circle above.  
-Caption: “The northern route cuts straight through an old nesting ground.”  
-Player: “Pretty place. Very quiet.”
-
-**Panel 2 — Not so quiet**  
-Visual: A rounded teal-and-gold bird turns toward the player. Its eyes widen, beak opens, and wings spread.  
-Bird: “KRAA! KEEP AWAY FROM THE NEST!”  
-Player: “Ah. Hello to you too.”
-
-**Panel 3 — A boundary, not a battle**  
-Visual: The bird hovers between the player and the nest. A safe lower path and a moving platform are visible beyond it.  
-Caption: “These birds are protecting their home, not serving the Acid League.”  
-Player: “All right. I'll give you some space.”
-
-**Panel 4 — Find another way**  
-Visual: The player looks toward a lever and a platform crossing a gap.  
-Player: “There must be a way through without disturbing the whole nest.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-003.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -561,27 +489,9 @@ The player reaches an industrial asteroid where the League processes and stores 
 
 The player does not need to destroy the factory. The goal is to cross it and find the shipment records that point to an old rocket depot.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — The green glow**  
-Visual: A wide exterior shot of a factory built into a rocky asteroid. Green-lit tanks and pipes stand against the dark sky.  
-Caption: “The northern route ends at the Sourworks.”  
-Player: “That is a lot of green.”
-
-**Panel 2 — The production line**  
-Visual: Gloopers stand near sealed vats. One looks dizzy; another releases a small cone of slime droplets.  
-Caption: “This is where the League prepares its favourite brew.”  
-Glooper: “One more batch! Then I get promoted!”
-
-**Panel 3 — The guards**  
-Visual: Red Patrols watch a metal walkway. Behind them are glass partitions and stacked crates.  
-Red Patrol: “No visitors. No questions. No snacks.”  
-Player: “You forgot no fun.”
-
-**Panel 4 — A useful clue**  
-Visual: A shipping label on a crate reads `HELIUM DEPOT / OLD LAUNCHPAD`. The player looks at it.  
-Caption: “The cargo records reveal the League's next supply route.”  
-Player: “A launchpad? That sounds useful.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-004.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -638,27 +548,9 @@ The Old Launchpad is an abandoned inter-asteroid station. Its old rocket still w
 
 The player must collect enough helium, reach the rocket, and land on the red button from above to launch.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — An old station**  
-Visual: A rusted launch platform on a quiet asteroid. A small rocket stands beside a metal podium with a red button.  
-Caption: “The shipment trail leads to an old launch station.”  
-Player: “A rocket! Now we're getting somewhere.”
-
-**Panel 2 — The problem**  
-Visual: Close-up of the rocket's helium badge: `3`. The helium sign shows a balloon symbol and `×3`.  
-Caption: “The rocket is ready, but its tank is empty.”  
-Player: “Of course it needs balloons.”
-
-**Panel 3 — The missing fuel**  
-Visual: Several helium balloons drift around the launch station, including one above a high ledge.  
-Caption: “A few helium balloons are still floating around the old station.”  
-Player: “Three should do it. Let's collect them.”
-
-**Panel 4 — The red button**  
-Visual: The player lines up a jump above the red mushroom button on the podium.  
-Caption: “A proper landing on the button will start the launch.”  
-Player: “Ready for take-off!”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-005.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -717,25 +609,9 @@ Static Ridge is a broken chain of narrow platforms and moving bridges. Purple Za
 
 The Zap Imps are not a separate species created for this level. They are the existing purple demon enemies, presented as hired guards who enjoy causing trouble.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — A strange arrival**  
-Visual: The rocket settles near a rocky ridge. A jagged purple lightning mark appears on a distant platform.  
-Caption: “The next route is guarded by something that does not like visitors.”  
-Player: “I don't like the look of that spark.”
-
-**Panel 2 — The Zap Imp**  
-Visual: A round purple demon with horns, small bat wings, a trident, and a mischievous face materialises.  
-Zap Imp: “TOLL! Nobody crosses for free!”
-
-**Panel 3 — The patrol line**  
-Visual: A Red Patrol rolls below the imp. A lever and moving platform sit across a gap.  
-Caption: “The League has hired more than ordinary patrols.”  
-Player: “I only brought a few Likes.”
-
-**Panel 4 — Find the rhythm**  
-Visual: The purple warning marker appears on one platform while the player prepares to move toward another.  
-Player: “Show me where you'll land. I'll be somewhere else.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-006.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -790,25 +666,9 @@ The Beacon Garden contains old octopus-shaped Liberty Beacons. Each one is inact
 
 When the player activates a statue, it changes to a smiling face and thumbs-up, and its torch lights. When the player breaks a rescue cage, the captive escapes with the existing propeller animation.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — A quiet garden**  
-Visual: A beautiful asteroid garden with two octopus-shaped statues. Their torches smoke weakly; their faces are sad and their hands show thumbs-down.  
-Caption: “The old beacon network rests in a forgotten garden.”  
-Player: “These little guys look unhappy.”
-
-**Panel 2 — The missing residents**  
-Visual: A rescue cage stands between the statues. The bespectacled captive looks out through the bars.  
-Captive: “The League shut down the beacons and locked us in here!”
-
-**Panel 3 — One touch changes things**  
-Visual: The player touches the first octopus statue. Its expression turns into a smile, the hand changes to thumbs-up, and the torch lights.  
-Caption: “A little contact brings the old beacon back to life.”  
-Player: “There. That's a better face.”
-
-**Panel 4 — Restore the garden**  
-Visual: The player looks toward the remaining statue and cage. The first torch burns warmly.  
-Player: “Let's light every beacon and get everyone out.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-007.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -865,25 +725,9 @@ The Iron Relay is a narrow military asteroid overlooking a major travel lane. Th
 
 The artillery cannon is a weapon emplacement, not a newly invented ball-character. Its wheel/body and visible eye keep it within the game's round visual language, while its barrel is an attachment. The cannonballs are clearly round projectiles.
 
-### Pre-level comic — 4 panels
+### Runtime comic source
 
-**Panel 1 — The firing line**  
-Visual: Two artillery cannons stand on a rocky ledge, their barrels aimed toward the distant asteroid route.  
-Caption: “The restored beacons have exposed the next obstacle.”  
-Player: “Those are some very unfriendly doorbells.”
-
-**Panel 2 — Target acquired**  
-Visual: One cannon's eye follows the player. Its barrel turns toward the approach.  
-Cannon display / warning: “TARGET IN RANGE.”
-
-**Panel 3 — Incoming**  
-Visual: A round cannonball flies across the gap, leaving a short smoke trail. The player rolls behind a movable crate.  
-Caption: “The League is using artillery to keep the travel lane closed.”  
-Player: “Good thing I know how to duck. Sort of.”
-
-**Panel 4 — Cross the relay**  
-Visual: The far relay platform is visible beyond the cannons.  
-Player: “I'll take the long way around the loud way.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-008.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -944,29 +788,9 @@ General Rad patrols a crater platform and protects the route to the League's las
 
 This is a **boss-style encounter**, not a traditional health-bar boss. The challenge is to read the warning, manage distance, survive the blast and fragment wave, and leave the arena safely.
 
-### Pre-level comic — 5 panels
+### Runtime comic source
 
-**Panel 1 — The crater**  
-Visual: A cratered asteroid under a dim green-yellow glow. A circular radiation warning sign is painted on a metal gate.  
-Caption: “The relay warning leads to Rad's Crater.”  
-Player: “I think the welcome sign is trying to tell me something.”
-
-**Panel 2 — General Rad**  
-Visual: A round radioactive hunter rolls into view. Its radiation emblem pulses; two snail-like eyestalks rise above its body.  
-General Rad: “So. The little smile has reached my crater.”
-
-**Panel 3 — The countdown**  
-Visual: The hunter's core flashes and a short countdown appears over it.  
-Caption: “Getting too close wakes the unstable core.”  
-General Rad: “Let's see you dodge this!”
-
-**Panel 4 — Six shards**  
-Visual: The hunter detonates in a bright, non-lethal cartoon burst. Six triangular fragments scatter outward, with tiny exhaust trails.  
-Caption: “The blast breaks the hunter apart and sends six shards into the air.”
-
-**Panel 5 — Keep moving**  
-Visual: The player rolls through an opening while the six fragments curve toward the space the player has just left.  
-Player: “Six? That's still fewer than my worries!”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-009.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -1032,32 +856,9 @@ The Last Outpost is the Acid League's main local supply and communications base.
 
 The player must free the captives, reactivate the beacons, collect enough helium, launch the rocket, and reach the portal. The Acid King appears only as a remote hologram. He is not fought yet.
 
-### Pre-level comic — 5 panels
+### Runtime comic source
 
-**Panel 1 — The outpost**  
-Visual: A large military asteroid covered with green-lit pipes, round warning signs, patrol platforms, and a rocket dock.  
-Caption: “The hunter's signal leads to the League's last outpost in this sector.”  
-Player: “Well, this is definitely the noisy neighbourhood.”
-
-**Panel 2 — The last patrol**  
-Visual: Red Patrols roll along the lower route. A purple Zap Imp begins to materialise above a bridge.  
-Red Patrol: “Outpost secure!”  
-Zap Imp: “Nobody gets through without a zap!”
-
-**Panel 3 — Residents and beacons**  
-Visual: A rescue cage and two sad octopus Liberty Beacons are visible behind a locked-looking route.  
-Captive: “The beacons are still here! Turn them back on!”  
-Player: “First, let's get you out.”
-
-**Panel 4 — The King's message**  
-Visual: A large screen flickers on. The Acid King appears as a dark-green round silhouette with a crown-like crest.  
-Acid King: “You have restored a few lights. Do you think that changes anything?”  
-Player: “It changed this place.”
-
-**Panel 5 — The way forward**  
-Visual: The rocket stands beside the final route. Helium balloons drift on high ledges; a red button is visible on the podium.  
-Caption: “The local beacon route is almost restored. One more launch will carry the hero beyond the League's reach.”  
-Player: “Then let's keep going.”
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-010.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
 
 ### Mission objectives
 
@@ -1273,16 +1074,9 @@ Use these exact level JSON collections when defining the relevant content:
 
 Use existing object renderers and physics behaviour. A narrative alias does not justify a separate physics type.
 
-## 9.2 Story UI is new presentation work
+## 9.2 Story presentation status
 
-The supplied build contains the main menu, level completion UI, HUD, and level editor. This narrative proposal adds a story presentation requirement:
-
-1. A main-menu **STORY** entry for the six-panel world introduction.
-2. A per-level **STORY** entry for the level-specific comic.
-3. A simple comic viewer with next/back/close controls and optional skip.
-4. Story content stored separately from physics level JSON.
-
-This should be a lightweight presentation layer. It does not need to affect physics, enemies, or level progression.
+The main-menu story entry, campaign mission-story access, pause-menu replay access, narrative viewer, and separate runtime JSON content are already implemented. Do not create a second story UI or duplicate runtime schema. For current implementation boundaries and entry points, use [`campaign_runtime.md`](./campaign_runtime.md).
 
 ## 9.3 Visual assets that may be needed
 
@@ -1371,45 +1165,4 @@ Chapter 1 narrative implementation is ready for content production when the foll
 
 ---
 
-# Appendix A — Short In-Game Copy
-
-These are short labels that can be used in menus, level cards, signs, or loading transitions.
-
-| Use | Text |
-|---|---|
-| Main story menu button | `STORY` |
-| Per-level comic button | `MISSION STORY` |
-| Chapter title | `THE FIRST SPARK OF GOODWILL` |
-| Level 01 short description | `A quiet asteroid. A strange signal. One very curious smiley.` |
-| Level 02 short description | `Pebbleton has been occupied. Time to open a few cages.` |
-| Level 03 short description | `The birds are only protecting their nests. Find another way through.` |
-| Level 04 short description | `The Acid League's green operation is bigger than it looks.` |
-| Level 05 short description | `Find helium. Press the button. Get ready to fly.` |
-| Level 06 short description | `Purple zappers guard the route. Watch for the warning sparks.` |
-| Level 07 short description | `Relight the Liberty Beacons and free the residents.` |
-| Level 08 short description | `Cross the cannon line without becoming the next cannonball.` |
-| Level 09 short description | `General Rad has six reasons to keep your distance.` |
-| Level 10 short description | `Free the outpost, restore the beacons, and launch the next journey.` |
-| Rocket insufficient-helium line | `NEED MORE BALLOONS!` |
-| Acid League warning sign | `NO SMILING ON DUTY` |
-| Sourworks warning sign | `ACID PROCESSING — AUTHORISED GRUMPINESS ONLY` |
-| Rad's Crater warning sign | `WARNING: SIX-SHARD ZONE` |
-
-# Appendix B — Canon Summary
-
-For quick reference, the core story can be reduced to these ten statements:
-
-1. The Smiley Belt is a galaxy region made of small inhabited asteroids.
-2. Its inhabitants are round, expressive creatures whose faces resemble familiar emoji language.
-3. The Acid League is made of smileys whose behaviour has been warped by an acid brew.
-4. The Acid King leads the League but remains off-screen during Chapter 1.
-5. The player is a positive smiley who helps others and keeps returning through Asteroid Resonance.
-6. Enemies are knocked away or scattered, not killed.
-7. Birds are territorial guardians, not League villains.
-8. Likes are optional thumbs-up collectibles; helium balloons power rockets.
-9. Liberty Beacons and rescue cages are the chapter's shared rescue/progress objectives.
-10. The first ten levels restore one sector's routes and reveal that the Acid King controls a much larger network.
-
 **End of document.**
-
-```
