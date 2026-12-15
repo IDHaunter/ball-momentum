@@ -261,17 +261,19 @@ function acidCrownMark(cx: number, cy: number, scale = 1): string {
 }
 
 /** A physical Acid League flag: cloth, crown mark, pole, and a visible ground fixing. */
-function acidLeagueFlag(x: number, groundY: number, scale = 1): string {
+function acidLeagueFlag(x: number, groundY: number, scale = 1, mastHeight = 91): string {
+  const flagTop = -mastHeight + 3;
+  const flagBottom = -mastHeight + 46;
   return `<g transform="translate(${x} ${groundY}) scale(${scale})">
     <ellipse cx="1" cy="1" rx="13" ry="4" fill="#071321" opacity=".35"/>
     <path d="M -10 0 L 10 0 L 14 6 L -14 6 Z" fill="#66716a" stroke="#26383a" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M 0 1 V -91" stroke="#263b3c" stroke-width="7" stroke-linecap="round"/>
-    <path d="M 0 -2 V -91" stroke="#aeb59a" stroke-width="2" opacity=".75"/>
-    <circle cx="0" cy="-94" r="5" fill="#d3d4b8" stroke="#26383a" stroke-width="2"/>
-    <path d="M 4 -88 C 22 -95 40 -82 62 -87 L 59 -45 C 39 -51 22 -39 4 -46 Z" fill="#294b39" stroke="#172e2c" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M 8 -82 Q 30 -87 55 -80" stroke="#83a95a" stroke-width="2.5" fill="none" opacity=".7"/>
-    ${acidCrownMark(32, -66, 0.88)}
-    <path d="M 8 -47 Q 27 -43 58 -48" stroke="#9fcf62" stroke-width="2" fill="none" opacity=".55"/>
+    <path d="M 0 1 V -${mastHeight}" stroke="#263b3c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 0 -2 V -${mastHeight}" stroke="#aeb59a" stroke-width="2" opacity=".75"/>
+    <circle cx="0" cy="${-mastHeight - 3}" r="5" fill="#d3d4b8" stroke="#26383a" stroke-width="2"/>
+    <path d="M 4 ${flagTop} C 22 ${flagTop - 7} 40 ${flagTop + 6} 62 ${flagTop + 1} L 59 ${flagBottom} C 39 ${flagBottom - 6} 22 ${flagBottom + 6} 4 ${flagBottom - 1} Z" fill="#294b39" stroke="#172e2c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 8 ${flagTop + 6} Q 30 ${flagTop + 1} 55 ${flagTop + 8}" stroke="#83a95a" stroke-width="2.5" fill="none" opacity=".7"/>
+    ${acidCrownMark(32, -mastHeight + 25, 0.88)}
+    <path d="M 8 ${flagBottom - 2} Q 27 ${flagBottom + 2} 58 ${flagBottom - 3}" stroke="#9fcf62" stroke-width="2" fill="none" opacity=".55"/>
   </g>`;
 }
 
@@ -294,21 +296,43 @@ function balloon(cx: number, cy: number, fill: string, scale = 1): string {
   return `<g transform="translate(${cx} ${cy}) scale(${scale})"><path d="M 0 27 Q -4 40 -1 56" stroke="#d6e5ec" stroke-width="2" fill="none"/><path d="M 0 31 C -31 12 -26 -23 -7 -28 C 7 -34 28 -17 23 5 C 20 18 11 27 0 31 Z" fill="${fill}" stroke="#364b61" stroke-width="3"/><ellipse cx="-9" cy="-13" rx="6" ry="11" fill="#fff" opacity=".37" transform="rotate(-22 -9 -13)"/><path d="M -3 31 l 4 5 l 4 -5" fill="${fill}" stroke="#364b61" stroke-width="2"/></g>`;
 }
 
-function cage(x: number, y: number, width: number, height: number, prefix: string, captive = true, barCount = 6, captiveRadiusFactor = 0.17): string {
+function cage(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  prefix: string,
+  captive = true,
+  barCount = 6,
+  captiveRadiusFactor = 0.17,
+  woodStyle = false,
+  captiveFill = '#d8c8a9',
+): string {
   const barPositions = barCount === 4
     ? [x + 17, x + 29, x + width - 29, x + width - 17]
     : Array.from({ length: barCount }, (_, index) => x + 17 + index * ((width - 34) / Math.max(1, barCount - 1)));
-  const bars = barPositions.map((bx) => {
-    return `<path d="M ${bx} ${y + 9} V ${y + height - 8}" stroke="#d3b587" stroke-width="7" stroke-linecap="round"/>`;
-  }).join('');
+  const bars = barPositions.map((bx) => woodStyle
+    ? `<g>
+        <path d="M ${bx} ${y + 9} V ${y + height - 8}" stroke="#4f321f" stroke-width="10" stroke-linecap="round"/>
+        <path d="M ${bx} ${y + 9} V ${y + height - 8}" stroke="#9a6337" stroke-width="7" stroke-linecap="round"/>
+        <path d="M ${bx - 1.5} ${y + 13} V ${y + height - 13}" stroke="#d6a36a" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>
+      </g>`
+    : `<path d="M ${bx} ${y + 9} V ${y + height - 8}" stroke="#d3b587" stroke-width="7" stroke-linecap="round"/>`).join('');
+  const frame = woodStyle
+    ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="11" fill="#89562f" fill-opacity=".38" stroke="#5d3c25" stroke-width="10"/>
+       <rect x="${x + 4}" y="${y + 4}" width="${width - 8}" height="${height - 8}" rx="8" fill="none" stroke="#c18a50" stroke-width="4"/>
+       <path d="M ${x + 10} ${y + 15} H ${x + width - 10} M ${x + 10} ${y + height - 15} H ${x + width - 10}" stroke="#e1b478" stroke-width="2.5" opacity=".75"/>
+       <path d="M ${x + 12} ${y + 22} l 13 -3 M ${x + width - 27} ${y + height - 23} l 12 -3" stroke="#704525" stroke-width="2" opacity=".65"/>`
+    : `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="11" fill="#ae885f" fill-opacity=".16" stroke="#d1ad7d" stroke-width="8"/>
+       <path d="M ${x + 8} ${y + 17} H ${x + width - 8} M ${x + 8} ${y + height - 15} H ${x + width - 8}" stroke="#f1d3a7" stroke-width="4" opacity=".52"/>`;
   return `<g>
     <rect x="${x + 7}" y="${y + 8}" width="${width}" height="${height}" rx="11" fill="#071422" opacity=".3"/>
-    <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="11" fill="#ae885f" fill-opacity=".16" stroke="#d1ad7d" stroke-width="8"/>
-    <path d="M ${x + 8} ${y + 17} H ${x + width - 8} M ${x + 8} ${y + height - 15} H ${x + width - 8}" stroke="#f1d3a7" stroke-width="4" opacity=".52"/>
-    ${captive ? ball(x + width * 0.51, y + height * 0.63, Math.min(height * 0.25, width * captiveRadiusFactor), '#d8c8a9', 'sad', prefix, 'glasses') : ''}
+    ${frame}
+    ${captive ? ball(x + width * 0.51, y + height * 0.63, Math.min(height * 0.25, width * captiveRadiusFactor), captiveFill, 'sad', prefix, 'glasses') : ''}
     ${bars}
-    <path d="M ${x + 5} ${y + height - 1} H ${x + width - 5}" stroke="#6e594a" stroke-width="9" stroke-linecap="round"/>
-    <circle cx="${x + width - 16}" cy="${y + height * 0.54}" r="4" fill="#f1d59d"/>
+    <path d="M ${x + 5} ${y + height - 1} H ${x + width - 5}" stroke="${woodStyle ? '#593820' : '#6e594a'}" stroke-width="${woodStyle ? 11 : 9}" stroke-linecap="round"/>
+    ${woodStyle ? `<path d="M ${x + 12} ${y + height - 4} H ${x + width - 12}" stroke="#b77b43" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+    <circle cx="${x + width - 16}" cy="${y + height * 0.54}" r="4" fill="${woodStyle ? '#e5b878' : '#f1d59d'}"/>
   </g>`;
 }
 
@@ -598,10 +622,9 @@ function background(p: Palette, prefix: string, variant = 'space'): string {
 
 function villageBuildings(withAcidLeagueFlag = false): string {
   return `<g>
-    <path d="M 38 257 L 81 206 L 126 222 L 162 188 L 208 214 L 254 204 L 296 229 L 350 191 L 391 220 L 442 200 L 496 227 L 553 204 L 603 254" fill="#293c4f" opacity=".8"/>
+    <path d="M 24 265 C 58 248 87 246 118 254 C 151 241 184 242 215 252 C 246 241 276 243 307 252 C 340 240 370 241 401 252 C 432 241 466 245 497 255 C 532 244 569 248 615 266 L 623 290 H 18 Z" fill="#293c4f" opacity=".8"/>
     ${house(115, 255, 0.9, 'dark')}${house(286, 242, 0.72, 'dark')}${house(502, 256, 0.84, 'dark')}
-    <path d="M 72 285 Q 170 266 250 285 T 449 279 T 590 282" fill="none" stroke="#d5b48b" stroke-opacity=".55" stroke-width="5" stroke-dasharray="3 12"/>
-    ${withAcidLeagueFlag ? acidLeagueFlag(320, 196, 0.72) : '<path d="M 318 127 V 195" stroke="#dec9a7" stroke-width="4"/><path d="M 320 130 L 376 145 L 320 164 Z" fill="#d95759" stroke="#713c4c" stroke-width="3"/>'}
+    ${withAcidLeagueFlag ? '' : '<path d="M 318 127 V 195" stroke="#dec9a7" stroke-width="4"/><path d="M 320 130 L 376 145 L 320 164 Z" fill="#d95759" stroke="#713c4c" stroke-width="3"/>'}
   </g>`;
 }
 
@@ -662,10 +685,10 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
     case 'village-takeover':
       return `<g>${villageBuildings(true)}
         <path d="M 0 300 Q 148 280 293 300 T 640 288 V 360 H 0 Z" fill="#4e5357"/>
+        ${acidLeagueFlag(380, 296, 0.85, 160)}
         ${bot(211, 276, 1.02)}
         ${glooper(422, 266, 32, prefix, 1)}
-        ${cage(285, 172, 83, 99, prefix, true, 4, 0.22)}
-        <path d="M 60 206 L 98 180 L 134 206 M 484 194 l 28 -23 l 30 23" stroke="#d3ad87" stroke-width="5" opacity=".55" fill="none"/>
+        ${cage(285, 172, 83, 99, prefix, true, 4, 0.22, true, '#f4c65f')}
       </g>`;
     case 'acid-king':
       return `<g>
@@ -681,21 +704,34 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
       </g>`;
     case 'hero-signal':
       return `<g>
+        ${asteroid(70, 304, 0.72, '#4c6875', '#93aa98')}
+        ${asteroid(265, 301, 0.78, '#476477', '#9bb49d')}
+        ${asteroid(393, 284, 0.48, '#536d7a', '#a2b39b')}
         ${asteroid(500, 273, 0.78, '#4d6879', '#8eaa9b')}
+        <path d="M 0 300 C 39 280 68 269 105 273 C 143 277 157 284 184 279 C 213 274 225 261 258 262 C 293 263 311 278 341 273 C 365 269 375 255 397 254 C 424 252 442 248 466 245" fill="none" stroke="#263e48" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>
+        <path d="M 0 297 C 39 277 68 266 105 270 C 143 274 157 281 184 276 C 213 271 225 258 258 259 C 293 260 311 275 341 270 C 365 266 375 252 397 251 C 424 249 442 245 466 242" fill="none" stroke="#9fbd8b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 0 294 C 39 274 68 263 105 267 C 143 271 157 278 184 273 C 213 268 225 255 258 256 C 293 257 311 272 341 267 C 365 263 375 249 397 248 C 424 246 442 242 466 239" fill="none" stroke="#d5dfae" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+        <path d="M 151 279 l 13 -7 l 14 8 l -7 5 Z M 344 270 l 12 -8 l 13 3 l -7 8 Z" fill="#788b7d" stroke="#334c54" stroke-width="3" stroke-linejoin="round"/>
+        ${house(70, 247, 0.46)}
+        <g transform="translate(319 259)">
+          <path d="M 0 0 L 2 -35" stroke="#76563d" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 1 -11 C -17 -11 -21 -25 -12 -30 C -5 -33 -1 -26 2 -21 C 7 -37 23 -34 23 -23 C 23 -15 13 -10 1 -11 Z" fill="#547d68" stroke="#294d50" stroke-width="3"/>
+          <path d="M -9 -27 Q -4 -31 0 -25 M 9 -26 Q 15 -31 19 -25" fill="none" stroke="#a8c58a" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <path d="M -9 -4 l -8 3 M 8 -5 l 9 2" stroke="#b7c99b" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        </g>
+        <path d="M 370 259 L 378 242 L 386 256 L 394 235 L 404 257 Z" fill="#71838a" stroke="#344b58" stroke-width="3" stroke-linejoin="round"/>
         ${acidLeagueFlag(464, 239, 0.9)}
         ${acidWorks(516, 250, 0.68)}
         <circle cx="541" cy="193" r="25" fill="#b1e36c" opacity=".09"/><circle cx="541" cy="193" r="9" fill="#b9ee75" opacity=".45"/>
-        <path d="M 0 301 Q 132 247 263 284 T 390 286" fill="none" stroke="#9dc08f" stroke-width="10"/>
         ${ball(232, 227, 43, '#f4c45c', 'surprised', prefix, 'none', -9)}
-        <path d="M 271 235 Q 313 220 351 199" stroke="#f4c45c" stroke-width="4" stroke-dasharray="7 8" fill="none" opacity=".75"/>
-        ${house(105, 254, 0.48)}${smallCrystals(366, 283, '#c2d49b')}
+        ${bird(404, 165, 0.48, 'soar')}
+        ${smallCrystals(188, 270, '#c2d49b')}
       </g>`;
     case 'hero-rollout':
       return `<g>
         ${asteroid(104, 276, 0.62, '#536d77', '#9eb398')}${asteroid(531, 258, 0.69, '#546b7e', '#97a99b')}
         <path d="M 48 294 Q 185 260 316 288 T 620 280" fill="none" stroke="#b5cf9d" stroke-width="9"/>
         ${botanistPropeller(104, 221, 17, `${prefix}-rescued-botanist`)}
-        <path d="M 425 237 Q 487 190 535 157" stroke="#f6ca7a" stroke-width="4" stroke-dasharray="7 10" fill="none"/>
         ${ball(320, 231, 66, '#f5c55e', 'happy', prefix, 'none', -15)}
         <path d="M 237 243 q -22 7 -30 24 M 389 238 q 28 -4 44 -24" fill="none" stroke="#f5c45e" stroke-width="5" stroke-linecap="round" opacity=".8"/>
         ${like(190, 135, 0.85)}${like(457, 111, 0.68)}${like(511, 201, 0.5)}

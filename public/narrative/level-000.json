@@ -43,7 +43,7 @@
     {
       "id": "village-takeover",
       "art": "village-takeover",
-      "visualDescription": "Red Patrol and a gagging lime-green Glooper guard a small settlement. The Acid League crown flag is mounted above the village, and a sad bespectacled smiley is clearly visible inside the wooden rescue cage.",
+      "visualDescription": "Red Patrol and a gagging lime-green Glooper guard a small settlement. The Acid League crown flag stands on a tall, ground-planted mast beside the cage. A yellow, bespectacled botanist is clearly visible inside a distinctly wooden rescue cage.",
       "caption": "The Acid League soon began taking over the quiet settlements.",
       "dialogues": [
         {
@@ -69,7 +69,7 @@
     {
       "id": "hero-signal",
       "art": "hero-signal",
-      "visualDescription": "The player smiley stands on a grassy asteroid and spots a neighbouring occupied rock. A planted Acid League crown flag and a small glowing acid-processing works sit securely on the hostile outpost asteroid.",
+      "visualDescription": "The hero follows a continuous winding trail across several small asteroids toward an occupied Acid League outpost. The islands show a little home, a tree and rocky ridges, with a familiar blue bird flying overhead; the final trail segment reaches the factory asteroid beside its planted Acid League crown flag.",
       "caption": "But one little smiley decided to roll the other way.",
       "speaker": "Player",
       "dialogue": "That doesn't look like a happy place. Let's fix that."
