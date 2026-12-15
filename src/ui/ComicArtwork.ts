@@ -599,8 +599,117 @@ function demon(x: number, y: number, radius: number, prefix: string, scale = 1):
   </g>`;
 }
 
-function acidPool(x: number, y: number, width: number): string {
-  return `<g><path d="M ${x} ${y} Q ${x + width * 0.18} ${y - 16} ${x + width * 0.34} ${y} T ${x + width * 0.68} ${y} T ${x + width} ${y} L ${x + width - 13} ${y + 17} H ${x + 13} Z" fill="#88db69" opacity=".8" stroke="#3f8b57" stroke-width="4"/><path d="M ${x + 25} ${y + 5} Q ${x + width * 0.42} ${y - 5} ${x + width - 30} ${y + 7}" fill="none" stroke="#d7f99e" stroke-width="5" opacity=".65" stroke-linecap="round"/></g>`;
+function acidBrewingRig(prefix: string): string {
+  const key = `${idPart(prefix)}-acid-distillery`;
+  return `<g>
+    <defs>
+      <linearGradient id="${key}-glass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8ebfc4" stop-opacity=".5"/>
+        <stop offset=".18" stop-color="#e1f6e8" stop-opacity=".27"/>
+        <stop offset=".52" stop-color="#b9e5e2" stop-opacity=".1"/>
+        <stop offset=".84" stop-color="#e5f7ea" stop-opacity=".3"/>
+        <stop offset="1" stop-color="#6c9fa7" stop-opacity=".58"/>
+      </linearGradient>
+      <linearGradient id="${key}-acid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d5ff82"/>
+        <stop offset=".25" stop-color="#a9ec55"/>
+        <stop offset=".72" stop-color="#63bd46"/>
+        <stop offset="1" stop-color="#287a48"/>
+      </linearGradient>
+      <linearGradient id="${key}-coolant" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8ff3e8"/>
+        <stop offset=".38" stop-color="#43b9d1"/>
+        <stop offset="1" stop-color="#286caa"/>
+      </linearGradient>
+      <radialGradient id="${key}-flame" cx="50%" cy="78%" r="70%">
+        <stop offset="0" stop-color="#fff5a8"/>
+        <stop offset=".38" stop-color="#ffbf55"/>
+        <stop offset="1" stop-color="#e76a3d" stop-opacity=".05"/>
+      </radialGradient>
+      <clipPath id="${key}-flask-clip">
+        <path d="M 306 157 H 344 V 181 C 363 195 381 217 378 244 C 375 267 355 281 325 281 C 295 281 275 267 272 244 C 269 217 287 195 306 181 Z"/>
+      </clipPath>
+      <clipPath id="${key}-receiver-clip">
+        <path d="M 426 199 H 450 V 211 C 458 222 466 236 462 249 C 459 261 450 267 438 267 C 426 267 417 261 414 249 C 410 236 418 222 426 211 Z"/>
+      </clipPath>
+      <clipPath id="${key}-condenser-clip">
+        <rect x="382" y="87" width="31" height="84" rx="13"/>
+      </clipPath>
+    </defs>
+
+    <!-- A compact workshop frame, bolted into the rock beneath the glassware. -->
+    <path d="M 282 192 L 268 295 M 366 192 L 382 295" fill="none" stroke="#263b45" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 282 192 L 268 295 M 366 192 L 382 295" fill="none" stroke="#8a9b91" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <path d="M 258 298 Q 325 288 392 298 L 402 310 Q 325 320 248 310 Z" fill="#293b47" stroke="#172b38" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 264 300 Q 325 293 386 300" fill="none" stroke="#b08b61" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="270" cy="305" r="3" fill="#e0c18b"/><circle cx="380" cy="305" r="3" fill="#e0c18b"/>
+
+    <!-- Heated burner and copper cradle. -->
+    <ellipse cx="325" cy="292" rx="45" ry="10" fill="#091722" opacity=".48"/>
+    <path d="M 295 292 Q 287 278 304 265 Q 310 256 308 248 Q 327 260 327 274 Q 339 260 346 250 Q 359 274 349 292 Z" fill="url(#${key}-flame)" opacity=".95"/>
+    <path d="M 314 290 Q 306 277 320 262 Q 327 275 329 284 Q 338 275 340 266 Q 350 284 338 294 Z" fill="#ffb34f" stroke="#e57942" stroke-width="2"/>
+    <path d="M 322 288 Q 317 278 327 270 Q 336 281 330 291 Z" fill="#fff2a1" opacity=".95"/>
+    <path d="M 284 288 H 366 L 360 299 H 290 Z" fill="#53636a" stroke="#263b46" stroke-width="4"/>
+    <path d="M 295 288 V 279 M 355 288 V 279" stroke="#c59c62" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Brass supports and the lower retaining ring. -->
+    <path d="M 278 216 H 372" stroke="#9f774b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 278 212 H 372" stroke="#e0bd79" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+    <path d="M 286 215 L 280 232 M 364 215 L 370 232" stroke="#b88953" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Cooling condenser: blue coolant surrounds a clearly continuous glass coil. -->
+    <rect x="379" y="83" width="37" height="91" rx="17" fill="#91c1c5" fill-opacity=".16" stroke="#a9d8d8" stroke-width="4"/>
+    <g clip-path="url(#${key}-condenser-clip)">
+      <path d="M 381 109 Q 397 102 414 109 V 174 H 381 Z" fill="#328cae" opacity=".28"/>
+      <path d="M 381 112 Q 397 105 414 112 V 174 H 381 Z" fill="url(#${key}-coolant)" opacity=".82"/>
+      <path d="M 382 111 Q 397 104 413 111" fill="none" stroke="#c9fff2" stroke-width="2.5" opacity=".88"/>
+      <g fill="#d5fff9" opacity=".8">
+        <circle cx="388" cy="124" r="2.1"/><circle cx="406" cy="137" r="2.7"/>
+        <circle cx="389" cy="151" r="1.7"/><circle cx="405" cy="160" r="2.2"/>
+      </g>
+    </g>
+    <path d="M 326 133 V 105 Q 326 88 344 88 H 384 C 403 88 407 99 397 105 C 387 111 387 119 397 125 C 407 131 407 139 397 145 C 387 151 387 159 398 165 V 180 Q 398 190 411 190 H 438 V 205" fill="none" stroke="#426775" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".52"/>
+    <path d="M 326 133 V 105 Q 326 88 344 88 H 384 C 403 88 407 99 397 105 C 387 111 387 119 397 125 C 407 131 407 139 397 145 C 387 151 387 159 398 165 V 180 Q 398 190 411 190 H 438 V 205" fill="none" stroke="#c8e7e4" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 326 130 V 105 Q 326 91 344 91 H 384 C 399 91 402 100 394 105 C 386 110 386 118 394 123 C 402 128 402 137 394 143 C 386 149 386 157 395 162" fill="none" stroke="#f4fff5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    <path d="M 384 93 Q 397 87 411 95 M 384 164 Q 398 171 411 164" fill="none" stroke="#e3f7ed" stroke-width="2.5" opacity=".8"/>
+    <path d="M 377 96 H 369 M 417 151 H 426" stroke="#9ed0c8" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Receiving flask catches the first distilled drops. -->
+    <path d="M 426 199 H 450 V 211 C 458 222 466 236 462 249 C 459 261 450 267 438 267 C 426 267 417 261 414 249 C 410 236 418 222 426 211 Z" fill="url(#${key}-glass)" stroke="#b8dfdc" stroke-width="4"/>
+    <g clip-path="url(#${key}-receiver-clip)">
+      <path d="M 414 239 Q 427 234 439 239 T 464 239 L 466 269 H 412 Z" fill="url(#${key}-acid)" opacity=".92"/>
+      <circle cx="430" cy="245" r="3.5" fill="#e2ff9e"/><circle cx="448" cy="253" r="2.8" fill="#d5ff87"/>
+    </g>
+    <path d="M 426 200 H 450 M 422 215 Q 414 236 421 249" fill="none" stroke="#effff1" stroke-width="2.5" stroke-linecap="round" opacity=".82"/>
+    <path d="M 414 268 H 462" stroke="#a6c8c0" stroke-width="3" opacity=".5"/>
+
+    <!-- Main round-bottom glass retort. -->
+    <path d="M 306 157 H 344 V 181 C 363 195 381 217 378 244 C 375 267 355 281 325 281 C 295 281 275 267 272 244 C 269 217 287 195 306 181 Z" fill="url(#${key}-glass)" stroke="#b6dedb" stroke-width="5"/>
+    <g clip-path="url(#${key}-flask-clip)">
+      <path d="M 271 224 C 288 215 302 226 316 222 C 332 217 346 217 360 222 C 368 225 374 224 380 221 L 383 286 H 268 Z" fill="url(#${key}-acid)"/>
+      <path d="M 275 224 C 291 216 303 228 318 223 C 334 218 350 218 365 224" fill="none" stroke="#e3ff9f" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      <g fill="#dfff9b" opacity=".9">
+        <circle cx="299" cy="244" r="5"/><circle cx="311" cy="258" r="3.3"/><circle cx="328" cy="238" r="4.3"/><circle cx="345" cy="255" r="5.1"/><circle cx="360" cy="239" r="3"/>
+      </g>
+      <g fill="#f2ffba" opacity=".82"><circle cx="305" cy="237" r="1.7"/><circle cx="335" cy="253" r="1.9"/><circle cx="355" cy="231" r="1.6"/><circle cx="321" cy="269" r="1.5"/></g>
+      <path d="M 292 249 Q 306 237 320 247 T 350 246" fill="none" stroke="#f2ffb3" stroke-width="2" opacity=".48"/>
+    </g>
+    <path d="M 286 206 Q 280 225 283 243 M 291 196 Q 296 187 303 183" fill="none" stroke="#f1fff0" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <path d="M 365 199 Q 376 218 373 235" fill="none" stroke="#e5fff2" stroke-width="3" stroke-linecap="round" opacity=".62"/>
+    <path d="M 306 157 H 344 V 181" fill="none" stroke="#eafaf0" stroke-width="3" opacity=".85"/>
+
+    <!-- Neck, stopper and secure brass collar. -->
+    <path d="M 306 158 H 344 V 181 H 306 Z" fill="url(#${key}-glass)" stroke="#b6dedb" stroke-width="4"/>
+    <path d="M 303 153 H 347 V 161 H 303 Z" fill="#bd925a" stroke="#604b3c" stroke-width="3"/>
+    <path d="M 307 151 V 143 Q 307 138 313 138 H 337 Q 343 138 343 143 V 151 Z" fill="#906747" stroke="#4b4038" stroke-width="4"/>
+    <path d="M 312 143 H 338" stroke="#d5b17b" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <rect x="310" y="158" width="30" height="5" rx="2.5" fill="#e1c080" opacity=".85"/>
+
+    <!-- A few rising vapour wisps and suspended droplets. -->
+    <path d="M 292 122 C 274 108 291 97 286 84 M 355 74 C 371 61 360 50 369 40" fill="none" stroke="#b8ef96" stroke-width="4" stroke-linecap="round" opacity=".42"/>
+    <circle cx="282" cy="137" r="4" fill="#b7f27d" opacity=".7"/><circle cx="365" cy="57" r="3" fill="#d7ff9a" opacity=".62"/>
+    <circle cx="406" cy="184" r="3.5" fill="#b8ef8a" opacity=".8"/>
+  </g>`;
 }
 
 function lightning(x: number, y: number, scale = 1, color = '#c4a4ff'): string {
@@ -671,16 +780,13 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
     case 'acid-brew':
       return `<g>
         <path d="M 50 284 Q 70 200 156 185 Q 225 125 315 156 Q 428 94 566 193 L 614 305 Z" fill="#263a4d" stroke="#172b3b" stroke-width="7"/>
-        <path d="M 108 263 Q 177 214 245 242 T 399 238 T 553 267" stroke="#60727a" stroke-width="15" fill="none" opacity=".75"/>
-        <ellipse cx="326" cy="266" rx="135" ry="24" fill="#071522" opacity=".45"/>
-        <path d="M 262 280 L 282 228 L 271 184 Q 268 171 281 171 H 358 Q 369 171 366 185 L 354 228 L 377 280 Z" fill="#718378" stroke="#263c48" stroke-width="7"/>
-        <path d="M 280 229 H 355 L 371 276 H 264 Z" fill="#8ad76a" stroke="#3c7952" stroke-width="5"/>
-        ${acidPool(270, 244, 94)}
-        <path d="M 294 172 V 145 H 338 V 172" fill="#9c815e" stroke="#4d5148" stroke-width="5"/><rect x="290" y="135" width="52" height="14" rx="5" fill="#b69b6b" stroke="#4d5148" stroke-width="4"/>
-        <path d="M 303 112 Q 278 82 310 64 Q 335 43 314 22 M 360 130 Q 388 104 365 80" fill="none" stroke="#a3e77b" stroke-width="7" opacity=".35" stroke-linecap="round"/>
-        ${ball(148, 239, 42, '#e76567', 'angry', prefix)}${ball(489, 237, 43, '#79c66c', 'nauseated', prefix)}
-        ${ball(319, 299, 18, '#f1c766', 'surprised', prefix)}
-        <circle cx="198" cy="133" r="8" fill="#a7e77d" opacity=".5"/><circle cx="454" cy="113" r="5" fill="#a7e77d" opacity=".55"/>
+        <path d="M 108 263 Q 177 214 245 242 T 399 238 T 553 267" stroke="#60727a" stroke-width="15" fill="none" opacity=".55"/>
+        <path d="M 236 282 H 438" stroke="#172d3a" stroke-width="8" stroke-linecap="round" opacity=".34"/>
+        ${ball(108, 241, 40, '#e76567', 'angry', prefix)}
+        ${ball(207, 220, 40, '#f1c766', 'surprised', prefix)}
+        ${acidBrewingRig(prefix)}
+        ${ball(546, 241, 41, '#79c66c', 'nauseated', prefix)}
+        <circle cx="188" cy="133" r="7" fill="#a7e77d" opacity=".42"/><circle cx="463" cy="116" r="5" fill="#a7e77d" opacity=".48"/>
       </g>`;
     case 'village-takeover':
       return `<g>${villageBuildings(true)}
