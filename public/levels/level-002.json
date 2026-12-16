@@ -4,13 +4,13 @@
   "title": "Red Signal Village",
   "description": "Pebbleton has been occupied. Time to open a few cages.",
   "world": {
-    "width": 5000,
+    "width": 10000,
     "height": 1500,
     "killPlaneY": 1450,
     "backgroundColor": "#202536"
   },
   "spawn": {
-    "x": 120,
+    "x": 260,
     "y": 764
   },
   "solids": [
@@ -20,14 +20,19 @@
       "x": 0,
       "y": 800,
       "width": 1050,
-      "height": 700,
-      "material": "normal",
-      "texture": "concrete-grain",
+      "height": 600,
+      "material": "glass",
+      "texture": {
+        "pattern": "sand-specks",
+        "density": 2,
+        "opacity": 0.4,
+        "seed": 1062200673
+      },
       "borders": {
         "top": "grass",
-        "right": "stone",
+        "right": "none",
         "bottom": "none",
-        "left": "stone"
+        "left": "none"
       }
     },
     {
@@ -36,25 +41,35 @@
       "x": 1050,
       "y": 840,
       "width": 1150,
-      "height": 660,
-      "material": "normal",
-      "texture": "pavers",
+      "height": 560,
+      "material": "glass",
+      "texture": {
+        "pattern": "sand-specks",
+        "density": 2,
+        "opacity": 0.4,
+        "seed": 1208069918
+      },
       "borders": {
-        "top": "pavers",
+        "top": "none",
         "right": "stone",
         "bottom": "none",
-        "left": "stone"
+        "left": "none"
       }
     },
     {
       "id": "village-market-square",
       "type": "box",
-      "x": 2200,
+      "x": 2300,
       "y": 800,
-      "width": 1250,
-      "height": 700,
-      "material": "normal",
-      "texture": "concrete-grain",
+      "width": 1150,
+      "height": 600,
+      "material": "glass",
+      "texture": {
+        "pattern": "sand-specks",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 3788949013
+      },
       "borders": {
         "top": "grass",
         "right": "stone",
@@ -65,44 +80,38 @@
     {
       "id": "village-east-street",
       "type": "box",
-      "x": 3450,
+      "x": 3600,
       "y": 840,
       "width": 1550,
-      "height": 660,
+      "height": 560,
       "material": "normal",
-      "texture": "pavers",
+      "texture": {
+        "pattern": "brick-masonry",
+        "density": 1.1,
+        "opacity": 1,
+        "seed": 3450923498
+      },
       "borders": {
-        "top": "pavers",
-        "right": "stone",
+        "top": "brick",
+        "right": "brick",
         "bottom": "none",
-        "left": "stone"
+        "left": "brick"
       }
     },
     {
       "id": "village-roof-west",
       "type": "box",
-      "x": 650,
-      "y": 620,
-      "width": 300,
-      "height": 24,
+      "x": 620,
+      "y": 570,
+      "width": 350,
+      "height": 44,
       "material": "wood",
-      "texture": "wood-grain",
-      "borders": {
-        "top": "wood",
-        "right": "stone",
-        "bottom": "none",
-        "left": "stone"
-      }
-    },
-    {
-      "id": "village-roof-mid",
-      "type": "box",
-      "x": 1720,
-      "y": 620,
-      "width": 360,
-      "height": 24,
-      "material": "wood",
-      "texture": "wood-grain",
+      "texture": {
+        "pattern": "wood-grain",
+        "density": 0.85,
+        "opacity": 1,
+        "seed": 3633517959
+      },
       "borders": {
         "top": "wood",
         "right": "stone",
@@ -113,49 +122,22 @@
     {
       "id": "village-watch-roof",
       "type": "box",
-      "x": 2780,
+      "x": 2490,
       "y": 590,
       "width": 340,
       "height": 24,
       "material": "brick",
-      "texture": "brick-masonry",
+      "texture": {
+        "pattern": "brick-masonry",
+        "density": 0.92,
+        "opacity": 1,
+        "seed": 3763911855
+      },
       "borders": {
         "top": "brick",
         "right": "stone",
         "bottom": "none",
         "left": "stone"
-      }
-    },
-    {
-      "id": "village-east-balcony",
-      "type": "box",
-      "x": 3900,
-      "y": 620,
-      "width": 420,
-      "height": 24,
-      "material": "stone",
-      "texture": "stone-strata",
-      "borders": {
-        "top": "stone",
-        "right": "stone",
-        "bottom": "none",
-        "left": "stone"
-      }
-    },
-    {
-      "id": "village-alley-wall",
-      "type": "box",
-      "x": 1280,
-      "y": 680,
-      "width": 38,
-      "height": 160,
-      "material": "brick",
-      "texture": "brick-masonry",
-      "borders": {
-        "top": "brick",
-        "right": "brick",
-        "bottom": "none",
-        "left": "brick"
       }
     },
     {
@@ -166,12 +148,558 @@
       "width": 48,
       "height": 150,
       "material": "brick",
-      "texture": "brick-masonry",
+      "texture": {
+        "pattern": "brick-masonry",
+        "density": 0.92,
+        "opacity": 1,
+        "seed": 97369334
+      },
       "borders": {
         "top": "brick",
         "right": "brick",
         "bottom": "none",
         "left": "brick"
+      }
+    },
+    {
+      "id": "solid-polygon-3",
+      "type": "polygon",
+      "vertices": [
+        [
+          140,
+          800
+        ],
+        [
+          50,
+          310
+        ],
+        [
+          0,
+          510
+        ],
+        [
+          0,
+          800
+        ]
+      ],
+      "material": "glass",
+      "borders": [
+        {
+          "edge": 0,
+          "style": "grass"
+        },
+        {
+          "edge": 1,
+          "style": "grass"
+        },
+        {
+          "edge": 2,
+          "style": "none"
+        },
+        {
+          "edge": 3,
+          "style": "none"
+        }
+      ],
+      "texture": {
+        "pattern": "stone-strata",
+        "density": 1,
+        "opacity": 0.6,
+        "seed": 3571290264
+      }
+    },
+    {
+      "id": "solid-polygon-11",
+      "type": "polygon",
+      "vertices": [
+        [
+          1050,
+          840
+        ],
+        [
+          1050,
+          800
+        ],
+        [
+          1130,
+          700
+        ],
+        [
+          1270,
+          630
+        ],
+        [
+          1360,
+          660
+        ],
+        [
+          1400,
+          740
+        ],
+        [
+          1400,
+          840
+        ]
+      ],
+      "material": "glass",
+      "borders": [
+        {
+          "edge": 0,
+          "style": "none"
+        },
+        {
+          "edge": 1,
+          "style": "grass"
+        },
+        {
+          "edge": 2,
+          "style": "grass"
+        },
+        {
+          "edge": 3,
+          "style": "grass"
+        },
+        {
+          "edge": 4,
+          "style": "grass"
+        },
+        {
+          "edge": 5,
+          "style": "grass"
+        },
+        {
+          "edge": 6,
+          "style": "none"
+        }
+      ],
+      "texture": {
+        "pattern": "stone-strata",
+        "density": 1,
+        "opacity": 0.6,
+        "seed": 3452914205
+      }
+    },
+    {
+      "id": "solid-polygon-3-14",
+      "type": "polygon",
+      "vertices": [
+        [
+          2200,
+          800
+        ],
+        [
+          1856,
+          700
+        ],
+        [
+          1646,
+          720
+        ],
+        [
+          1502,
+          840
+        ],
+        [
+          2200,
+          840
+        ]
+      ],
+      "material": "glass",
+      "borders": [
+        {
+          "edge": 0,
+          "style": "grass"
+        },
+        {
+          "edge": 1,
+          "style": "grass"
+        },
+        {
+          "edge": 2,
+          "style": "grass"
+        },
+        {
+          "edge": 3,
+          "style": "none"
+        },
+        {
+          "edge": 4,
+          "style": "stone"
+        }
+      ],
+      "texture": {
+        "pattern": "stone-strata",
+        "density": 1,
+        "opacity": 0.6,
+        "seed": 3571290264
+      }
+    },
+    {
+      "id": "village-alley-wall-22",
+      "type": "box",
+      "x": 3602,
+      "y": 680,
+      "width": 38,
+      "height": 160,
+      "material": "brick",
+      "texture": {
+        "pattern": "brick-masonry",
+        "density": 1.1,
+        "opacity": 1,
+        "seed": 2552537302
+      },
+      "borders": {
+        "top": "brick",
+        "right": "brick",
+        "bottom": "none",
+        "left": "brick"
+      }
+    },
+    {
+      "id": "village-alley-wall-22-24",
+      "type": "box",
+      "x": 5110,
+      "y": 680,
+      "width": 38,
+      "height": 160,
+      "material": "brick",
+      "texture": {
+        "pattern": "brick-masonry",
+        "density": 1.1,
+        "opacity": 1,
+        "seed": 2057954791
+      },
+      "borders": {
+        "top": "brick",
+        "right": "brick",
+        "bottom": "none",
+        "left": "brick"
+      }
+    },
+    {
+      "id": "village-market-square-25",
+      "type": "box",
+      "x": 5312,
+      "y": 800,
+      "width": 1250,
+      "height": 600,
+      "material": "glass",
+      "texture": {
+        "pattern": "sand-specks",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 3788949013
+      },
+      "borders": {
+        "top": "grass",
+        "right": "none",
+        "bottom": "none",
+        "left": "stone"
+      }
+    },
+    {
+      "id": "village-market-square-25-32",
+      "type": "box",
+      "x": 6562,
+      "y": 800,
+      "width": 1000,
+      "height": 600,
+      "material": "glass",
+      "texture": {
+        "pattern": "sand-specks",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 3788949013
+      },
+      "borders": {
+        "top": "none",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      }
+    },
+    {
+      "id": "solid-polygon-37",
+      "type": "polygon",
+      "vertices": [
+        [
+          6560,
+          800
+        ],
+        [
+          6900,
+          450
+        ],
+        [
+          7560,
+          800
+        ]
+      ],
+      "material": "glass",
+      "borders": [
+        {
+          "edge": 0,
+          "style": "grass"
+        },
+        {
+          "edge": 1,
+          "style": "grass"
+        },
+        {
+          "edge": 2,
+          "style": "none"
+        }
+      ],
+      "texture": {
+        "pattern": "stone-strata",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 3351954301
+      }
+    },
+    {
+      "id": "village-market-square-25-41",
+      "type": "box",
+      "x": 7562,
+      "y": 800,
+      "width": 2438,
+      "height": 600,
+      "material": "glass",
+      "texture": {
+        "pattern": "sand-specks",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 3788949013
+      },
+      "borders": {
+        "top": "grass",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      }
+    },
+    {
+      "id": "solid-42",
+      "type": "box",
+      "x": 8540,
+      "y": 500,
+      "width": 60,
+      "height": 300,
+      "material": "glass",
+      "borders": {
+        "top": "none",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "texture": {
+        "pattern": "brick-masonry",
+        "density": 1.45,
+        "opacity": 1,
+        "seed": 397
+      },
+      "breakable": {
+        "thresholdEnergy": 200000,
+        "velocityRetention": 0.62
+      }
+    },
+    {
+      "id": "solid-42-43",
+      "type": "box",
+      "x": 8794,
+      "y": 500,
+      "width": 60,
+      "height": 300,
+      "material": "glass",
+      "borders": {
+        "top": "none",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "texture": {
+        "pattern": "glass-facets",
+        "density": 0.25,
+        "opacity": 1,
+        "seed": 397
+      },
+      "breakable": {
+        "thresholdEnergy": 90000,
+        "velocityRetention": 0.62
+      }
+    },
+    {
+      "id": "solid-42-44",
+      "type": "box",
+      "x": 8538,
+      "y": 460,
+      "width": 318,
+      "height": 40,
+      "material": "glass",
+      "borders": {
+        "top": "glass",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "texture": {
+        "pattern": "glass-facets",
+        "density": 0.25,
+        "opacity": 0.2,
+        "seed": 397
+      },
+      "breakable": {
+        "thresholdEnergy": 100000,
+        "velocityRetention": 0.62
+      }
+    },
+    {
+      "id": "solid-polygon-3-14-49",
+      "type": "polygon",
+      "vertices": [
+        [
+          10000,
+          796
+        ],
+        [
+          10000,
+          256
+        ],
+        [
+          9810,
+          456
+        ],
+        [
+          9730,
+          796
+        ]
+      ],
+      "material": "glass",
+      "borders": [
+        {
+          "edge": 0,
+          "style": "none"
+        },
+        {
+          "edge": 1,
+          "style": "grass"
+        },
+        {
+          "edge": 2,
+          "style": "grass"
+        },
+        {
+          "edge": 3,
+          "style": "none"
+        }
+      ],
+      "texture": {
+        "pattern": "stone-strata",
+        "density": 1,
+        "opacity": 0.6,
+        "seed": 3571290264
+      }
+    },
+    {
+      "id": "solid-42-56",
+      "type": "box",
+      "x": 4226,
+      "y": 606,
+      "width": 410,
+      "height": 50,
+      "material": "glass",
+      "borders": {
+        "top": "none",
+        "right": "glass",
+        "bottom": "none",
+        "left": "glass"
+      },
+      "texture": {
+        "pattern": "wood-grain",
+        "density": 1.45,
+        "opacity": 1,
+        "seed": 397
+      },
+      "breakable": {
+        "thresholdEnergy": 200000,
+        "velocityRetention": 0.62
+      }
+    },
+    {
+      "id": "solid-1",
+      "type": "box",
+      "x": 1400,
+      "y": 832,
+      "width": 110,
+      "height": 8,
+      "material": "normal",
+      "borders": {
+        "top": "none",
+        "right": "none",
+        "bottom": "none",
+        "left": "none"
+      },
+      "springSurfaces": [
+        {
+          "side": "top",
+          "impulse": 950
+        }
+      ],
+      "texture": {
+        "pattern": "stone-strata",
+        "density": 1,
+        "opacity": 0.28,
+        "seed": 2823741625
+      }
+    },
+    {
+      "id": "solid-2",
+      "type": "box",
+      "x": 4230,
+      "y": 540,
+      "width": 110,
+      "height": 60,
+      "material": "wood",
+      "borders": {
+        "top": "wood",
+        "right": "wood",
+        "bottom": "wood",
+        "left": "wood"
+      },
+      "texture": {
+        "pattern": "wood-grain",
+        "density": 1.75,
+        "opacity": 0.7,
+        "seed": 2773408768
+      },
+      "movable": {
+        "mass": 8,
+        "minimumImpactEnergy": 40000
+      }
+    },
+    {
+      "id": "solid-2-3",
+      "type": "box",
+      "x": 4206,
+      "y": 480,
+      "width": 110,
+      "height": 60,
+      "material": "wood",
+      "borders": {
+        "top": "wood",
+        "right": "wood",
+        "bottom": "wood",
+        "left": "wood"
+      },
+      "texture": {
+        "pattern": "wood-grain",
+        "density": 1.75,
+        "opacity": 0.7,
+        "seed": 2773408768
+      },
+      "movable": {
+        "mass": 8,
+        "minimumImpactEnergy": 40000
       }
     }
   ],
@@ -179,20 +707,40 @@
     {
       "id": "village-checkpoint",
       "type": "checkpoint",
-      "x": 1580,
+      "x": 3150,
       "y": 620,
       "width": 70,
       "height": 180,
-      "respawnX": 1670,
+      "respawnX": 3240,
       "respawnY": 782
     },
     {
       "id": "village-goal",
       "type": "goal",
-      "x": 4860,
-      "y": 600,
+      "x": 9610,
+      "y": 580,
       "width": 110,
       "height": 220
+    },
+    {
+      "id": "trigger-1",
+      "type": "checkpoint",
+      "x": 180,
+      "y": 620,
+      "width": 80,
+      "height": 180,
+      "respawnX": 220,
+      "respawnY": 710
+    },
+    {
+      "id": "village-checkpoint-33",
+      "type": "checkpoint",
+      "x": 5714,
+      "y": 620,
+      "width": 70,
+      "height": 180,
+      "respawnX": 5804,
+      "respawnY": 782
     }
   ],
   "materials": {
@@ -236,34 +784,16 @@
     "followOffsetX": 0.38,
     "smoothing": 0.09,
     "minX": 0,
-    "maxX": 5000
+    "maxX": 10000
   },
   "decorations": [
     {
       "id": "pebbleton-sign",
       "type": "text",
-      "x": 140,
-      "y": 720,
-      "text": "PEBBLETON",
-      "color": "#f5c451",
-      "depth": 4
-    },
-    {
-      "id": "league-street-warning",
-      "type": "text",
-      "x": 1110,
-      "y": 760,
-      "text": "NO SMILING ON DUTY",
-      "color": "#ff9d8b",
-      "depth": 4
-    },
-    {
-      "id": "rescue-hint",
-      "type": "text",
-      "x": 4030,
-      "y": 760,
-      "text": "HELP IS THIS WAY \u2192",
-      "color": "#a8f0ff",
+      "x": 680,
+      "y": 584,
+      "text": "WELCOME TO THE PEBBLETON",
+      "color": "#281406",
       "depth": 4
     }
   ],
@@ -280,16 +810,16 @@
     {
       "id": "pebbleton-house-02",
       "type": "weirdHouse",
-      "x": 1080,
-      "y": 840,
-      "scale": 0.68,
+      "x": 410,
+      "y": 800,
+      "scale": 0.6,
       "opacity": 0.3,
       "palette": "autumn"
     },
     {
       "id": "pebbleton-house-03",
       "type": "weirdHouse",
-      "x": 2350,
+      "x": 2410,
       "y": 800,
       "scale": 0.75,
       "opacity": 0.32,
@@ -298,8 +828,8 @@
     {
       "id": "pebbleton-house-04",
       "type": "weirdHouse",
-      "x": 3650,
-      "y": 840,
+      "x": 2940,
+      "y": 800,
       "scale": 0.7,
       "opacity": 0.3,
       "palette": "autumn"
@@ -311,13 +841,184 @@
       "y": 260,
       "scale": 0.8,
       "opacity": 0.38
+    },
+    {
+      "id": "background-decoration-5",
+      "x": 50,
+      "y": 330,
+      "type": "pineTree",
+      "scale": 0.4,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6",
+      "x": 68,
+      "y": 380,
+      "type": "pineTree",
+      "scale": 0.4,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-7",
+      "x": 106,
+      "y": 560,
+      "type": "pineTree",
+      "scale": 0.4,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8",
+      "x": 496,
+      "y": 800,
+      "type": "pineTree",
+      "scale": 0.7,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-9",
+      "x": 88,
+      "y": 800,
+      "type": "pineTree",
+      "scale": 0.7,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-10",
+      "x": 48,
+      "y": 800,
+      "type": "pineTree",
+      "scale": 0.6,
+      "opacity": 0.5,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-12",
+      "x": 1150,
+      "y": 690,
+      "type": "pineTree",
+      "scale": 0.9,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-13",
+      "x": 1330,
+      "y": 650,
+      "type": "pineTree",
+      "scale": 1,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-16",
+      "x": 1778,
+      "y": 710,
+      "type": "pineTree",
+      "scale": 0.7,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "pebbleton-house-01-17",
+      "type": "weirdHouse",
+      "x": 1682.8,
+      "y": 720,
+      "scale": 0.72,
+      "opacity": 0.32,
+      "palette": "autumn"
+    },
+    {
+      "id": "pebbleton-house-01-17-18",
+      "type": "weirdHouse",
+      "x": 725.6000000000001,
+      "y": 800,
+      "scale": 0.65,
+      "opacity": 0.32,
+      "palette": "autumn"
+    },
+    {
+      "id": "background-decoration-13-20",
+      "x": 2334,
+      "y": 800,
+      "type": "pineTree",
+      "scale": 1.1,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "pebbleton-house-03-34",
+      "type": "weirdHouse",
+      "x": 6094,
+      "y": 800,
+      "scale": 0.75,
+      "opacity": 0.32,
+      "palette": "autumn"
+    },
+    {
+      "id": "background-decoration-13-20-35",
+      "x": 5972,
+      "y": 800,
+      "type": "pineTree",
+      "scale": 1.1,
+      "opacity": 0.36,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-10-50",
+      "x": 6718,
+      "y": 628,
+      "type": "pineTree",
+      "scale": 0.6,
+      "opacity": 0.5,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-10-50-51",
+      "x": 7416,
+      "y": 728,
+      "type": "pineTree",
+      "scale": 0.7,
+      "opacity": 0.5,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-10-50-51-52",
+      "x": 9828,
+      "y": 798,
+      "type": "pineTree",
+      "scale": 0.7,
+      "opacity": 0.5,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-10-50-51-52-53",
+      "x": 9920,
+      "y": 798,
+      "type": "pineTree",
+      "scale": 1,
+      "opacity": 0.5,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-5-6-8-10-50-51-59",
+      "x": 7568,
+      "y": 798,
+      "type": "pineTree",
+      "scale": 0.5,
+      "opacity": 0.5,
+      "palette": "forest"
     }
   ],
   "bots": [
     {
       "id": "pebbleton-red-patrol-a",
-      "x": 720,
-      "y": 782,
+      "x": 780,
+      "y": 542,
       "radius": 18,
       "mass": 1.15,
       "speed": 105,
@@ -325,14 +1026,29 @@
       "restitution": 0.72,
       "friction": 0.02,
       "patrolRange": {
-        "minX": 560,
-        "maxX": 920
+        "minX": 620,
+        "maxX": 980
       }
     },
     {
       "id": "pebbleton-red-patrol-b",
-      "x": 2600,
-      "y": 782,
+      "x": 2550,
+      "y": 772,
+      "radius": 18,
+      "mass": 1.3,
+      "speed": 112,
+      "direction": -1,
+      "restitution": 0.72,
+      "friction": 0.02,
+      "patrolRange": {
+        "minX": 2300,
+        "maxX": 2840
+      }
+    },
+    {
+      "id": "pebbleton-red-patrol-b-58",
+      "x": 4584,
+      "y": 582,
       "radius": 18,
       "mass": 1.3,
       "speed": 92,
@@ -340,16 +1056,28 @@
       "restitution": 0.72,
       "friction": 0.02,
       "patrolRange": {
-        "minX": 2380,
-        "maxX": 2850
+        "minX": 4460,
+        "maxX": 5134
       }
     }
   ],
   "vomitEnemies": [
     {
       "id": "pebbleton-glooper-gate",
-      "x": 3650,
-      "y": 820,
+      "x": 3420,
+      "y": 770,
+      "radius": 20,
+      "mass": 1.15,
+      "detectionRadius": 210,
+      "pulseImpulse": 145,
+      "pulseIntervalSeconds": 1.25,
+      "restitution": 0.16,
+      "friction": 0.55
+    },
+    {
+      "id": "pebbleton-glooper-gate-29",
+      "x": 5404,
+      "y": 770,
       "radius": 20,
       "mass": 1.15,
       "detectionRadius": 210,
@@ -362,8 +1090,26 @@
   "rescueCages": [
     {
       "id": "pebbleton-caged-resident",
-      "x": 4300,
+      "x": 4000,
       "y": 840,
+      "destructionImpactEnergy": 36000
+    },
+    {
+      "id": "pebbleton-caged-resident-23",
+      "x": 4434,
+      "y": 840,
+      "destructionImpactEnergy": 36000
+    },
+    {
+      "id": "pebbleton-caged-resident-23-26",
+      "x": 4888,
+      "y": 840,
+      "destructionImpactEnergy": 36000
+    },
+    {
+      "id": "pebbleton-caged-resident-23-26-45",
+      "x": 8698,
+      "y": 804,
       "destructionImpactEnergy": 36000
     }
   ],
@@ -371,26 +1117,158 @@
     {
       "id": "pebbleton-like-01",
       "type": "like",
-      "x": 420,
-      "y": 610
-    },
-    {
-      "id": "pebbleton-like-02",
-      "type": "like",
-      "x": 1810,
-      "y": 535
+      "x": 470,
+      "y": 450
     },
     {
       "id": "pebbleton-like-03",
       "type": "like",
       "x": 2920,
-      "y": 505
+      "y": 345
     },
     {
       "id": "pebbleton-like-04",
       "type": "like",
-      "x": 4500,
-      "y": 600
+      "x": 4280,
+      "y": 440
+    },
+    {
+      "id": "pebbleton-like-04-38",
+      "type": "like",
+      "x": 6904,
+      "y": 410
+    },
+    {
+      "id": "pebbleton-like-04-38-47",
+      "type": "like",
+      "x": 8648,
+      "y": 240
+    }
+  ],
+  "foregroundDecorations": [
+    {
+      "id": "foreground-decoration-28",
+      "x": 2150,
+      "y": 790,
+      "type": "hazardSign",
+      "scale": 0.4,
+      "opacity": 0.8
+    },
+    {
+      "id": "foreground-decoration-28-36",
+      "x": 5328,
+      "y": 800,
+      "type": "hazardSign",
+      "scale": 0.4,
+      "opacity": 0.8
+    }
+  ],
+  "poopPickups": [
+    {
+      "id": "poop-pickup-15",
+      "x": 950,
+      "y": 780,
+      "radius": 19,
+      "speedBoostPercent": 35,
+      "spinBoostPercent": 65,
+      "message": "Oops!"
+    },
+    {
+      "id": "poop-pickup-21",
+      "x": 2520,
+      "y": 570,
+      "radius": 19,
+      "speedBoostPercent": 25,
+      "spinBoostPercent": 45,
+      "message": "Oops!"
+    },
+    {
+      "id": "poop-pickup-39",
+      "x": 5610,
+      "y": 780,
+      "radius": 19,
+      "speedBoostPercent": 25,
+      "spinBoostPercent": 45,
+      "message": "Oops!"
+    }
+  ],
+  "demonEnemies": [
+    {
+      "id": "demon-enemie-30",
+      "spawnArea": {
+        "minX": 3640,
+        "minY": 580,
+        "maxX": 4500,
+        "maxY": 840
+      },
+      "radius": 18,
+      "mass": 1.35,
+      "respawnIntervalSeconds": 3.8,
+      "telegraphSeconds": 1,
+      "attackDelaySeconds": 0.5,
+      "activeSeconds": 4,
+      "attackRadius": 270,
+      "lightningImpulse": 235,
+      "collisionImpulse": 520,
+      "restitution": 0.14,
+      "friction": 0.48
+    },
+    {
+      "id": "demon-enemie-30-31",
+      "spawnArea": {
+        "minX": 4500,
+        "minY": 584,
+        "maxX": 5150,
+        "maxY": 844
+      },
+      "radius": 18,
+      "mass": 1.35,
+      "respawnIntervalSeconds": 3.8,
+      "telegraphSeconds": 1,
+      "attackDelaySeconds": 0.5,
+      "activeSeconds": 4,
+      "attackRadius": 270,
+      "lightningImpulse": 235,
+      "collisionImpulse": 520,
+      "restitution": 0.14,
+      "friction": 0.48
+    }
+  ],
+  "partyPoppers": [
+    {
+      "id": "party-popper-40",
+      "x": 6490,
+      "y": 780,
+      "radius": 19,
+      "upwardLaunchSpeed": 800,
+      "forwardBoost": 240,
+      "message": "Yay!"
+    }
+  ],
+  "bombs": [
+    {
+      "id": "bomb-46",
+      "x": 8480,
+      "y": 775,
+      "radius": 20,
+      "mass": 1.5,
+      "fuseSeconds": 3,
+      "explosionRadius": 360,
+      "explosionEnergy": 300000,
+      "restitution": 0.58,
+      "friction": 0.08
+    },
+    {
+      "id": "bomb-57",
+      "x": 4410,
+      "y": 585,
+      "radius": 20,
+      "mass": 1.5,
+      "fuseSeconds": 3,
+      "explosionRadius": 360,
+      "explosionEnergy": 400000,
+      "restitution": 0.58,
+      "friction": 0.08
     }
   ]
 }

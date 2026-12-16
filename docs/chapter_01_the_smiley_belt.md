@@ -388,13 +388,11 @@ After the level, the signal resolves into a simple distress message from Pebblet
 
 ### Story summary
 
-The player reaches Pebbleton, a small settlement that used to welcome passing travellers. Red Patrols now roll through the streets, while green Gloopers guard narrow passages. A resident is locked inside a rescue cage. The player must cross the settlement and free the captive.
-
-The Red Patrols and Gloopers are not new enemy classes. They are the first clear examples of the League's existing round, emoji-like foot soldiers.
+The player reaches Pebbleton, a small settlement that used to welcome passing travellers. Red Patrols now roll through the streets, while green Gloopers guard narrow passages. Residents are locked inside cages. The player must cross the settlement and free the captives.
 
 ### Runtime comic source
 
-The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-002.json`. This brief records the narrative purpose and level-design intent; do not copy the comic text here.
+The player-visible panel copy, dialogue, visual descriptions, and art keys for this level are maintained only in `public/narrative/level-002.json`.
 
 ### Mission objectives
 
@@ -410,7 +408,8 @@ The player-visible panel copy, dialogue, visual descriptions, and art keys for t
 
 - `bots`: red patrol bots on ground lanes and short platforms.
 - `vomitEnemies`: one or two Gloopers guarding a narrow crossing.
-- `rescueCages`: one or two cages containing the existing bespectacled captive.
+- `demonEnemies`: guard captives.
+- `rescueCages`: cages containing the existing bespectacled captive.
 - `collectibles` with `type: "like"`: optional goodwill tokens.
 - `triggers`: checkpoint before the more difficult village section and a goal after the rescue route.
 - Standard solids; use a few movable blocks only if they improve the route.
