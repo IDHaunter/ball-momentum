@@ -116,7 +116,7 @@ function glooper(cx: number, cy: number, radius: number, prefix: string, facing:
     <ellipse cx="${x + pupilX}" cy="${y + radius * 0.045}" rx="${size * 0.22}" ry="${size * 0.28}" fill="#18301b"/>
     <circle cx="${x + pupilX - size * 0.06}" cy="${y - size * 0.12}" r="${size * 0.075}" fill="#fff"/>`;
 
-  return `<g transform="translate(${cx} ${cy})">
+  return `<g class="glooper" transform="translate(${cx} ${cy})">
     <defs><radialGradient id="${key}-body" cx="31%" cy="22%" r="83%"><stop offset="0" stop-color="#b5ee63"/><stop offset=".42" stop-color="#79d23e"/><stop offset=".82" stop-color="#55b735"/><stop offset="1" stop-color="#28572b"/></radialGradient></defs>
     <ellipse cx="2" cy="${radius * .9}" rx="${radius * .88}" ry="${radius * .2}" fill="#061321" opacity=".32"/>
     <ellipse rx="${radius * .94}" ry="${radius * .93}" fill="#225128" stroke="#225128" stroke-width="3"/>
@@ -257,6 +257,27 @@ function acidCrownMark(cx: number, cy: number, scale = 1): string {
     <path d="M -17 9 L -14 -8 L -6 0 L 0 -14 L 7 0 L 15 -8 L 18 9 Q 1 16 -17 9 Z" fill="#a6e34e" stroke="#345b31" stroke-width="2.7" stroke-linejoin="round"/>
     <path d="M -13 8 Q 0 12 14 8" fill="none" stroke="#ddff8b" stroke-width="2" stroke-linecap="round"/>
     <path d="M -8 12 Q -10 17 -6 18 Q -3 16 -5 12 M 7 12 Q 5 17 9 18 Q 12 16 10 12" fill="#9bdc43" stroke="#4c7934" stroke-width="1.1"/>
+  </g>`;
+}
+
+/** A stylised coastal lighthouse used as Pebbleton's visible distress-signal landmark. */
+function signalLighthouse(x: number, groundY: number, scale = 1): string {
+  return `<g class="signal-lighthouse" transform="translate(${x} ${groundY}) scale(${scale})">
+    <ellipse cx="0" cy="3" rx="25" ry="7" fill="#071321" opacity=".36"/>
+    <path d="M -17 -126 L -92 -151 L -88 -126 L -17 -111 Z" fill="#ffd47b" opacity=".17"/>
+    <path d="M 17 -126 L 92 -151 L 88 -126 L 17 -111 Z" fill="#ffd47b" opacity=".17"/>
+    <path d="M -22 -12 L -17 -112 L 17 -112 L 22 -12 Q 0 -4 -22 -12 Z" fill="#eee2c9" stroke="#514c4a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -19 -83 L 19 -83 L 20 -64 L -20 -64 Z M -21 -42 L 21 -42 L 22 -23 L -22 -23 Z" fill="#d96b63" stroke="#8f4948" stroke-width="2"/>
+    <path d="M -8 -19 V -48 Q 0 -55 8 -48 V -16" fill="#5b4b47" stroke="#493d3a" stroke-width="2.5"/>
+    <path d="M -22 -111 H 22 V -119 H -22 Z" fill="#aeb5ad" stroke="#49545a" stroke-width="3"/>
+    <rect x="-18" y="-142" width="36" height="25" rx="4" fill="#526b72" stroke="#354b54" stroke-width="3"/>
+    <rect x="-13" y="-137" width="26" height="17" rx="2" fill="#f2d89a" stroke="#344b55" stroke-width="2"/>
+    <path d="M -23 -143 L 0 -160 L 23 -143 Z" fill="#b94f50" stroke="#653a42" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -18 -161 Q 0 -170 18 -161" fill="none" stroke="#f2c56e" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-129" r="8" fill="#ffe6a0" opacity=".9"/>
+    <circle cx="0" cy="-129" r="4" fill="#e45f60" stroke="#8c3d49" stroke-width="1.5"/>
+    <path d="M -25 -8 H 25 L 30 1 H -30 Z" fill="#77796f" stroke="#414c4b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -12 -103 L -13 -28 M 12 -103 L 13 -28" stroke="#fff8e9" stroke-opacity=".35" stroke-width="2"/>
   </g>`;
 }
 
@@ -733,7 +754,7 @@ function villageBuildings(withAcidLeagueFlag = false): string {
   return `<g>
     <path d="M 24 265 C 58 248 87 246 118 254 C 151 241 184 242 215 252 C 246 241 276 243 307 252 C 340 240 370 241 401 252 C 432 241 466 245 497 255 C 532 244 569 248 615 266 L 623 290 H 18 Z" fill="#293c4f" opacity=".8"/>
     ${house(115, 255, 0.9, 'dark')}${house(286, 242, 0.72, 'dark')}${house(502, 256, 0.84, 'dark')}
-    ${withAcidLeagueFlag ? '' : '<path d="M 318 127 V 195" stroke="#dec9a7" stroke-width="4"/><path d="M 320 130 L 376 145 L 320 164 Z" fill="#d95759" stroke="#713c4c" stroke-width="3"/>'}
+    ${withAcidLeagueFlag ? '' : signalLighthouse(320, 267, 0.9)}
   </g>`;
 }
 
@@ -878,7 +899,6 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
     case 'village':
       return `<g>${villageBuildings()}
         <path d="M 0 312 Q 110 276 220 304 T 450 294 T 640 298 V 360 H 0 Z" fill="#685b56"/>
-        <path d="M 320 131 V 197" stroke="#d4bb9b" stroke-width="4"/><path d="M 321 133 L 370 146 L 321 162 Z" fill="#df5f60" stroke="#743f4b" stroke-width="3"/>
         <circle cx="119" cy="256" r="7" fill="#536675"/><circle cx="505" cy="261" r="7" fill="#536675"/>
         <path d="M 250 282 Q 315 265 383 282" stroke="#e4c69f" stroke-width="4" opacity=".35" fill="none"/>
       </g>`;
@@ -887,28 +907,32 @@ function sceneFor(art: string, p: Palette, prefix: string): string {
         ${villageBuildings()}
         <path d="M 0 302 Q 154 273 290 299 T 640 288 V 360 H 0 Z" fill="#565b5a"/>
         ${bot(160, 272, 1.18)}${bot(330, 265, 1.05)}
-        ${ball(500, 236, 35, '#76c66d', 'nauseated', prefix)}
-        <path d="M 486 269 Q 497 283 512 271" stroke="#8ee276" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <circle cx="532" cy="281" r="5" fill="#9fe66f"/><circle cx="551" cy="269" r="4" fill="#9fe66f"/><circle cx="524" cy="294" r="3" fill="#9fe66f"/>
+        ${glooper(570, 255, 35, prefix, 1)}
       </g>`;
     case 'captive-cage':
       return `<g>
         <path d="M 85 298 Q 180 257 291 276 T 558 279" stroke="#8c887f" stroke-width="22" fill="none"/>
         <rect x="185" y="95" width="275" height="218" rx="22" fill="#a58b6f" opacity=".13" stroke="#d2b286" stroke-width="10"/>
-        ${ball(322, 220, 69, '#d6c6a9', 'sad', prefix, 'glasses')}
+        ${ball(322, 220, 69, '#f4c65f', 'sad', prefix, 'glasses')}
         <path d="M 198 114 V 295 M 246 105 V 302 M 294 100 V 307 M 342 100 V 307 M 390 105 V 302 M 438 114 V 295" stroke="#d2b286" stroke-width="10" stroke-linecap="round"/>
         <path d="M 190 123 H 455 M 190 287 H 455" stroke="#f2d4a8" stroke-width="6" opacity=".55"/>
         <circle cx="445" cy="201" r="7" fill="#f2d7a8"/><path d="M 445 201 l 0 13" stroke="#8f765d" stroke-width="3"/>
       </g>`;
     case 'village-rescue-route':
-      return `<g>
-        ${house(104, 254, 0.62)}${house(542, 251, 0.59)}
+      return `<g class="village-prison">
         <path d="M 0 301 Q 156 266 283 296 T 640 286 V 360 H 0 Z" fill="#665d58"/>
-        ${bot(457, 271, 0.86)}
-        ${cage(259, 156, 122, 129, prefix)}
-        ${ball(176, 236, 33, '#f3c45d', 'determined', prefix)}
-        <path d="M 208 247 Q 242 222 255 209" fill="none" stroke="#ffe0a2" stroke-width="4" stroke-dasharray="5 8"/>
-        <path d="M 92 286 Q 183 274 230 286 M 404 291 Q 480 277 555 287" stroke="#d8c29c" stroke-width="4" opacity=".35" fill="none"/>
+        <path d="M 58 304 V 154 L 91 119 H 546 L 582 154 V 304 Z" fill="#394b56" stroke="#1c303d" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M 79 153 L 105 130 H 532 L 559 153" fill="none" stroke="#87918a" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M 84 167 H 556 V 302 H 84 Z" fill="#263a47" stroke="#718078" stroke-width="5"/>
+        <path d="M 90 112 H 550 L 535 94 H 106 Z" fill="#52616a" stroke="#1c303d" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M 113 101 V 88 M 185 101 V 88 M 257 101 V 88 M 329 101 V 88 M 401 101 V 88 M 473 101 V 88" stroke="#89918b" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 294 145 H 346" stroke="#dfb977" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+        <g class="holding-cell" data-cell="1">${cage(98, 158, 132, 139, prefix, true, 4, 0.22, false, '#f4c65f')}</g>
+        <g class="holding-cell" data-cell="2">${cage(254, 158, 132, 139, prefix, true, 4, 0.22, false, '#f4c65f')}</g>
+        <g class="holding-cell" data-cell="3">${cage(410, 158, 132, 139, prefix, true, 4, 0.22, false, '#f4c65f')}</g>
+        ${bot(68, 282, 0.88)}
+        ${demon(576, 280, 27, prefix, 0.72)}
+        <path d="M 0 304 Q 90 292 160 304 M 480 304 Q 550 292 640 300" stroke="#d8c29c" stroke-width="4" opacity=".35" fill="none"/>
       </g>`;
     case 'bird-nestline':
       return `<g>

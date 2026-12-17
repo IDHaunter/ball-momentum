@@ -7,7 +7,7 @@
     {
       "id": "pebbleton",
       "art": "village",
-      "visualDescription": "A colourful little asteroid village with small round houses. Most windows are dark; a League warning flag hangs over the entrance.",
+      "visualDescription": "A colourful little asteroid village with small round houses. Most windows are dark, and a stylised lighthouse rises above the rooftops as a distress-signal landmark.",
       "caption": "The signal came from Pebbleton, once a friendly stop for travellers.",
       "speaker": "Player",
       "dialogue": "It looks quieter than the message sounded."
@@ -15,7 +15,7 @@
     {
       "id": "patrol",
       "art": "village-patrol",
-      "visualDescription": "Two red angry-faced patrol bots roll between houses. A green Glooper guards a gate, gagging and releasing slime droplets.",
+      "visualDescription": "Two red angry-faced patrol bots roll between houses. The in-game-style green Glooper guards the village, bulging-eyed and gagging.",
       "caption": "The Acid League has moved in.",
       "speaker": "Red Patrol",
       "dialogue": "Keep rolling. No smiling on duty!"
@@ -23,17 +23,17 @@
     {
       "id": "captive",
       "art": "captive-cage",
-      "visualDescription": "A round resident with glasses looks out through the bars of a rescue cage.",
+      "visualDescription": "A yellow bespectacled botanist looks out through the bars of a rescue cage.",
       "speaker": "Captive",
       "dialogue": "Hey! Could you give this cage a proper bump?"
     },
     {
       "id": "first-rescue",
       "art": "village-rescue-route",
-      "visualDescription": "The player faces the village route. The cage and guards are visible deeper in the level.",
-      "caption": "A clear route. A locked cage. A very grumpy welcome committee.",
+      "visualDescription": "A makeshift prison block holds several yellow bespectacled residents in separate barred cells. A red patrol bot and a purple winged demon guard the entrance.",
+      "caption": "A whole prison block. More friends are waiting to be rescued.",
       "speaker": "Player",
-      "dialogue": "Let's make this place friendly again."
+      "dialogue": "Let's get every one of them out."
     }
   ]
 }
