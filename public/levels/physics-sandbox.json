@@ -1719,6 +1719,14 @@
       "scale": 0.4,
       "opacity": 0.93,
       "rotation": -9
+    },
+    {
+      "id": "foreground-decoration-1",
+      "x": 880,
+      "y": 700,
+      "type": "acidLeagueSignTall",
+      "scale": 0.6,
+      "opacity": 0.8
     }
   ]
 }

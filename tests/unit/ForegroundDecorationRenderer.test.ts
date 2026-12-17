@@ -103,13 +103,15 @@ describe('ForegroundDecorationRenderer', () => {
 
     const tallCalls = harness.graphicsCalls[0];
     const shortCalls = harness.graphicsCalls[1];
-    expect(tallCalls).toContainEqual({ name: 'fillRoundedRect', args: [-6, -132, 12, 133, 2] });
-    expect(shortCalls).toContainEqual({ name: 'fillRoundedRect', args: [-6, -74, 12, 75, 2] });
+    expect(tallCalls).toContainEqual({ name: 'moveTo', args: [-5.5, -124] });
+    expect(shortCalls).toContainEqual({ name: 'moveTo', args: [-5.5, -66] });
     for (const calls of [tallCalls, shortCalls]) {
       expect(calls.some((call) => call.name === 'strokeRoundedRect' && call.args[0] === -49)).toBe(true);
-      expect(calls.filter((call) => call.name === 'lineTo').length).toBeGreaterThanOrEqual(12);
-      expect(calls.filter((call) => call.name === 'fillTriangle').length).toBeGreaterThanOrEqual(3);
+      expect(calls.filter((call) => call.name === 'fillGradientStyle').length).toBeGreaterThanOrEqual(2);
+      expect(calls.filter((call) => call.name === 'lineTo').length).toBeGreaterThanOrEqual(20);
+      expect(calls.filter((call) => call.name === 'fillTriangle').length).toBeGreaterThanOrEqual(5);
       expect(calls.filter((call) => call.name === 'fillEllipse').length).toBeGreaterThanOrEqual(4);
+      expect(calls.some((call) => call.name === 'fillRoundedRect' && call.args[0] === -6)).toBe(false);
     }
     renderer.destroy();
   });

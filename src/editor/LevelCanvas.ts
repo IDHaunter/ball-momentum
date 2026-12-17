@@ -614,27 +614,89 @@ export class LevelCanvas {
         } else if (type === 'hazardSign') {
           ctx.fillStyle = '#9b7143'; ctx.fillRect(-3, -120, 6, 120); ctx.fillStyle = '#edc85d'; ctx.fillRect(-45, -155, 90, 43); ctx.strokeStyle = '#543e2b'; ctx.lineWidth = 3; ctx.strokeRect(-45, -155, 90, 43); ctx.fillStyle = '#513d2c'; ctx.font = 'bold 20px Inter'; ctx.textAlign = 'center'; ctx.fillText('!', 0, -124);
         } else if (type === 'acidLeagueSignTall' || type === 'acidLeagueSignShort') {
-          const postHeight = type === 'acidLeagueSignTall' ? 132 : 74;
-          const plateTop = -postHeight - 17;
-          const crownY = -postHeight + 13;
-          ctx.fillStyle = 'rgba(7,19,33,0.28)'; ctx.beginPath(); ctx.ellipse(1, 3, 23, 5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#29383c'; ctx.fillRect(-18, -8, 36, 8); ctx.strokeStyle = '#879895'; ctx.lineWidth = 2; ctx.strokeRect(-18, -8, 36, 8);
-          ctx.fillStyle = '#34464b'; ctx.fillRect(-6, -postHeight, 12, postHeight + 1); ctx.strokeStyle = '#243438'; ctx.lineWidth = 1.5; ctx.strokeRect(-6, -postHeight, 12, postHeight + 1);
-          ctx.fillStyle = '#9eada5'; ctx.fillRect(-2, -postHeight + 3, 2, Math.max(2, postHeight - 8));
-          ctx.fillStyle = '#26373b'; ctx.fillRect(-49, plateTop, 98, 73); ctx.strokeStyle = '#18272c'; ctx.lineWidth = 3; ctx.strokeRect(-49, plateTop, 98, 73);
-          ctx.fillStyle = '#71817c'; ctx.fillRect(-44, plateTop + 5, 88, 63); ctx.strokeStyle = '#b5c2b9'; ctx.lineWidth = 2; ctx.strokeRect(-44, plateTop + 5, 88, 63);
-          ctx.fillStyle = '#33474a'; for (const [bx, by] of [[-37, plateTop + 14], [37, plateTop + 14], [-37, plateTop + 59], [37, plateTop + 59]]) { ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill(); }
-          ctx.fillStyle = '#a6e34e'; ctx.strokeStyle = '#345b31'; ctx.lineWidth = 2.7; ctx.beginPath();
-          ctx.moveTo(-24, crownY + 7); ctx.lineTo(-20, crownY - 13); ctx.lineTo(-8, crownY - 3); ctx.lineTo(0, crownY - 18);
-          ctx.lineTo(8, crownY - 3); ctx.lineTo(20, crownY - 13); ctx.lineTo(24, crownY + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#ddff8b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-17, crownY + 3); ctx.lineTo(16, crownY + 3); ctx.stroke();
-          for (const [dx, width, height] of [[-13, 5, 8], [0, 6, 11], [13, 5, 8]]) {
-            ctx.fillStyle = '#9bdc43'; ctx.beginPath(); ctx.moveTo(dx, crownY + 9); ctx.lineTo(dx - width / 2, crownY + 14); ctx.lineTo(dx + width / 2, crownY + 14); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(dx, crownY + 17 + height / 3, width / 2, height / 2, 0, 0, Math.PI * 2); ctx.fill();
-          }
+          this.drawAcidLeagueSign(ctx, type);
         }
       }
       ctx.restore();
+    }
+  }
+
+  private drawAcidLeagueSign(ctx: CanvasRenderingContext2D, type: string): void {
+    const postHeight = type === 'acidLeagueSignTall' ? 132 : 74;
+    const plateTop = -postHeight - 17;
+    const plateBottom = plateTop + 73;
+    const crownY = -postHeight + 13;
+
+    // Soft shadow under one continuous, flared cast-metal standard.
+    ctx.fillStyle = 'rgba(7,19,33,0.3)';
+    ctx.beginPath(); ctx.ellipse(1, 4, 48, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -postHeight + 8); ctx.lineTo(5.5, -postHeight + 8);
+    ctx.lineTo(7.5, -22); ctx.lineTo(11, -14); ctx.lineTo(18, -5);
+    ctx.lineTo(18, -1); ctx.lineTo(-18, -1); ctx.lineTo(-18, -5);
+    ctx.lineTo(-11, -14); ctx.lineTo(-7.5, -22); ctx.closePath();
+    const mastGradient = ctx.createLinearGradient(-18, 0, 18, 0);
+    mastGradient.addColorStop(0, '#243c40'); mastGradient.addColorStop(0.24, '#6c8580');
+    mastGradient.addColorStop(0.48, '#b7c8bc'); mastGradient.addColorStop(0.68, '#526b69');
+    mastGradient.addColorStop(1, '#1b3036');
+    ctx.fillStyle = mastGradient; ctx.fill();
+    ctx.strokeStyle = '#17272c'; ctx.lineWidth = 1.7; ctx.stroke();
+
+    // Tapered bevels, a polished centre flute, and a small machined collar.
+    ctx.fillStyle = 'rgba(205,222,210,0.36)'; ctx.beginPath();
+    ctx.moveTo(-4.7, -postHeight + 11); ctx.lineTo(-1.9, -postHeight + 11);
+    ctx.lineTo(-2.2, -23); ctx.lineTo(-10.5, -10); ctx.lineTo(-15, -4);
+    ctx.lineTo(-17, -4); ctx.lineTo(-10.8, -14); ctx.lineTo(-7, -22); ctx.closePath(); ctx.fill();
+    const fluteGradient = ctx.createLinearGradient(-2, 0, 2, 0);
+    fluteGradient.addColorStop(0, '#758f8a'); fluteGradient.addColorStop(0.5, '#d6e1d3'); fluteGradient.addColorStop(1, '#435c5d');
+    ctx.fillStyle = fluteGradient; ctx.fillRect(-1.7, -postHeight + 12, 3.4, Math.max(12, postHeight - 37));
+    ctx.strokeStyle = 'rgba(222,235,219,0.7)'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(-4.2, -postHeight + 16); ctx.lineTo(-7, -25); ctx.stroke();
+
+    const collarY = Math.round(-postHeight * 0.52);
+    const collarGradient = ctx.createLinearGradient(-8, collarY, 8, collarY + 5);
+    collarGradient.addColorStop(0, '#9eafa3'); collarGradient.addColorStop(0.48, '#41595b'); collarGradient.addColorStop(1, '#223a3f');
+    ctx.fillStyle = collarGradient; ctx.beginPath(); ctx.roundRect(-8.5, collarY - 3, 17, 6, 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(198,214,199,0.75)'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(-5.5, collarY - 1); ctx.lineTo(5.5, collarY - 1); ctx.stroke();
+
+    // Two small gusset braces visually tie the plaque into the mast.
+    ctx.fillStyle = '#1b2e34'; ctx.beginPath();
+    ctx.moveTo(-34, plateBottom - 1); ctx.lineTo(-6, plateBottom + 1); ctx.lineTo(-8, plateBottom + 18); ctx.closePath(); ctx.fill();
+    ctx.moveTo(34, plateBottom - 1); ctx.lineTo(6, plateBottom + 1); ctx.lineTo(8, plateBottom + 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6b8580'; ctx.beginPath();
+    ctx.moveTo(-31, plateBottom + 1); ctx.lineTo(-9, plateBottom + 3); ctx.lineTo(-9, plateBottom + 13); ctx.closePath(); ctx.fill();
+    ctx.moveTo(31, plateBottom + 1); ctx.lineTo(9, plateBottom + 3); ctx.lineTo(9, plateBottom + 13); ctx.closePath(); ctx.fill();
+
+    // The lower shoe is one sculpted casting, with chamfered shoulders and fixing bolts.
+    ctx.beginPath(); ctx.moveTo(-18, -3); ctx.lineTo(-16, -8); ctx.lineTo(-10, -12);
+    ctx.lineTo(-7, -19); ctx.lineTo(7, -19); ctx.lineTo(10, -12);
+    ctx.lineTo(16, -8); ctx.lineTo(18, -3); ctx.closePath();
+    ctx.fillStyle = '#40585a'; ctx.fill(); ctx.strokeStyle = '#253b40'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.strokeStyle = 'rgba(196,214,201,0.72)'; ctx.beginPath();
+    ctx.moveTo(-16, -7); ctx.lineTo(-10, -11); ctx.lineTo(-7, -18);
+    ctx.lineTo(7, -18); ctx.lineTo(10, -11); ctx.lineTo(16, -7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(184,201,189,0.76)'; ctx.lineWidth = 1.25; ctx.beginPath();
+    ctx.moveTo(-12, -5.5); ctx.lineTo(12, -5.5); ctx.stroke();
+    for (const boltX of [-11, 11]) {
+      ctx.fillStyle = '#14252a'; ctx.beginPath(); ctx.arc(boltX, -5, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c3d1c4'; ctx.beginPath(); ctx.arc(boltX - 0.65, -5.8, 0.85, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Preserve the familiar plaque, crown, acid drops and four corner rivets.
+    ctx.fillStyle = '#26373b'; ctx.fillRect(-49, plateTop, 98, 73); ctx.strokeStyle = '#18272c'; ctx.lineWidth = 3; ctx.strokeRect(-49, plateTop, 98, 73);
+    ctx.fillStyle = '#71817c'; ctx.fillRect(-44, plateTop + 5, 88, 63); ctx.strokeStyle = '#b5c2b9'; ctx.lineWidth = 2; ctx.strokeRect(-44, plateTop + 5, 88, 63);
+    ctx.fillStyle = '#33474a';
+    for (const [bx, by] of [[-37, plateTop + 14], [37, plateTop + 14], [-37, plateTop + 59], [37, plateTop + 59]]) {
+      ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#a6e34e'; ctx.strokeStyle = '#345b31'; ctx.lineWidth = 2.7; ctx.beginPath();
+    ctx.moveTo(-24, crownY + 7); ctx.lineTo(-20, crownY - 13); ctx.lineTo(-8, crownY - 3); ctx.lineTo(0, crownY - 18);
+    ctx.lineTo(8, crownY - 3); ctx.lineTo(20, crownY - 13); ctx.lineTo(24, crownY + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ddff8b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-17, crownY + 3); ctx.lineTo(16, crownY + 3); ctx.stroke();
+    for (const [dx, width, height] of [[-13, 5, 8], [0, 6, 11], [13, 5, 8]]) {
+      ctx.fillStyle = '#9bdc43'; ctx.beginPath(); ctx.moveTo(dx, crownY + 9); ctx.lineTo(dx - width / 2, crownY + 14); ctx.lineTo(dx + width / 2, crownY + 14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(dx, crownY + 17 + height / 3, width / 2, height / 2, 0, 0, Math.PI * 2); ctx.fill();
     }
   }
 

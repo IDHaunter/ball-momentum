@@ -265,38 +265,120 @@ export class ForegroundDecorationRenderer {
       .fillCircle(x2 - 0.8, y2 - 0.8, width * 0.28);
   }
 
-  /** Draws the Acid League crown-and-acid emblem on a bolted metal plate. */
+  /** Draws the Acid League emblem on a sculpted, flag-like metal standard. */
   private drawAcidLeagueSign(root: Phaser.GameObjects.Container, postHeight: number): void {
     const sign = this.scene.add.graphics();
     const plateTop = -postHeight - 17;
+    const plateBottom = plateTop + 73;
     const crownY = -postHeight + 13;
 
-    // Ground fixing and a single steel post keep both variants visually grounded.
-    sign.fillStyle(0x071321, 0.28).fillEllipse(1, 3, 46, 10);
-    sign.fillStyle(0x29383c, 1).fillRoundedRect(-18, -8, 36, 8, 2);
-    sign.lineStyle(2, 0x879895, 1).strokeRoundedRect(-18, -8, 36, 8, 2);
-    sign.fillStyle(0xb9c4bd, 0.68).fillRoundedRect(-12, -6, 24, 2, 1);
+    // Soft ground shadow and a single flared casting replace the old stacked blocks.
+    sign.fillStyle(0x071321, 0.3).fillEllipse(1, 4, 48, 10);
+    sign.fillStyle(0x18272d, 1).beginPath()
+      .moveTo(-5.5, -postHeight + 8)
+      .lineTo(5.5, -postHeight + 8)
+      .lineTo(7.5, -22)
+      .lineTo(11, -14)
+      .lineTo(18, -5)
+      .lineTo(18, -1)
+      .lineTo(-18, -1)
+      .lineTo(-18, -5)
+      .lineTo(-11, -14)
+      .lineTo(-7.5, -22)
+      .closePath()
+      .fillPath();
+    sign.lineStyle(1.7, 0x101d23, 1).beginPath()
+      .moveTo(-5.5, -postHeight + 8)
+      .lineTo(5.5, -postHeight + 8)
+      .lineTo(7.5, -22)
+      .lineTo(11, -14)
+      .lineTo(18, -5)
+      .lineTo(18, -1)
+      .lineTo(-18, -1)
+      .lineTo(-18, -5)
+      .lineTo(-11, -14)
+      .lineTo(-7.5, -22)
+      .closePath()
+      .strokePath();
 
-    sign.fillStyle(0x34464b, 1).fillRoundedRect(-6, -postHeight, 12, postHeight + 1, 2);
-    sign.lineStyle(1.5, 0x243438, 1).strokeRoundedRect(-6, -postHeight, 12, postHeight + 1, 2);
-    sign.fillStyle(0x9eada5, 0.82).fillRoundedRect(-2, -postHeight + 3, 2, Math.max(2, postHeight - 8), 1);
-    sign.fillStyle(0x293a3e, 1).fillRoundedRect(-13, -postHeight + 48, 26, 7, 2);
-    sign.lineStyle(1.2, 0x9daaa3, 0.9).lineBetween(-11, -postHeight + 49, 11, -postHeight + 49);
+    // Tapered steel facets give the mast a polished, cast-metal finish.
+    sign.fillStyle(0x607a77, 1).beginPath()
+      .moveTo(-4.7, -postHeight + 11)
+      .lineTo(-1.9, -postHeight + 11)
+      .lineTo(-2.2, -23)
+      .lineTo(-10.5, -10)
+      .lineTo(-15, -4)
+      .lineTo(-17, -4)
+      .lineTo(-10.8, -14)
+      .lineTo(-7, -22)
+      .closePath()
+      .fillPath();
+    sign.fillGradientStyle(0xd7e3d8, 0x6f8985, 0xa8beb4, 0x344e50, 1)
+      .fillRoundedRect(-1.7, -postHeight + 12, 3.4, Math.max(12, postHeight - 37), 1.5);
+    sign.fillStyle(0x263f43, 1).beginPath()
+      .moveTo(2, -postHeight + 11)
+      .lineTo(5.2, -postHeight + 11)
+      .lineTo(7, -22)
+      .lineTo(10.8, -14)
+      .lineTo(16.5, -4)
+      .lineTo(14.5, -4)
+      .lineTo(5.8, -22)
+      .lineTo(2.2, -23)
+      .closePath()
+      .fillPath();
+    sign.lineStyle(1, 0xc1d1c5, 0.72).lineBetween(-4.2, -postHeight + 16, -7, -25);
+    sign.lineStyle(1, 0x101f25, 0.62).lineBetween(4.5, -postHeight + 17, 7.5, -26);
 
-    // The plaque is a substantial piece of weather-resistant, bevelled metal.
+    // A slim machined collar and twin gussets make the plaque feel mounted like a flag.
+    const collarY = Math.round(-postHeight * 0.52);
+    sign.fillStyle(0x25383d, 1).fillRoundedRect(-8.5, collarY - 3, 17, 6, 2);
+    sign.fillGradientStyle(0x9cad9f, 0x3e5557, 0x6e8580, 0x263c40, 1)
+      .fillRoundedRect(-6.5, collarY - 2, 13, 3, 1);
+    sign.lineStyle(1, 0xb7c7ba, 0.8).lineBetween(-5.5, collarY - 1, 5.5, collarY - 1);
+
+    sign.fillStyle(0x1b2e34, 1).fillTriangle(-34, plateBottom - 1, -6, plateBottom + 1, -8, plateBottom + 18);
+    sign.fillStyle(0x6b8580, 1).fillTriangle(-31, plateBottom + 1, -9, plateBottom + 3, -9, plateBottom + 13);
+    sign.fillStyle(0x1b2e34, 1).fillTriangle(34, plateBottom - 1, 6, plateBottom + 1, 8, plateBottom + 18);
+    sign.fillStyle(0x6b8580, 1).fillTriangle(31, plateBottom + 1, 9, plateBottom + 3, 9, plateBottom + 13);
+
+    // A low-profile cast foot has sloped shoulders, bevels, and real fixing bolts.
+    sign.fillStyle(0x263b40, 1).beginPath()
+      .moveTo(-18, -3)
+      .lineTo(-16, -8)
+      .lineTo(-10, -12)
+      .lineTo(-7, -19)
+      .lineTo(7, -19)
+      .lineTo(10, -12)
+      .lineTo(16, -8)
+      .lineTo(18, -3)
+      .closePath()
+      .fillPath();
+    sign.lineStyle(1.4, 0x9bada3, 0.86).beginPath()
+      .moveTo(-16, -7)
+      .lineTo(-10, -11)
+      .lineTo(-7, -18)
+      .lineTo(7, -18)
+      .lineTo(10, -11)
+      .lineTo(16, -7)
+      .strokePath();
+    sign.lineStyle(1.25, 0xb8c9bd, 0.76).lineBetween(-12, -5.5, 12, -5.5);
+    for (const x of [-11, 11]) {
+      sign.fillStyle(0x14252a, 1).fillCircle(x, -5, 2.4);
+      sign.fillStyle(0xc3d1c4, 0.94).fillCircle(x - 0.65, -5.8, 0.85);
+    }
+
+    // The plaque stays unchanged: the crown, acid drops, bevel and rivets are familiar.
     sign.fillStyle(0x26373b, 1).fillRoundedRect(-49, plateTop, 98, 73, 6);
     sign.lineStyle(3, 0x18272c, 1).strokeRoundedRect(-49, plateTop, 98, 73, 6);
     sign.fillStyle(0x71817c, 1).fillRoundedRect(-44, plateTop + 5, 88, 63, 4);
     sign.lineStyle(2, 0xb5c2b9, 0.92).strokeRoundedRect(-44, plateTop + 5, 88, 63, 4);
     sign.lineStyle(1.2, 0x465b59, 0.8).strokeRoundedRect(-39, plateTop + 10, 78, 53, 3);
 
-    // Four visible rivets make the sign feel attached rather than floating.
     for (const [x, y] of [[-37, plateTop + 14], [37, plateTop + 14], [-37, plateTop + 59], [37, plateTop + 59]] as const) {
       sign.fillStyle(0x33474a, 1).fillCircle(x, y, 3.2);
       sign.fillStyle(0xd0d8c8, 0.92).fillCircle(x - 0.8, y - 0.8, 1.15);
     }
 
-    // Acid-green crown silhouette, with a bright upper edge and three acid drops.
     sign.fillStyle(0xa6e34e, 1).beginPath()
       .moveTo(-24, crownY + 7)
       .lineTo(-20, crownY - 13)

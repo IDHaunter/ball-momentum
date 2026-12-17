@@ -1,7 +1,7 @@
 import './editor.css';
 import { LevelCanvas } from './LevelCanvas';
 import { findFreeDuplicateOffset } from './EditorDuplication';
-import { EDITOR_TOOLS, COLLECTION_LABELS, DEFAULT_MATERIALS, createBlankLevel, createEntityTemplate, makeEditorDocument, type EditorDocument, type EditorRecord, type EditorSelection, type EditorTool } from './editorTypes';
+import { EDITOR_TOOLS, COLLECTION_LABELS, DEFAULT_MATERIALS, FOREGROUND_DECORATION_TYPES, createBlankLevel, createEntityTemplate, makeEditorDocument, type EditorDocument, type EditorRecord, type EditorSelection, type EditorTool } from './editorTypes';
 import { LevelSchema } from '../level/LevelSchema';
 import { LevelValidator } from '../level/LevelValidator';
 import { SURFACE_TEXTURE_NAMES, type SurfaceTextureAssignment, type SurfaceTextureOptions, type SurfaceTexturePattern } from '../level/SurfaceTextureTypes';
@@ -12,7 +12,6 @@ import { ValidationErrors } from '../utils/ValidationErrors';
 const COLLECTION_KEYS = Object.keys(COLLECTION_LABELS);
 const BORDER_STYLES = ['default', 'none', 'grass', 'pavers', 'stone', 'metal', 'ice', 'glass', 'brick', 'wood', 'spikes'];
 const BACKGROUND_TYPES = ['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower', 'snowman', 'signalAsteroid'];
-const FOREGROUND_TYPES = ['fossilBall', 'fossilDragon', 'hazardSign', 'acidLeagueSignTall', 'acidLeagueSignShort'];
 const input = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing editor element #${id}`);
@@ -1018,7 +1017,7 @@ class BallMomentumLevelEditor {
       palette: ['forest', 'autumn', 'alien'],
       initialState: ['on', 'off'],
       direction: [-1, 1],
-      type: context === 'triggers' ? ['hazard', 'checkpoint', 'goal'] : context === 'collectibles' ? ['like', 'heliumBalloon'] : context === 'backgroundDecorations' ? BACKGROUND_TYPES : context === 'foregroundDecorations' ? FOREGROUND_TYPES : context === 'decorations' ? ['circle', 'rectangle', 'line', 'text'] : [],
+      type: context === 'triggers' ? ['hazard', 'checkpoint', 'goal'] : context === 'collectibles' ? ['like', 'heliumBalloon'] : context === 'backgroundDecorations' ? BACKGROUND_TYPES : context === 'foregroundDecorations' ? [...FOREGROUND_DECORATION_TYPES] : context === 'decorations' ? ['circle', 'rectangle', 'line', 'text'] : [],
     };
     const values = map[key];
     if (!values || values.length === 0) return null;

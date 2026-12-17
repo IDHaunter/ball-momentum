@@ -1,22 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { createEntityTemplate, EDITOR_TOOLS } from '../../src/editor/editorTypes';
+import { createEntityTemplate, EDITOR_TOOLS, FOREGROUND_DECORATION_TYPES } from '../../src/editor/editorTypes';
 
-describe('Acid League foreground sign editor tools', () => {
-  it('offers tall and low sign tools that create the corresponding visual-only foreground types', () => {
-    const tallTool = EDITOR_TOOLS.find((tool) => tool.id === 'acidLeagueSignTall');
-    const lowTool = EDITOR_TOOLS.find((tool) => tool.id === 'acidLeagueSignShort');
+describe('Acid League foreground sign editor selection', () => {
+  it('keeps foreground props as one toolbox tool and offers both Acid League signs as type variants', () => {
+    const foregroundTool = EDITOR_TOOLS.find((tool) => tool.id === 'foreground');
 
-    expect(tallTool).toMatchObject({ collection: 'foregroundDecorations', group: 'Decor' });
-    expect(lowTool).toMatchObject({ collection: 'foregroundDecorations', group: 'Decor' });
+    expect(foregroundTool).toMatchObject({
+      collection: 'foregroundDecorations',
+      group: 'Decor',
+      label: 'Foreground prop',
+    });
+    expect(EDITOR_TOOLS.some((tool) => tool.id === 'acidLeagueSignTall')).toBe(false);
+    expect(EDITOR_TOOLS.some((tool) => tool.id === 'acidLeagueSignShort')).toBe(false);
+    expect(FOREGROUND_DECORATION_TYPES).toContain('acidLeagueSignTall');
+    expect(FOREGROUND_DECORATION_TYPES).toContain('acidLeagueSignShort');
 
     const nextId = (prefix: string): string => `${prefix}-1`;
-    expect(createEntityTemplate(tallTool!, 420, 680, nextId)).toMatchObject({
+    expect(createEntityTemplate(foregroundTool!, 420, 680, nextId)).toMatchObject({
       collection: 'foregroundDecorations',
-      entity: { type: 'acidLeagueSignTall', x: 420, y: 680, scale: 0.9 },
-    });
-    expect(createEntityTemplate(lowTool!, 620, 680, nextId)).toMatchObject({
-      collection: 'foregroundDecorations',
-      entity: { type: 'acidLeagueSignShort', x: 620, y: 680, scale: 0.9 },
+      entity: { type: 'fossilBall', x: 420, y: 680, scale: 0.6 },
     });
   });
 });

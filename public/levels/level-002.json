@@ -1193,7 +1193,7 @@
       "y": 800,
       "type": "acidLeagueSignShort",
       "scale": 0.6,
-      "opacity": 0.8
+      "opacity": 1
     }
   ],
   "poopPickups": [

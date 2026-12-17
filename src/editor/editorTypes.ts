@@ -43,9 +43,7 @@ export const EDITOR_TOOLS: EditorTool[] = [
   { id: 'like', label: 'Like collectible', icon: '👍', group: 'Pickups', collection: 'collectibles', subtype: 'like' },
   { id: 'balloon', label: 'Helium balloon', icon: '🎈', group: 'Pickups', collection: 'collectibles', subtype: 'heliumBalloon' },
   { id: 'background', label: 'Background scenery', icon: '🌲', group: 'Decor', collection: 'backgroundDecorations' },
-  { id: 'foreground', label: 'Foreground prop', icon: '🦴', group: 'Decor', collection: 'foregroundDecorations' },
-  { id: 'acidLeagueSignTall', label: 'Acid League sign · tall', icon: '👑', group: 'Decor', collection: 'foregroundDecorations', description: 'Place the tall metal Acid League crown sign with its post base on the ground.' },
-  { id: 'acidLeagueSignShort', label: 'Acid League sign · low', icon: '👑', group: 'Decor', collection: 'foregroundDecorations', description: 'Place the low metal Acid League crown sign with its short post base on the ground.' },
+  { id: 'foreground', label: 'Foreground prop', icon: '🦴', group: 'Decor', collection: 'foregroundDecorations', description: 'Place a foreground prop, then choose its type in the inspector.' },
   { id: 'label', label: 'Text label', icon: 'T', group: 'Decor', collection: 'decorations', subtype: 'text' },
 ];
 
@@ -71,6 +69,8 @@ export const COLLECTION_LABELS: Record<string, string> = {
   backgroundDecorations: 'Background scenery',
   foregroundDecorations: 'Foreground props',
 };
+
+export const FOREGROUND_DECORATION_TYPES = ['fossilBall', 'fossilDragon', 'hazardSign', 'acidLeagueSignTall', 'acidLeagueSignShort'] as const;
 
 export const MATERIAL_COLORS: Record<string, string> = {
   normal: '#52647b',
@@ -159,9 +159,6 @@ export function createEntityTemplate(tool: EditorTool, x: number, y: number, nex
     }
     case 'foreground':
       return { collection: 'foregroundDecorations', entity: { ...common, type: 'fossilBall', scale: 0.6, opacity: 0.8 } };
-    case 'acidLeagueSignTall':
-    case 'acidLeagueSignShort':
-      return { collection: 'foregroundDecorations', entity: { ...common, type: tool.id, scale: 0.9 } };
     case 'label':
       return { collection: 'decorations', entity: { ...common, type: 'text', text: 'SECTION LABEL', color: '#f5c451', depth: 2 } };
     default:
