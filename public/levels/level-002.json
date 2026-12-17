@@ -275,7 +275,7 @@
       "texture": {
         "pattern": "stone-strata",
         "density": 1,
-        "opacity": 0.6,
+        "opacity": 0.75,
         "seed": 3452914205
       }
     },
@@ -596,7 +596,7 @@
       "texture": {
         "pattern": "stone-strata",
         "density": 1,
-        "opacity": 0.6,
+        "opacity": 0.8,
         "seed": 3571290264
       }
     },
@@ -1012,6 +1012,24 @@
       "scale": 0.5,
       "opacity": 0.5,
       "palette": "forest"
+    },
+    {
+      "id": "background-decoration-1",
+      "x": 3892,
+      "y": 940,
+      "type": "signalAsteroid",
+      "scale": 3,
+      "opacity": 0.5,
+      "palette": "forest"
+    },
+    {
+      "id": "background-decoration-4",
+      "x": 4970,
+      "y": 400,
+      "type": "planet",
+      "scale": 1,
+      "opacity": 0.2,
+      "palette": "alien"
     }
   ],
   "bots": [
@@ -1141,8 +1159,8 @@
     {
       "id": "pebbleton-like-04-38-47",
       "type": "like",
-      "x": 8648,
-      "y": 240
+      "x": 8468,
+      "y": 490
     }
   ],
   "foregroundDecorations": [
@@ -1253,8 +1271,8 @@
       "radius": 20,
       "mass": 1.5,
       "fuseSeconds": 3,
-      "explosionRadius": 360,
-      "explosionEnergy": 300000,
+      "explosionRadius": 400,
+      "explosionEnergy": 400000,
       "restitution": 0.58,
       "friction": 0.08
     },
