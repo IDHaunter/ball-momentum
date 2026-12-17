@@ -613,6 +613,25 @@ export class LevelCanvas {
           ctx.beginPath(); ctx.arc(155, 10, 27, 0, Math.PI * 2); ctx.stroke();
         } else if (type === 'hazardSign') {
           ctx.fillStyle = '#9b7143'; ctx.fillRect(-3, -120, 6, 120); ctx.fillStyle = '#edc85d'; ctx.fillRect(-45, -155, 90, 43); ctx.strokeStyle = '#543e2b'; ctx.lineWidth = 3; ctx.strokeRect(-45, -155, 90, 43); ctx.fillStyle = '#513d2c'; ctx.font = 'bold 20px Inter'; ctx.textAlign = 'center'; ctx.fillText('!', 0, -124);
+        } else if (type === 'acidLeagueSignTall' || type === 'acidLeagueSignShort') {
+          const postHeight = type === 'acidLeagueSignTall' ? 132 : 74;
+          const plateTop = -postHeight - 17;
+          const crownY = -postHeight + 13;
+          ctx.fillStyle = 'rgba(7,19,33,0.28)'; ctx.beginPath(); ctx.ellipse(1, 3, 23, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#29383c'; ctx.fillRect(-18, -8, 36, 8); ctx.strokeStyle = '#879895'; ctx.lineWidth = 2; ctx.strokeRect(-18, -8, 36, 8);
+          ctx.fillStyle = '#34464b'; ctx.fillRect(-6, -postHeight, 12, postHeight + 1); ctx.strokeStyle = '#243438'; ctx.lineWidth = 1.5; ctx.strokeRect(-6, -postHeight, 12, postHeight + 1);
+          ctx.fillStyle = '#9eada5'; ctx.fillRect(-2, -postHeight + 3, 2, Math.max(2, postHeight - 8));
+          ctx.fillStyle = '#26373b'; ctx.fillRect(-49, plateTop, 98, 73); ctx.strokeStyle = '#18272c'; ctx.lineWidth = 3; ctx.strokeRect(-49, plateTop, 98, 73);
+          ctx.fillStyle = '#71817c'; ctx.fillRect(-44, plateTop + 5, 88, 63); ctx.strokeStyle = '#b5c2b9'; ctx.lineWidth = 2; ctx.strokeRect(-44, plateTop + 5, 88, 63);
+          ctx.fillStyle = '#33474a'; for (const [bx, by] of [[-37, plateTop + 14], [37, plateTop + 14], [-37, plateTop + 59], [37, plateTop + 59]]) { ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#a6e34e'; ctx.strokeStyle = '#345b31'; ctx.lineWidth = 2.7; ctx.beginPath();
+          ctx.moveTo(-24, crownY + 7); ctx.lineTo(-20, crownY - 13); ctx.lineTo(-8, crownY - 3); ctx.lineTo(0, crownY - 18);
+          ctx.lineTo(8, crownY - 3); ctx.lineTo(20, crownY - 13); ctx.lineTo(24, crownY + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#ddff8b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-17, crownY + 3); ctx.lineTo(16, crownY + 3); ctx.stroke();
+          for (const [dx, width, height] of [[-13, 5, 8], [0, 6, 11], [13, 5, 8]]) {
+            ctx.fillStyle = '#9bdc43'; ctx.beginPath(); ctx.moveTo(dx, crownY + 9); ctx.lineTo(dx - width / 2, crownY + 14); ctx.lineTo(dx + width / 2, crownY + 14); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(dx, crownY + 17 + height / 3, width / 2, height / 2, 0, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -661,7 +680,12 @@ export class LevelCanvas {
       const vertices = array(item.vertices).map((entry) => Array.isArray(entry) ? { x: number(entry[0]), y: number(entry[1]) } : { x: 0, y: 0 });
       this.drawSelectionPolygon(vertices);
     } else if (selection.collection === 'triggers') this.drawSelectionRect(number(item.x), number(item.y), number(item.width), number(item.height));
-    else {
+    else if (selection.collection === 'foregroundDecorations'
+      && (item.type === 'acidLeagueSignTall' || item.type === 'acidLeagueSignShort')) {
+      const x = number(item.x); const y = number(item.y); const scale = Math.max(0.25, number(item.scale, 1));
+      const height = item.type === 'acidLeagueSignTall' ? 156 : 98;
+      this.drawSelectionRect(x - 55 * scale - 8, y - height * scale - 8, 110 * scale + 16, (height + 8) * scale + 16);
+    } else {
       const a = getAnchor(item); const r = getHitRadius(selection.collection, item) + 10; this.drawSelectionRect(a.x - r, a.y - r, r * 2, r * 2);
       if (selection.collection === 'platformSwitches') {
         const platform = asObject(item.platform);
@@ -736,7 +760,8 @@ function getHitRadius(collection: string, item: Record<string, unknown>): number
   if (collection === 'foregroundDecorations') {
     const scale = number(item.scale, 1);
     const type = String(item.type ?? 'fossilBall');
-    return (type === 'fossilDragon' ? 190 : type === 'hazardSign' ? 170 : 60) * scale;
+    return (type === 'fossilDragon' ? 190 : type === 'hazardSign' ? 170
+      : type === 'acidLeagueSignTall' ? 150 : type === 'acidLeagueSignShort' ? 100 : 60) * scale;
   }
   if (collection === 'decorations') return Math.max(22, number(item.radius, 16), number(item.width, 40) / 2);
   if (collection === 'bombs') return number(item.radius, 20) * 1.55;

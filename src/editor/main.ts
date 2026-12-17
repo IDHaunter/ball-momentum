@@ -12,7 +12,7 @@ import { ValidationErrors } from '../utils/ValidationErrors';
 const COLLECTION_KEYS = Object.keys(COLLECTION_LABELS);
 const BORDER_STYLES = ['default', 'none', 'grass', 'pavers', 'stone', 'metal', 'ice', 'glass', 'brick', 'wood', 'spikes'];
 const BACKGROUND_TYPES = ['pineTree', 'leafyTree', 'weirdHouse', 'planet', 'starCluster', 'meteorShower', 'snowman', 'signalAsteroid'];
-const FOREGROUND_TYPES = ['fossilBall', 'fossilDragon', 'hazardSign'];
+const FOREGROUND_TYPES = ['fossilBall', 'fossilDragon', 'hazardSign', 'acidLeagueSignTall', 'acidLeagueSignShort'];
 const input = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing editor element #${id}`);

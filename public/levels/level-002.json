@@ -1179,6 +1179,21 @@
       "type": "hazardSign",
       "scale": 0.4,
       "opacity": 0.8
+    },
+    {
+      "id": "foreground-decoration-2",
+      "x": 4720,
+      "y": 840,
+      "type": "acidLeagueSignTall",
+      "scale": 0.6
+    },
+    {
+      "id": "foreground-decoration-3",
+      "x": 870,
+      "y": 800,
+      "type": "acidLeagueSignShort",
+      "scale": 0.6,
+      "opacity": 0.8
     }
   ],
   "poopPickups": [

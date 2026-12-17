@@ -127,6 +127,19 @@ export function getEditorEntityBounds(collection: string, object: EditorRecord):
 
   const x = number(object.x);
   const y = number(object.y);
+  if (collection === 'foregroundDecorations') {
+    const type = String(object.type ?? 'fossilBall');
+    const scale = Math.max(0.25, number(object.scale, 1));
+    if (type === 'acidLeagueSignTall') {
+      return { left: x - 55 * scale, top: y - 156 * scale, right: x + 55 * scale, bottom: y + 8 * scale };
+    }
+    if (type === 'acidLeagueSignShort') {
+      return { left: x - 55 * scale, top: y - 98 * scale, right: x + 55 * scale, bottom: y + 8 * scale };
+    }
+    if (type === 'hazardSign') {
+      return { left: x - 70 * scale, top: y - 190 * scale, right: x + 70 * scale, bottom: y };
+    }
+  }
   if (typeof object.width === 'number' && typeof object.height === 'number') {
     return { left: x, top: y, right: x + Math.max(1, object.width), bottom: y + Math.max(1, object.height) };
   }

@@ -329,7 +329,7 @@ const backgroundDecorationSchema = z.object({
 
 const foregroundDecorationSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(['fossilBall', 'fossilDragon', 'hazardSign']),
+  type: z.enum(['fossilBall', 'fossilDragon', 'hazardSign', 'acidLeagueSignTall', 'acidLeagueSignShort']),
   x: z.number().finite(),
   y: z.number().finite(),
   scale: z.number().finite().min(0.25).max(3).optional(),

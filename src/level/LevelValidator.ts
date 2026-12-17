@@ -350,11 +350,17 @@ export class LevelValidator {
     for (const decoration of level.foregroundDecorations ?? []) {
       addId(decoration.id, `foregroundDecorations.${decoration.id}`);
       const scale = decoration.scale ?? 1;
-      const halfWidth = decoration.type === 'fossilDragon' ? 195 : decoration.type === 'hazardSign' ? 70 : 72;
-      const height = decoration.type === 'fossilDragon' ? 190 : decoration.type === 'hazardSign' ? 190 : 125;
-      const isGroundAnchored = decoration.type === 'hazardSign';
+      const isTallAcidSign = decoration.type === 'acidLeagueSignTall';
+      const isShortAcidSign = decoration.type === 'acidLeagueSignShort';
+      const isAcidSign = isTallAcidSign || isShortAcidSign;
+      const halfWidth = decoration.type === 'fossilDragon' ? 195
+        : decoration.type === 'hazardSign' ? 70 : isAcidSign ? 55 : 72;
+      const height = decoration.type === 'fossilDragon' ? 190
+        : decoration.type === 'hazardSign' ? 190 : isTallAcidSign ? 156 : isShortAcidSign ? 98 : 125;
+      const isGroundAnchored = decoration.type === 'hazardSign' || isAcidSign;
       const top = isGroundAnchored ? decoration.y - height * scale : decoration.y - (height * scale) / 2;
-      const bottom = isGroundAnchored ? decoration.y : decoration.y + (height * scale) / 2;
+      const bottom = isAcidSign ? decoration.y + 8 * scale
+        : isGroundAnchored ? decoration.y : decoration.y + (height * scale) / 2;
       if (decoration.x - halfWidth * scale < 0 || decoration.x + halfWidth * scale > level.world.width
         || top < 0 || bottom > level.world.height) {
         errors.push(`foregroundDecorations.${decoration.id}: complete visual must stay inside world bounds`);

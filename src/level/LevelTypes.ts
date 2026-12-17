@@ -320,7 +320,7 @@ export interface BackgroundDecorationDefinition {
   palette?: BackgroundDecorationPalette;
 }
 
-export type ForegroundDecorationType = 'fossilBall' | 'fossilDragon' | 'hazardSign';
+export type ForegroundDecorationType = 'fossilBall' | 'fossilDragon' | 'hazardSign' | 'acidLeagueSignTall' | 'acidLeagueSignShort';
 
 /** Decorative vector art rendered above the complete gameplay scene. It is never physical. */
 export interface ForegroundDecorationDefinition {
@@ -330,7 +330,7 @@ export interface ForegroundDecorationDefinition {
   y: number;
   /** Uniform visual scale. Defaults to 1. */
   scale?: number;
-  /** Overall opacity. Fossils default to solid ivory (1); the warning sign defaults to 0.94. */
+  /** Overall opacity. Fossils and Acid League signs default to 1; the warning sign defaults to 0.94. */
   opacity?: number;
   /** Optional visual tilt in degrees. */
   rotation?: number;

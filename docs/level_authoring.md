@@ -96,6 +96,8 @@ The library currently includes:
 - `fossilBall` — a solid ivory fossil skull with two oversized empty eye sockets, a separate jaw and teeth, comically tiny arm and leg bones, and a small knight's sword tucked into one hand.
 - `fossilDragon` — a solid bone-white prehistoric dragon skeleton: individual vertebrae, short paired ribs, tiny stick-bone legs, a two-socket skull, and open skeletal wings.
 - `hazardSign` — a crooked roadside warning sign with a chunky exclamation mark and weathered details.
+- `acidLeagueSignTall` — the Acid League's acid-green crown-and-drips emblem on a bolted metal plaque with a tall steel post.
+- `acidLeagueSignShort` — the same metal plaque and emblem on a shorter, squat post.
 
 Example:
 
@@ -104,12 +106,14 @@ Example:
   "foregroundDecorations": [
     { "id": "fossil-ball-below-ground", "type": "fossilBall", "x": 2100, "y": 985, "scale": 0.35, "opacity": 0.7 },
     { "id": "ancient-dragon-below-pyramid", "type": "fossilDragon", "x": 2380, "y": 1020, "scale": 0.92, "opacity": 0.7 },
-    { "id": "crooked-hazard-sign", "type": "hazardSign", "x": 3100, "y": 880, "scale": 0.4, "opacity": 0.93, "rotation": -9 }
+    { "id": "crooked-hazard-sign", "type": "hazardSign", "x": 3100, "y": 880, "scale": 0.4, "opacity": 0.93, "rotation": -9 },
+    { "id": "acid-league-outpost-sign", "type": "acidLeagueSignTall", "x": 3400, "y": 880 },
+    { "id": "acid-league-road-sign", "type": "acidLeagueSignShort", "x": 3650, "y": 880 }
   ]
 }
 ```
 
-Coordinates are world pixels. Fossil objects use their visual centre as the anchor; `hazardSign` uses its pole base as the anchor. `scale` is uniform (0.25–3, default 1), `opacity` is configurable from 0.08 to 1 (fossils default to solid ivory at 1; the warning sign defaults to 0.94), and `rotation` is an optional visual tilt in degrees. Place the fossils within the ground thickness so they read as exposed archaeological finds; place signs on the road as needed. The Physics Sandbox places the smaller ball skull at x=2100/y=985, the winged dragon skeleton beneath the brick pyramid at x=2380/y=1020, and a crooked warning sign at x=3100/y=880. The dragon wings sweep backward and upward, clear of its head; its separate lower jaw is spaced below the cranium and muzzle.
+Coordinates are world pixels. Fossil objects use their visual centre as the anchor; `hazardSign`, `acidLeagueSignTall`, and `acidLeagueSignShort` use the bottom of their post as the anchor. The two Acid League sign variants share the same metal plaque and crown-with-acid-drops emblem; only the post height changes. `scale` is uniform (0.25–3, default 1), `opacity` is configurable from 0.08 to 1 (fossils and Acid League signs default to 1; the warning sign defaults to 0.94), and `rotation` is an optional visual tilt in degrees. Place the fossils within the ground thickness so they read as exposed archaeological finds; place signs on the road as needed. The Physics Sandbox places the smaller ball skull at x=2100/y=985, the winged dragon skeleton beneath the brick pyramid at x=2380/y=1020, and a crooked warning sign at x=3100/y=880. The dragon wings sweep backward and upward, clear of its head; its separate lower jaw is spaced below the cranium and muzzle.
 
 ## Duplicating objects in the level editor
 

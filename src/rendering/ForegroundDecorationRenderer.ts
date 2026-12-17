@@ -45,6 +45,8 @@ export class ForegroundDecorationRenderer {
       case 'fossilBall': this.drawFossilBall(root); break;
       case 'fossilDragon': this.drawFossilDragon(root); break;
       case 'hazardSign': this.drawHazardSign(root); break;
+      case 'acidLeagueSignTall': this.drawAcidLeagueSign(root, 132); break;
+      case 'acidLeagueSignShort': this.drawAcidLeagueSign(root, 74); break;
     }
 
     return { root };
@@ -261,6 +263,70 @@ export class ForegroundDecorationRenderer {
     graphics.fillStyle(BONE_LIGHT, 1)
       .fillCircle(x1 - 0.8, y1 - 0.8, width * 0.28)
       .fillCircle(x2 - 0.8, y2 - 0.8, width * 0.28);
+  }
+
+  /** Draws the Acid League crown-and-acid emblem on a bolted metal plate. */
+  private drawAcidLeagueSign(root: Phaser.GameObjects.Container, postHeight: number): void {
+    const sign = this.scene.add.graphics();
+    const plateTop = -postHeight - 17;
+    const crownY = -postHeight + 13;
+
+    // Ground fixing and a single steel post keep both variants visually grounded.
+    sign.fillStyle(0x071321, 0.28).fillEllipse(1, 3, 46, 10);
+    sign.fillStyle(0x29383c, 1).fillRoundedRect(-18, -8, 36, 8, 2);
+    sign.lineStyle(2, 0x879895, 1).strokeRoundedRect(-18, -8, 36, 8, 2);
+    sign.fillStyle(0xb9c4bd, 0.68).fillRoundedRect(-12, -6, 24, 2, 1);
+
+    sign.fillStyle(0x34464b, 1).fillRoundedRect(-6, -postHeight, 12, postHeight + 1, 2);
+    sign.lineStyle(1.5, 0x243438, 1).strokeRoundedRect(-6, -postHeight, 12, postHeight + 1, 2);
+    sign.fillStyle(0x9eada5, 0.82).fillRoundedRect(-2, -postHeight + 3, 2, Math.max(2, postHeight - 8), 1);
+    sign.fillStyle(0x293a3e, 1).fillRoundedRect(-13, -postHeight + 48, 26, 7, 2);
+    sign.lineStyle(1.2, 0x9daaa3, 0.9).lineBetween(-11, -postHeight + 49, 11, -postHeight + 49);
+
+    // The plaque is a substantial piece of weather-resistant, bevelled metal.
+    sign.fillStyle(0x26373b, 1).fillRoundedRect(-49, plateTop, 98, 73, 6);
+    sign.lineStyle(3, 0x18272c, 1).strokeRoundedRect(-49, plateTop, 98, 73, 6);
+    sign.fillStyle(0x71817c, 1).fillRoundedRect(-44, plateTop + 5, 88, 63, 4);
+    sign.lineStyle(2, 0xb5c2b9, 0.92).strokeRoundedRect(-44, plateTop + 5, 88, 63, 4);
+    sign.lineStyle(1.2, 0x465b59, 0.8).strokeRoundedRect(-39, plateTop + 10, 78, 53, 3);
+
+    // Four visible rivets make the sign feel attached rather than floating.
+    for (const [x, y] of [[-37, plateTop + 14], [37, plateTop + 14], [-37, plateTop + 59], [37, plateTop + 59]] as const) {
+      sign.fillStyle(0x33474a, 1).fillCircle(x, y, 3.2);
+      sign.fillStyle(0xd0d8c8, 0.92).fillCircle(x - 0.8, y - 0.8, 1.15);
+    }
+
+    // Acid-green crown silhouette, with a bright upper edge and three acid drops.
+    sign.fillStyle(0xa6e34e, 1).beginPath()
+      .moveTo(-24, crownY + 7)
+      .lineTo(-20, crownY - 13)
+      .lineTo(-8, crownY - 3)
+      .lineTo(0, crownY - 18)
+      .lineTo(8, crownY - 3)
+      .lineTo(20, crownY - 13)
+      .lineTo(24, crownY + 7)
+      .closePath()
+      .fillPath();
+    sign.lineStyle(2.7, 0x345b31, 1).beginPath()
+      .moveTo(-24, crownY + 7)
+      .lineTo(-20, crownY - 13)
+      .lineTo(-8, crownY - 3)
+      .lineTo(0, crownY - 18)
+      .lineTo(8, crownY - 3)
+      .lineTo(20, crownY - 13)
+      .lineTo(24, crownY + 7)
+      .closePath()
+      .strokePath();
+    sign.lineStyle(2, 0xddff8b, 0.95).lineBetween(-17, crownY + 3, 16, crownY + 3);
+
+    for (const [x, width, height] of [[-13, 5, 8], [0, 6, 11], [13, 5, 8]] as const) {
+      sign.fillStyle(0x9bdc43, 1).fillTriangle(x, crownY + 9, x - width / 2, crownY + 14, x + width / 2, crownY + 14);
+      sign.fillStyle(0x9bdc43, 1).fillEllipse(x, crownY + 17 + height / 3, width, height);
+      sign.lineStyle(1, 0x4c7934, 1).strokeEllipse(x, crownY + 17 + height / 3, width, height);
+      sign.fillStyle(0xd7ff85, 0.82).fillCircle(x - 1, crownY + 17, 1.1);
+    }
+
+    root.add(sign);
   }
 
   private drawHazardSign(root: Phaser.GameObjects.Container): void {

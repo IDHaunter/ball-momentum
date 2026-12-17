@@ -89,6 +89,31 @@ describe('ForegroundDecorationRenderer', () => {
     expect(harness.roots.every((root) => root.destroyed)).toBe(true);
   });
 
+  it('renders tall and low Acid League signs with the same metal crown plaque and different posts', () => {
+    const harness = createHarness();
+    const renderer = new ForegroundDecorationRenderer(harness.scene);
+    renderer.render([
+      { id: 'acid-sign-tall', type: 'acidLeagueSignTall', x: 400, y: 600 },
+      { id: 'acid-sign-low', type: 'acidLeagueSignShort', x: 600, y: 600 },
+    ]);
+
+    expect(harness.roots).toHaveLength(2);
+    expect(harness.roots.map((root) => root.angle)).toEqual([0, 0]);
+    expect(harness.roots.every((root) => root.children.length === 1)).toBe(true);
+
+    const tallCalls = harness.graphicsCalls[0];
+    const shortCalls = harness.graphicsCalls[1];
+    expect(tallCalls).toContainEqual({ name: 'fillRoundedRect', args: [-6, -132, 12, 133, 2] });
+    expect(shortCalls).toContainEqual({ name: 'fillRoundedRect', args: [-6, -74, 12, 75, 2] });
+    for (const calls of [tallCalls, shortCalls]) {
+      expect(calls.some((call) => call.name === 'strokeRoundedRect' && call.args[0] === -49)).toBe(true);
+      expect(calls.filter((call) => call.name === 'lineTo').length).toBeGreaterThanOrEqual(12);
+      expect(calls.filter((call) => call.name === 'fillTriangle').length).toBeGreaterThanOrEqual(3);
+      expect(calls.filter((call) => call.name === 'fillEllipse').length).toBeGreaterThanOrEqual(4);
+    }
+    renderer.destroy();
+  });
+
   it('places a small knight sword into the fossil ball skeleton’s right hand', () => {
     const harness = createHarness();
     const renderer = new ForegroundDecorationRenderer(harness.scene);
